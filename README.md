@@ -102,4 +102,4 @@ Download `Libra-android.apk`, open it, and allow "Install unknown apps" for your
 - **Android**: in `android/`, `./gradlew assembleRelease` (JDK 17, Android SDK 34). Release signing reads `android/keystore.properties` (not committed); without it the build falls back to the debug key. Application id `com.johnsaad.libra`, version 1.0 (1).
 
 ## Status
-Version 1.0 has been compiled (iOS in CI, Android locally) but **not tested on a device**. Please report problems in Issues.
+Version 1.0: the Android APK is compiled and signed; the iOS IPA is built by the GitHub Actions workflow. Neither has been **tested on a device** yet. Please report problems in Issues.
