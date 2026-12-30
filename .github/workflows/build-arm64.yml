@@ -1,0 +1,47 @@
+name: Build unsigned IPA (arm64 runner)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    # Manual alternative to build.yml when the Intel macOS queue is long.
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      # Newest Xcode on the runner (Xcode 26 has FoundationModels, used by Deep mine on Apple Intelligence iPhones).
+      - name: Select newest Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project Libra.xcodeproj -scheme Libra \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build.log 2>&1 || (grep -E "error:" build.log | head -80; tail -40 build.log; exit 1)
+          grep -E "warning:" build.log | sort -u | head -40 || true
+          tail -5 build.log
+      - name: Package and check IPA
+        run: |
+          set -e
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Libra.app Payload/
+          P=Payload/Libra.app/Info.plist
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' $P
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' $P)" = "1.0"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' $P)" = "1"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIcons:CFBundlePrimaryIcon' $P
+          ls Payload/Libra.app | grep -i -E "AppIcon|Assets.car"
+          otool -L Payload/Libra.app/Libra | grep -i foundationmodels || echo "FoundationModels not linked"
+          zip -qry Libra-iOS.ipa Payload
+          ls -la Libra-iOS.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Libra-iOS-ipa-arm64
+          path: Libra-iOS.ipa
