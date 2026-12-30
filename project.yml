@@ -1,0 +1,26 @@
+name: Libra
+options:
+  bundleIdPrefix: com.johnsaad
+  deploymentTarget:
+    iOS: "16.1"
+targets:
+  Libra:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.johnsaad.libra
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Sources/Info.plist
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        PRODUCT_NAME: Libra
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # FoundationModels (iOS 26) is weak-linked: older iOS versions run the extractive fallback.
+        OTHER_LDFLAGS: "$(inherited) -weak_framework FoundationModels"
