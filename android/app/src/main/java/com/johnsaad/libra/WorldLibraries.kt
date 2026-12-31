@@ -139,7 +139,12 @@ object WorldLibraries {
             if (!isbn.isNullOrEmpty()) s.add(Source("hathi", "🇺🇸 HathiTrust", true) { hathi(isbn) })
         }
         opds.forEachIndexed { i, u -> s.add(Source("opds$i", try { URI(u).host ?: "OPDS" } catch (e: Exception) { "OPDS" }, false) { Catalogs.opds(u, q) }) }
-        return s
+        // 1.2: the source registry decides which built-in catalogs run (toggles + book languages) and adds its other live sources.
+        val map = mapOf("wsar" to "ws-ar", "wsen" to "ws-en")
+        val kept = s.filter { it.id != "wsx" && (it.id.startsWith("opds") || SourceRegistry.builtinOn(map[it.id] ?: it.id)) }.toMutableList()
+        val have = kept.map { map[it.id] ?: it.id }.toSet()
+        kept += RegistryAdapters.sources(q).filter { it.id !in have }
+        return kept
     }
 
     /** Libraries without a keyless API: opened in the in-app browser ("Search on …"). */

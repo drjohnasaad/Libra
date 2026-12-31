@@ -4,7 +4,7 @@ import PDFKit
 // MARK: - Per-book PDF settings
 
 struct PDFPrefs: Codable, Equatable {
-    var mode = "paged"          // paged (horizontal, page by page) · scroll (vertical continuous)
+    var mode = "curl"           // curl (Apple Books page curl) · fade · paged (slide) · scroll (vertical continuous)
     var theme = "original"      // original · sepia · gray · night
     var spread = true           // two pages side by side in landscape on iPad
 
@@ -35,6 +35,18 @@ final class LibraPDFView: PDFView {
     var onTap: ((CGPoint) -> Void)?
     var onDoubleTap: ((CGPoint) -> Void)?
     var onSwipe: ((Bool) -> Void)?    // true = towards next page (left swipe in LTR)
+    static var onTranslateSelection: ((String) -> Void)?
+
+    override func buildMenu(with builder: UIMenuBuilder) {
+        if Translate.available, let t = Self.onTranslateSelection {
+            let a = UIAction(title: "Translate", image: UIImage(systemName: "character.bubble")) { [weak self] _ in
+                if let s = self?.currentSelection?.string, !s.isEmpty { t(s) }
+            }
+            let m = UIMenu(title: "", options: .displayInline, children: [a])
+            if builder.menu(for: .standardEdit) != nil { builder.insertSibling(m, afterMenu: .standardEdit) } else { builder.insertChild(m, atStartOfMenu: .root) }
+        }
+        super.buildMenu(with: builder)
+    }
     private var installed = false
     private let gestureDelegate = SimultaneousGestures()
 
@@ -84,6 +96,14 @@ final class PDFController: NSObject, ObservableObject, PDFDocumentDelegate {
     @Published var searching = false
     @Published var searchedPages = 0
     private var observers: [NSObjectProtocol] = []
+    // 1.2: page-curl mode shows each page in its own single-page PDFView; `active` is the one on screen.
+    @Published var curlMode = false
+    var activeView: LibraPDFView?
+    var zoomedInCurl = false
+    weak var curl: CurlPagerController?
+    var pageBackground = UIColor(white: 0.07, alpha: 1)
+    lazy var curlSource = PDFCurlSource(self)
+    var active: LibraPDFView { (curlMode ? activeView : nil) ?? view }
 
     var document: PDFDocument? { view.document }
 
@@ -99,8 +119,9 @@ final class PDFController: NSObject, ObservableObject, PDFDocumentDelegate {
         outline = Self.flatten(d)
         let nc = NotificationCenter.default
         observers.append(nc.addObserver(forName: .PDFViewPageChanged, object: view, queue: .main) { [weak self] _ in self?.pageChanged() })
-        observers.append(nc.addObserver(forName: .PDFViewSelectionChanged, object: view, queue: .main) { [weak self] _ in
-            self?.selectionText = self?.view.currentSelection?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        observers.append(nc.addObserver(forName: .PDFViewSelectionChanged, object: nil, queue: .main) { [weak self] n in
+            guard let self, let v = n.object as? LibraPDFView, v === self.active else { return }
+            self.selectionText = v.currentSelection?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         })
         observers.append(nc.addObserver(forName: .PDFDocumentDidEndPageFind, object: d, queue: .main) { [weak self] n in
             if let i = n.userInfo?["PDFDocumentPageIndex"] as? Int { self?.searchedPages = i + 1 }
@@ -129,8 +150,14 @@ final class PDFController: NSObject, ObservableObject, PDFDocumentDelegate {
         page = d.index(for: p)
     }
 
-    func go(_ p: Int) {
-        guard let d = view.document, let pg = d.page(at: min(max(0, p), d.pageCount - 1)) else { return }
+    func go(_ p: Int, animated: Bool = false) {
+        guard let d = view.document else { return }
+        let i = min(max(0, p), d.pageCount - 1)
+        if curlMode, let curl, let vc = curlSource.make(i) {
+            curl.show(vc, animated: animated, forward: i >= page)
+            return
+        }
+        guard let pg = d.page(at: i) else { return }
         view.go(to: pg)
     }
 
@@ -143,6 +170,9 @@ final class PDFController: NSObject, ObservableObject, PDFDocumentDelegate {
 
     // Layout: horizontal page-by-page (page view controller), vertical scroll, two-page spread in landscape
     func apply(_ prefs: PDFPrefs, wide: Bool) {
+        pageBackground = prefs.theme == "night" ? UIColor(white: 0.93, alpha: 1) : UIColor(white: 0.07, alpha: 1)
+        curlMode = prefs.mode == "curl" || prefs.mode == "fade"
+        if curlMode { return }
         let current = view.currentPage
         let spread = prefs.spread && wide
         if prefs.mode == "scroll" {
@@ -183,6 +213,7 @@ final class PDFController: NSObject, ObservableObject, PDFDocumentDelegate {
         d.cancelFindString()
         hits = []; searchedPages = 0
         view.highlightedSelections = nil
+        active.highlightedSelections = nil
         let t = q.trimmingCharacters(in: .whitespaces)
         guard t.count >= 2 else { searching = false; return }
         searching = true
@@ -200,10 +231,16 @@ final class PDFController: NSObject, ObservableObject, PDFDocumentDelegate {
             instance.color = UIColor(red: 1, green: 0.75, blue: 0.2, alpha: 0.55)
             self.hits.append(PDFHit(id: self.hits.count, page: idx, label: pg.label ?? "\(idx + 1)", snippet: (line.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines), selection: instance))
             self.view.highlightedSelections = self.hits.prefix(300).map(\.selection)
+            if self.curlMode, let v = self.activeView { v.highlightedSelections = self.hits.filter { $0.page == self.page }.map(\.selection) }
         }
     }
 
     func show(_ h: PDFHit) {
+        if curlMode {
+            go(h.page)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { self.active.setCurrentSelection(h.selection, animate: true) }
+            return
+        }
         view.setCurrentSelection(h.selection, animate: true)
         view.go(to: h.selection)
     }
@@ -242,7 +279,7 @@ final class PDFController: NSObject, ObservableObject, PDFDocumentDelegate {
 
     /// Turns the current selection into highlights (one per page it spans).
     func makeHighlights(color: String, style: String, note: String) -> [Highlight] {
-        guard let sel = view.currentSelection, let d = view.document else { return [] }
+        guard let sel = active.currentSelection, let d = view.document else { return [] }
         var out: [Highlight] = []
         let lines = sel.selectionsByLine()
         for pg in sel.pages {
@@ -255,7 +292,7 @@ final class PDFController: NSObject, ObservableObject, PDFDocumentDelegate {
             h.rects = rects.map { [Double($0.minX), Double($0.minY), Double($0.width), Double($0.height)] }
             out.append(h)
         }
-        view.clearSelection()
+        active.clearSelection()
         selectionText = ""
         return out
     }
@@ -300,8 +337,19 @@ struct ThumbCell: View {
     let cache: ThumbCache
     let index: Int
     let current: Bool
+    var compact = false
     @State private var img: UIImage?
     var body: some View {
+        if compact {
+            Group {
+                if let img { Image(uiImage: img).resizable().scaledToFit() } else { Rectangle().fill(Color.white.opacity(0.08)).aspectRatio(0.72, contentMode: .fit) }
+            }
+            .frame(height: 40)
+            .overlay(RoundedRectangle(cornerRadius: 2).stroke(current ? Color.white : Color.clear, lineWidth: 2))
+            .onAppear { cache.image(index) { img = $0 } }
+        } else { full }
+    }
+    var full: some View {
         VStack(spacing: 4) {
             Group {
                 if let img { Image(uiImage: img).resizable().scaledToFit() } else { Rectangle().fill(Color.white.opacity(0.08)).aspectRatio(0.72, contentMode: .fit) }
@@ -326,7 +374,7 @@ struct PDFReader: View {
     @StateObject private var c = PDFController()
     @ObservedObject private var speech = Speech.shared
     @State private var prefs = PDFPrefs()
-    @State private var chrome = true
+    @State private var chrome = false
     @State private var sheet: Sheet?
     @State private var failed = false
     @State private var scrub: Double = 0
@@ -340,6 +388,7 @@ struct PDFReader: View {
     @State private var editing: Highlight?
     @State private var toast: String?
     @State private var thumbs: ThumbCache?
+    @State private var translateText: String?
 
     enum Sheet: String, Identifiable { case contents, search, view, mine; var id: String { rawValue } }
 
@@ -357,6 +406,10 @@ struct PDFReader: View {
                         Text("This PDF couldn't be opened (it may be password-protected).").multilineTextAlignment(.center)
                         Button("Close") { dismiss() }.buttonStyle(.borderedProminent).tint(.white).foregroundColor(.black)
                     }.foregroundColor(.white).padding()
+                } else if c.curlMode {
+                    themed(CurlPagerView(config: .init(style: prefs.mode == "fade" ? "fade" : "curl", twoUp: wide && prefs.spread, rtl: rtl, pageColor: c.pageBackground),
+                                         source: c.curlSource, initial: { c.curlSource.make(c.page) ?? c.curlSource.blankPage() },
+                                         onMake: { p in c.curl = p })).ignoresSafeArea()
                 } else {
                     themed(PDFKitView(controller: c)).ignoresSafeArea()
                 }
@@ -378,10 +431,11 @@ struct PDFReader: View {
         .onChange(of: c.page) { p in pageChanged(p) }
         .onChange(of: prefs) { p in p.save(book.id); c.apply(p, wide: wide) }
         .onDisappear { UIScreen.main.brightness = CGFloat(originalBrightness); Speech.shared.stop(); c.stopSearch() }
-        .onReceive(NotificationCenter.default.publisher(for: .PDFViewAnnotationHit, object: c.view)) { n in
+        .onReceive(NotificationCenter.default.publisher(for: .PDFViewAnnotationHit, object: nil)) { n in
             if let a = n.userInfo?["PDFAnnotationHit"] as? PDFAnnotation, let id = a.userName, let h = current.highlights.first(where: { $0.id.uuidString == id }) { editing = h }
         }
         .sheet(item: $sheet) { s in sheetView(s).preferredColorScheme(.dark) }
+        .modifier(TranslateModifier(text: $translateText))
         .confirmationDialog("Highlight", isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } }), presenting: editing) { h in
             ForEach(HighlightColors.all, id: \.0) { col in Button(col.0.capitalized) { update(h) { $0.color = col.0 } } }
             Button(h.style == "underline" ? "Highlight instead" : "Underline instead") { update(h) { $0.style = $0.style == "underline" ? "highlight" : "underline" } }
@@ -420,7 +474,9 @@ struct PDFReader: View {
             Button { sheet = .view } label: { Text("Aa").font(.body.weight(.semibold)) }
             Menu {
                 Button { readAloud() } label: { Label(speech.speaking ? "Stop reading aloud" : "Read this page aloud", systemImage: speech.speaking ? "stop.fill" : "speaker.wave.2") }
+                Button { if let t = c.document?.page(at: c.page)?.string, !t.isEmpty { translateText = String(t.prefix(3000)) } } label: { Label("Translate page", systemImage: "character.bubble") }.disabled(!Translate.available)
                 Button { sheet = .mine } label: { Label("Summarize / ask this book", systemImage: "sparkles") }
+                ShareMenuItems(book: current)
             } label: { Image(systemName: "ellipsis.circle") }
         }
         .foregroundColor(.white)
@@ -431,7 +487,22 @@ struct PDFReader: View {
 
     var bottomBar: some View {
         VStack(spacing: 8) {
-            ThumbStrip(pdfView: c.view).frame(height: 44).padding(.horizontal, 8)
+            if c.curlMode, let thumbs {
+                ScrollViewReader { proxy in
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        LazyHStack(spacing: 4) {
+                            ForEach(0..<c.count, id: \.self) { i in
+                                Button { c.go(i, animated: true) } label: { ThumbCell(cache: thumbs, index: i, current: i == c.page, compact: true) }.buttonStyle(.plain).id(i)
+                            }
+                        }.padding(.horizontal, 10)
+                    }
+                    .frame(height: 46)
+                    .onAppear { proxy.scrollTo(c.page, anchor: .center) }
+                    .onChange(of: c.page) { p in withAnimation { proxy.scrollTo(p, anchor: .center) } }
+                }
+            } else {
+                ThumbStrip(pdfView: c.view).frame(height: 44).padding(.horizontal, 8)
+            }
             Slider(value: $scrub, in: 0...Double(max(1, c.count - 1)), step: 1, onEditingChanged: { e in
                 scrubbing = e
                 if !e { c.go(Int(scrub)) }
@@ -462,8 +533,10 @@ struct PDFReader: View {
             Divider().frame(height: 22).background(Color.white.opacity(0.3))
             Button { highlight("yellow", "underline") } label: { Image(systemName: "underline") }
             Button { noteDraft = ""; noteFor = nil; newNote = true } label: { Image(systemName: "note.text.badge.plus") }
-            Button { UIPasteboard.general.string = c.selectionText; c.view.clearSelection(); flash("Copied") } label: { Image(systemName: "doc.on.doc") }
-            Button { c.view.clearSelection(); c.selectionText = "" } label: { Image(systemName: "xmark.circle.fill") }
+            if Translate.available { Button { translateText = c.selectionText } label: { Image(systemName: "character.bubble") }.accessibilityLabel("Translate") }
+            Button { ShareService.shareQuote(String(c.selectionText.prefix(600)), book: book.title, author: book.author, cover: nil) } label: { Image(systemName: "quote.bubble") }.accessibilityLabel("Share quote")
+            Button { UIPasteboard.general.string = c.selectionText; c.active.clearSelection(); flash("Copied") } label: { Image(systemName: "doc.on.doc") }
+            Button { c.active.clearSelection(); c.selectionText = "" } label: { Image(systemName: "xmark.circle.fill") }
         }
         .font(.body.weight(.semibold))
         .foregroundColor(.white)
@@ -480,9 +553,12 @@ struct PDFReader: View {
         thumbs = ThumbCache(url: url)
         wide = UIDevice.current.userInterfaceIdiom == .pad && size.width > size.height
         c.apply(prefs, wide: wide)
+        if c.curlMode { c.page = min(max(0, startPage ?? book.page), max(0, c.count - 1)) }
         c.view.onTap = { pt in tap(pt) }
         c.view.onDoubleTap = { pt in c.zoomToggle(at: pt) }
         c.view.onSwipe = { next in next ? c.view.goToNextPage(nil) : c.view.goToPreviousPage(nil) }
+        c.curlSource.onChrome = { chrome.toggle() }
+        LibraPDFView.onTranslateSelection = { t in translateText = t }
         for h in current.highlights { c.draw(h) }
         let start = startPage ?? book.page
         DispatchQueue.main.async {
@@ -562,7 +638,7 @@ struct PDFReader: View {
 
     func readAloud() {
         if speech.speaking { speech.stop(); return }
-        if let t = c.view.currentPage?.string, !t.isEmpty { speech.speak(t) }
+        if let t = c.document?.page(at: c.page)?.string, !t.isEmpty { speech.speak(t) }
     }
 
     // MARK: Sheets
@@ -571,7 +647,7 @@ struct PDFReader: View {
         switch s {
         case .contents: contentsSheet
         case .search: searchSheet
-        case .view: viewSheet.presentationDetents([.height(380), .medium])
+        case .view: viewSheet.presentationDetents([.height(420), .medium])
         case .mine: BookMineView(book: book)
         }
     }
@@ -581,8 +657,10 @@ struct PDFReader: View {
             Form {
                 Section("Page turn") {
                     Picker("Layout", selection: $prefs.mode) {
-                        Label("Pages", systemImage: "book.pages").tag("paged")
-                        Label("Scroll", systemImage: "arrow.up.and.down.text.horizontal").tag("scroll")
+                        Text("Curl").tag("curl")
+                        Text("Slide").tag("paged")
+                        Text("Fast fade").tag("fade")
+                        Text("Scroll").tag("scroll")
                     }.pickerStyle(.segmented)
                     if UIDevice.current.userInterfaceIdiom == .pad { Toggle("Two pages in landscape", isOn: $prefs.spread) }
                 }

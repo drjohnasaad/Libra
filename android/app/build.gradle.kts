@@ -20,8 +20,8 @@ android {
         applicationId = "com.johnsaad.libra"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
         vectorDrawables { useSupportLibrary = true }
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
@@ -55,6 +55,9 @@ android {
     composeOptions { kotlinCompilerExtensionVersion = "1.5.11" }
     packaging { resources { excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/DEPENDENCIES") } }
     lint { checkReleaseBuilds = false; abortOnError = false }
+    // 1.2: the source registry and curated catalogs are shared with the iOS app (repo/Shared/*.json).
+    sourceSets["main"].assets.srcDirs("src/main/assets", "../../Shared")
+    androidResources { noCompress += listOf("ttf") }
 }
 
 dependencies {
@@ -75,4 +78,9 @@ dependencies {
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     // Deep mine AI: Gemini Nano through ML Kit GenAI Prompt API (AICore); checked at runtime, other phones use the extractive fallback
     implementation("com.google.mlkit:genai-prompt:1.0.0")
+    // 1.2: on-device translation (no cloud keys) and language identification
+    implementation("com.google.mlkit:translate:17.0.3")
+    implementation("com.google.mlkit:language-id:17.0.6")
+    // 1.2: daily update check
+    implementation("androidx.work:work-runtime-ktx:2.9.0")
 }

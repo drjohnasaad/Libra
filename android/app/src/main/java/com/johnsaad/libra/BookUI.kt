@@ -101,9 +101,9 @@ fun RatingLine(info: BookInfo?, compact: Boolean = false) {
 
 /** Cover with the format badge in the corner. */
 @Composable
-fun BadgedCover(title: String, author: String, url: String?, width: Dp = 110.dp, badge: Pair<String, Int>? = null) {
+fun BadgedCover(title: String, author: String, url: String?, width: Dp = 110.dp, badge: Pair<String, Int>? = null, progress: Double? = null) {
     Box {
-        Cover(title, author, url, width)
+        Cover(title, author, url, width, progress)
         if (badge != null && width >= 50.dp) FormatBadge(badge.first, badge.second, Modifier.align(Alignment.TopStart).padding(4.dp))
     }
 }
@@ -115,7 +115,7 @@ fun BookTileV2(b: CatalogBook) {
     val have = LibraryStore.has(b)
     Column(Modifier.width(110.dp)) {
         Box(Modifier.clickable { Nav.show(b) }) {
-            BadgedCover(b.title, b.author, b.coverUrl ?: info?.cover, 110.dp, have?.let { it.format to 0 } ?: b.badge)
+            BadgedCover(b.title, b.author, b.coverUrl ?: info?.cover, 110.dp, have?.let { it.format to 0 } ?: b.badge, have?.progress)
             if (b.hasDirect) Box(Modifier.align(Alignment.BottomEnd).padding(5.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)).padding(3.dp)) {
                 DownloadIcon(b.id, have, 24.dp) { scope.launch { LibraryStore.download(b, openWhenDone = false) } }
             }
@@ -123,7 +123,10 @@ fun BookTileV2(b: CatalogBook) {
         Spacer(Modifier.height(4.dp))
         Column(Modifier.clickable { Nav.show(b) }) {
             Text(b.title, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 2, color = Color.White)
-            Text(b.source.display, fontSize = 11.sp, color = Dim, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SourceIcon(b.sourceDomain, b.sourceName, 12.dp)
+                Text(" " + (if (b.source.flag.isEmpty()) "" else b.source.flag + " ") + b.sourceName, fontSize = 11.sp, color = Dim, maxLines = 1)
+            }
             RatingLine(info, compact = true)
         }
     }

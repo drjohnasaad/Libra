@@ -34,8 +34,8 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/Libra.app Payload/
           P=Payload/Libra.app/Info.plist
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' $P
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' $P)" = "1.1"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' $P)" = "2"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' $P)" = "1.2"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' $P)" = "3"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIcons:CFBundlePrimaryIcon' $P
           ls Payload/Libra.app | grep -i -E "AppIcon|Assets.car"
           otool -L Payload/Libra.app/Libra | grep -i foundationmodels || echo "FoundationModels not linked"

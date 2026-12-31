@@ -33,6 +33,9 @@ struct BookDetailView: View {
     @State private var worldOnly = false
     @State private var copied: String?
     @State private var browse: BrowseTarget?
+    @StateObject private var similar = SimilarLoader()
+    @StateObject private var buy = BuyLoader()
+    @StateObject private var coverImg = CoverImageLoader()
 
     struct BrowseTarget: Identifiable { var id: String { url.absoluteString }; let url: URL; let name: String }
 
@@ -52,9 +55,14 @@ struct BookDetailView: View {
                     isbnRow
                     facts
                     editions
+                    BookRow(title: "Similar books · كتب مشابهة", books: similar.similar, loading: similar.loading && similar.similar.isEmpty)
+                    BookRow(title: "More by this author · المزيد للمؤلف", books: similar.byAuthor)
                     whereToFind
                     linkLibraries
                     webLibraries
+                    VStack(alignment: .leading, spacing: 8) {
+                        BuySection(loader: buy, title: work.title, author: work.author, isbn: isbn) { u, n in browse = BrowseTarget(url: u, name: n) }
+                    }
                     NavigationLink {
                         WebSearchView(title: work.title, author: work.author, isbn: isbn, altTitles: info?.altTitles ?? [:])
                     } label: {
@@ -67,7 +75,7 @@ struct BookDetailView: View {
                 }
                 .padding().foregroundColor(.white)
             }
-            .background(Theme.bg)
+            .background(HeroBackground(loader: coverImg))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) { Button("Close") { progress.stop(); dismiss() } }
@@ -78,6 +86,8 @@ struct BookDetailView: View {
                             Label("Correct the match", systemImage: "pencil")
                         }
                         Button { aboutDraft = info?.about ?? ""; editingAbout = true } label: { Label("Edit “About”", systemImage: "text.alignleft") }
+                        if let b = owned { ShareMenuItems(book: b) }
+                        else { Button { ShareService.shareLink(work.title, author: work.author, url: main.pageURL) } label: { Label("Share link", systemImage: "link") } }
                     } label: { Image(systemName: "ellipsis.circle") }
                 }
             }
@@ -89,7 +99,15 @@ struct BookDetailView: View {
             } message: { Text("Libra looks the book up again with this title and author.") }
             .sheet(isPresented: $editingAbout) { aboutEditor }
             .sheet(item: $browse) { b in BrowserView(start: b.url, siteName: b.name).environmentObject(store).preferredColorScheme(.dark) }
-            .task { findMore(); await loadInfo() }
+            .task {
+                coverImg.load(cover)
+                findMore()
+                await loadInfo()
+                coverImg.load(cover)
+                similar.load(.init(title: work.title, author: work.author.isEmpty ? (info?.author ?? "") : work.author,
+                                   subjects: (info?.subjects ?? []) + main.subjects, language: LangFilter.code(of: main), isbn: isbn))
+                await buy.load(title: work.title, author: work.author, isbn: isbn)
+            }
             .animation(.easeIn(duration: 0.5), value: info?.aiThemes)
             .animation(.easeIn(duration: 0.5), value: info?.about)
             .overlay(alignment: .top) {
@@ -100,16 +118,46 @@ struct BookDetailView: View {
 
     // MARK: Header
 
+    var headerBadge: (String, Int)? {
+        if let o = owned { return (o.format, 0) }
+        return work.badge
+    }
+    @ViewBuilder var authorLine: some View {
+        let author: String = work.author.isEmpty ? (info?.author ?? "") : work.author
+        if !author.isEmpty { Text(author).foregroundColor(Theme.dim) }
+        else if let a = info?.aiAuthor, !a.isEmpty { Text(a).foregroundColor(Theme.dim).transition(.opacity) }
+    }
+
+    var chips: [String] {
+        let fmt: String = owned?.format.uppercased() ?? main.bestFile?.format.uppercased() ?? ""
+        let lang: String = info?.originalLanguage ?? LangFilter.label(LangFilter.code(of: main))
+        let year: String = info?.year ?? ""
+        let pages: String = info?.pages.map { "\($0) pages" } ?? ""
+        let time: String = info?.readingTime ?? ""
+        return [fmt, lang, year, pages, time].filter { !$0.isEmpty }
+    }
+
+    @ViewBuilder var chipsRow: some View {
+        if !chips.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(chips, id: \.self) { c in
+                        Text(c).font(.caption.weight(.semibold)).foregroundColor(.white.opacity(0.9))
+                            .padding(.horizontal, 10).padding(.vertical, 5).background(Capsule().fill(Color.white.opacity(0.12)))
+                    }
+                }.padding(.horizontal, 2)
+            }.fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     var header: some View {
-        HStack(alignment: .top, spacing: 16) {
-            CoverView(title: work.title, author: work.author, url: cover, width: 130, badge: owned.map { ($0.format, 0) } ?? work.badge)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(work.title).font(.title3).bold().fixedSize(horizontal: false, vertical: true)
-                let author = work.author.isEmpty ? (info?.author ?? "") : work.author
-                if !author.isEmpty { Text(author).foregroundColor(Theme.dim) }
-                else if let a = info?.aiAuthor, !a.isEmpty { Text(a).foregroundColor(Theme.dim).transition(.opacity) }
-                let meta = [info?.year ?? "", info?.originalLanguage ?? "", info?.pages.map { "\($0) pages" } ?? "", info?.readingTime ?? ""].filter { !$0.isEmpty }
-                if !meta.isEmpty { Text(meta.joined(separator: " · ")).font(.caption).foregroundColor(Theme.dim) }
+        VStack(spacing: 18) {
+            Cover3D(title: work.title, author: work.author, url: cover, width: 170, badge: headerBadge)
+                .padding(.top, 8)
+            VStack(alignment: .center, spacing: 6) {
+                Text(work.title).font(.system(.title2, design: .serif).weight(.bold)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                authorLine
+                chipsRow
                 RatingLine(info: info)
                 HStack(spacing: 10) {
                     primaryButton
@@ -120,6 +168,7 @@ struct BookDetailView: View {
                 if infos.loading.contains(key) { HStack(spacing: 6) { ProgressView().scaleEffect(0.7); Text("Fetching details…").font(.caption2).foregroundColor(Theme.dim) } }
             }
         }
+        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder var primaryButton: some View {
@@ -340,7 +389,8 @@ struct BookDetailView: View {
     func sourceRow(_ b: CatalogBook) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Text((b.source.flag.isEmpty ? "" : b.source.flag + " ") + b.source.label).bold()
+                SourceIcon(domain: b.sourceDomain, name: b.sourceName, size: 20)
+                Text((b.source.flag.isEmpty ? "" : b.source.flag + " ") + b.sourceName).bold()
                 if let bd = b.badge { FormatBadge(format: bd.0, extra: bd.1) }
                 Spacer()
                 if let s = sizes[b.id] { Text(WebSearch.sizeText(s)).font(.caption).foregroundColor(Theme.dim) }
@@ -363,7 +413,14 @@ struct BookDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("More world libraries").font(.headline).padding(.top, 6)
             Text("These libraries have no free API; Libra opens their own search.").font(.caption).foregroundColor(Theme.dim)
-            ForEach(Catalogs.linkLibraries) { l in
+            ForEach(SourceRegistry.shared.linkSources.filter { $0.category != "papers" }) { e in
+                if let u = e.link(work.title + (work.author.isEmpty ? "" : " " + work.author)) {
+                    Button { browse = BrowseTarget(url: u, name: e.name) } label: {
+                        SourceRow(name: (e.flag.isEmpty ? "" : e.flag + " ") + "Search on \(e.name)", domain: e.domain, trailing: "arrow.up.right.square")
+                    }.buttonStyle(.plain)
+                }
+            }
+            ForEach(Catalogs.linkLibraries.filter { l in !SourceRegistry.shared.entries.contains { $0.name.hasPrefix(l.name.components(separatedBy: " (").first ?? l.name) } }) { l in
                 if let u = Catalogs.linkURL(l, query: work.title + (work.author.isEmpty ? "" : " " + work.author), isbn: isbn) {
                     Button { browse = BrowseTarget(url: u, name: l.name) } label: {
                         HStack { Text(l.flag); Text(l.name.contains("WorldCat") ? l.name : "Search on \(l.name)"); Spacer(); Image(systemName: "arrow.up.right.square").foregroundColor(Theme.dim) }
@@ -434,7 +491,7 @@ struct BookDetailView: View {
                         let r = await Timeout.run(12) { await s.run() }
                         await MainActor.run {
                             guard let r else { progress.fail(s.id); return }
-                            let matches = r.filter { !ContentFilter.hides($0) && (Matching.sameWork(m, $0) || (s.id == "hathi")) }
+                            let matches = r.filter { Catalogs.keep($0) && (Matching.sameWork(m, $0) || (s.id == "hathi")) }
                             var added = 0
                             for b in matches where !work.books.contains(where: { $0.id == b.id }) {
                                 withAnimation(.easeOut(duration: 0.3)) { work.books.append(b) }

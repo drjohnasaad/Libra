@@ -90,7 +90,9 @@ extension Catalogs {
     // MARK: Google Books (no key, filter=free-ebooks → public-domain downloads)
 
     static func googleBooks(search: String) async -> [CatalogBook] {
-        let u = Net.url("https://www.googleapis.com/books/v1/volumes", ["q": search, "filter": "free-ebooks", "maxResults": "20", "printType": "books"])
+        var gq = ["q": search, "filter": "free-ebooks", "maxResults": "20", "printType": "books"]
+        if LangFilter.active.count == 1, let l = LangFilter.active.first { gq["langRestrict"] = l }
+        let u = Net.url("https://www.googleapis.com/books/v1/volumes", gq)
         guard let obj = try? await Net.json(u) as? [String: Any], let items = obj["items"] as? [[String: Any]] else { return [] }
         return items.compactMap { it in
             guard let id = it["id"] as? String, let v = it["volumeInfo"] as? [String: Any], let title = v["title"] as? String else { return nil }
@@ -158,6 +160,12 @@ extension Catalogs {
             if let isbn, !isbn.isEmpty { s.append(Source(id: "hathi", label: "🇺🇸 HathiTrust", world: true) { await hathi(isbn: isbn) }) }
         }
         for (i, u) in opdsCatalogs.enumerated() { s.append(Source(id: "opds\(i)", label: u.host ?? "OPDS", world: false) { await opds(u, search: q) }) }
+        // 1.2: the source registry decides which built-in catalogs run (toggles + book languages) and adds its other live sources.
+        let reg = SourceRegistry.shared
+        let map = ["wsar": "ws-ar", "wsen": "ws-en"]
+        s = s.filter { $0.id == "wsx" ? false : ($0.id.hasPrefix("opds") || reg.builtinOn(map[$0.id] ?? $0.id)) }
+        let have = Set(s.map(\.id).map { map[$0] ?? $0 })
+        s += registrySources(q).filter { !have.contains($0.id) }
         return s
     }
 

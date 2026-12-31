@@ -6,6 +6,7 @@ import SwiftUI
 enum BookSource: String, Codable, CaseIterable {
     case gutenberg, standardEbooks, openLibrary, internetArchive, doab, oapen, wikisourceEn, wikisourceAr, opds, web, imported
     case loc, wdl, hathi, gallica, ndl, googleBooks, wikisourceOther
+    case hindawi, librivox, arxiv, registry
 
     var label: String {
         switch self {
@@ -27,6 +28,10 @@ enum BookSource: String, Codable, CaseIterable {
         case .ndl: return "National Diet Library"
         case .googleBooks: return "Google Books"
         case .wikisourceOther: return "Wikisource (other languages)"
+        case .hindawi: return "مؤسسة هنداوي · Hindawi"
+        case .librivox: return "LibriVox"
+        case .arxiv: return "arXiv"
+        case .registry: return "Libra sources"
         }
     }
 
@@ -67,6 +72,10 @@ struct CatalogBook: Identifiable, Codable, Hashable {
     /// HathiTrust full-view page etc.: readable online only (no download icon).
     var readOnlineURL: URL?
     var isbn: String?
+    /// 1.2: registry source id (sources.json), audiobook / paper flags.
+    var registryID: String?
+    var isAudio: Bool?
+    var isPaper: Bool?
 
     var isArabic: Bool { language.hasPrefix("ar") || TextTools.looksArabic(title) }
     /// A file Libra can download directly (catalog file, open Internet Archive item, Wikisource text).

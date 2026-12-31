@@ -1,0 +1,620 @@
+{
+"version": 1,
+"updated": "2026-12-30",
+"note": "Metadata only, compiled from public news coverage of fair best-seller lists (each title keeps its source URL). Most titles are copyrighted: Libra shows where to buy/read and never offers a download unless the publisher gives the book away free.",
+"fairs": [
+{
+"id": "cairo",
+"name": "معرض القاهرة الدولي للكتاب · Cairo International Book Fair",
+"years": [
+{
+"year": "2023",
+"books": [
+{
+"title": "ابن حرام",
+"author": "علاء عمر",
+"publisher": "بتانة",
+"category": "روايات",
+"source": "https://www.youm7.com/story/2023/2/7/6075505"
+},
+{
+"title": "حكايات غطاس عجوز",
+"author": "حسام ناصف",
+"publisher": "بتانة",
+"category": "قصص",
+"source": "https://www.youm7.com/story/2023/2/7/6075505"
+},
+{
+"title": "كاتيوشا",
+"author": "وحيد الطويلة",
+"publisher": "بتانة",
+"category": "روايات",
+"source": "https://www.youm7.com/story/2023/2/7/6075505"
+},
+{
+"title": "مذكرات يهودي مصري",
+"author": "بيير أرييه",
+"publisher": "الشروق",
+"category": "سيرة ومذكرات",
+"source": "https://www.youm7.com/story/2023/2/7/6075505"
+},
+{
+"title": "الفيلق المصري",
+"author": "محمد أبو الغار",
+"publisher": "الشروق",
+"category": "تاريخ",
+"source": "https://www.youm7.com/story/2023/2/7/6075505"
+},
+{
+"title": "السعي للعدالة",
+"author": "خالد فهمي",
+"publisher": "الشروق",
+"category": "تاريخ",
+"source": "https://www.youm7.com/story/2023/2/7/6075505"
+},
+{
+"title": "جريمة في الجامعة",
+"author": "عز الدين شكري فشير",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.youm7.com/story/2023/2/7/6075505"
+},
+{
+"title": "حامل الصحف القديمة",
+"author": "إبراهيم عبد المجيد",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.youm7.com/story/2023/2/7/6075505"
+},
+{
+"title": "تاريخ الفكر المصري",
+"author": "لويس عوض",
+"publisher": "المحروسة",
+"category": "فكر",
+"source": "https://www.youm7.com/story/2023/2/7/6075505"
+},
+{
+"title": "كل يوم تقريبا",
+"author": "محمد عبد النبي",
+"publisher": "المحروسة",
+"category": "روايات",
+"source": "https://www.youm7.com/story/2023/2/7/6075505"
+},
+{
+"title": "القضية",
+"author": "فرانز كافكا (ترجمة)",
+"publisher": "المركز القومي للترجمة",
+"category": "أدب مترجم",
+"source": "https://kelmetna.org/43920"
+},
+{
+"title": "نظرية المعرفة",
+"author": "",
+"publisher": "المركز القومي للترجمة",
+"category": "فلسفة",
+"source": "https://kelmetna.org/43920"
+},
+{
+"title": "السياسة",
+"author": "أرسطو (ترجمة)",
+"publisher": "المركز القومي للترجمة",
+"category": "فلسفة",
+"source": "https://kelmetna.org/43920"
+},
+{
+"title": "بطاركة الكنيسة القبطية في العصر الإسلامي 641-1517م",
+"author": "",
+"publisher": "المركز القومي للترجمة",
+"category": "تاريخ",
+"source": "https://kelmetna.org/43920"
+},
+{
+"title": "تاريخ مختصر للكون",
+"author": "",
+"publisher": "المركز القومي للترجمة",
+"category": "علوم",
+"source": "https://kelmetna.org/43920"
+},
+{
+"title": "مختارات من ديوان شمس الدين تبريزي",
+"author": "جلال الدين الرومي (ترجمة)",
+"publisher": "المركز القومي للترجمة",
+"category": "شعر",
+"source": "https://kelmetna.org/43920"
+},
+{
+"title": "أسباب الحرب العالمية الثانية",
+"author": "",
+"publisher": "المركز القومي للترجمة",
+"category": "تاريخ",
+"source": "https://kelmetna.org/43920"
+}
+]
+},
+{
+"year": "2024",
+"books": [
+{
+"title": "بنسيون عجب هانم",
+"author": "منى سلامة",
+"publisher": "عصير الكتب",
+"category": "روايات",
+"source": "https://www.youm7.com/story/2024/2/4/6468113"
+},
+{
+"title": "القادمون",
+"author": "أحمد خالد مصطفى",
+"publisher": "عصير الكتب",
+"category": "روايات",
+"source": "https://www.youm7.com/story/2024/2/4/6468113"
+},
+{
+"title": "السادس أحمر",
+"author": "أحمد خيري العمري",
+"publisher": "عصير الكتب",
+"category": "روايات",
+"source": "https://www.youm7.com/story/2024/2/4/6468113"
+},
+{
+"title": "سيروش (مملكة البلاغة 5)",
+"author": "حنان لاشين",
+"publisher": "عصير الكتب",
+"category": "روايات",
+"source": "https://www.youm7.com/story/2024/2/4/6468113"
+},
+{
+"title": "أم أبيها",
+"author": "محمد الدمرداش",
+"publisher": "عصير الكتب",
+"category": "سيرة",
+"source": "https://www.youm7.com/story/2024/2/4/6468113"
+},
+{
+"title": "الأخطاء",
+"author": "صلاح أبو المجد",
+"publisher": "عصير الكتب",
+"category": "تنمية ذاتية",
+"source": "https://www.youm7.com/story/2024/2/4/6468113"
+},
+{
+"title": "صباح الخير أيها الوحش",
+"author": "كاثرين جلدنر (ترجمة)",
+"publisher": "عصير الكتب",
+"category": "علم نفس",
+"source": "https://www.youm7.com/story/2024/2/4/6468113"
+},
+{
+"title": "الويتشر: الأمنية الأخيرة",
+"author": "أندجي سابكوفسكي (ترجمة)",
+"publisher": "عصير الكتب",
+"category": "أدب مترجم",
+"source": "https://www.youm7.com/story/2024/2/4/6468113"
+},
+{
+"title": "تاريخ العبودية من أقدم العصور إلى الوقت الحاضر",
+"author": "كريستيان دولاكامبان (ترجمة)",
+"publisher": "المركز القومي للترجمة",
+"category": "تاريخ",
+"source": "https://www.youm7.com/story/2024/2/7/6472172"
+},
+{
+"title": "تاريخ الصراع بين العلم واللاهوت في المسيحية",
+"author": "أندرو ديكسون وايت (ترجمة)",
+"publisher": "المركز القومي للترجمة",
+"category": "فكر",
+"source": "https://www.youm7.com/story/2024/2/7/6472172"
+},
+{
+"title": "مقدمة في التصوف المسيحي",
+"author": "توماس ميرتون (ترجمة)",
+"publisher": "المركز القومي للترجمة",
+"category": "فكر ديني",
+"source": "https://www.youm7.com/story/2024/2/7/6472172"
+},
+{
+"title": "مائة عام من العزلة",
+"author": "غابرييل غارسيا ماركيز (ترجمة)",
+"publisher": "قصور الثقافة",
+"category": "أدب مترجم",
+"source": "https://www.almasryalyoum.com/news/details/3094749"
+},
+{
+"title": "الأحمر والأسود",
+"author": "ستندال (ترجمة)",
+"publisher": "قصور الثقافة",
+"category": "أدب مترجم",
+"source": "https://www.almasryalyoum.com/news/details/3094749"
+},
+{
+"title": "مدام بوفاري",
+"author": "غوستاف فلوبير (ترجمة)",
+"publisher": "قصور الثقافة",
+"category": "أدب مترجم",
+"source": "https://www.almasryalyoum.com/news/details/3094749"
+},
+{
+"title": "البخلاء",
+"author": "الجاحظ",
+"publisher": "قصور الثقافة",
+"category": "تراث",
+"source": "https://www.almasryalyoum.com/news/details/3094749"
+},
+{
+"title": "غذاء في بيت الطباخة",
+"author": "محمد عبد الرحمن الفخراني",
+"publisher": "دار العين",
+"category": "روايات (جائزة المعرض)",
+"source": "https://www.masrawy.com/news/-/details/2024/2/6/2534446"
+},
+{
+"title": "وردة واحدة كانت تكفي",
+"author": "خبيب وائل",
+"publisher": "دار العليا",
+"category": "قصص (جائزة المعرض)",
+"source": "https://www.masrawy.com/news/-/details/2024/2/6/2534446"
+}
+]
+},
+{
+"year": "2025",
+"books": [
+{
+"title": "ثلاثية غرناطة",
+"author": "رضوى عاشور",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.goodreads.com/list/show/224069._2025"
+},
+{
+"title": "ذبابة زرقاء",
+"author": "نهى داود",
+"publisher": "المصرية اللبنانية",
+"category": "روايات",
+"source": "https://www.dostor.org/4955741"
+},
+{
+"title": "الحصيد",
+"author": "يوسف زيدان",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.aldawlanews.com/1228326"
+},
+{
+"title": "بيت الجاز",
+"author": "نورا ناجي",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.aldawlanews.com/1228326"
+},
+{
+"title": "يوتوبيا",
+"author": "أحمد خالد توفيق",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.aldawlanews.com/1228326"
+},
+{
+"title": "أبو الهول",
+"author": "أحمد مراد",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.aldawlanews.com/1228326"
+},
+{
+"title": "الطنطورية",
+"author": "رضوى عاشور",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.aldawlanews.com/1228326"
+},
+{
+"title": "كعبة المجاذيب",
+"author": "هيثم دبور",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.aldawlanews.com/1228326"
+},
+{
+"title": "معزوفة اليوم السابع",
+"author": "جلال برجس",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.aldawlanews.com/1228326"
+},
+{
+"title": "الغواص",
+"author": "ريم بسيوني",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.aldawlanews.com/1228326"
+},
+{
+"title": "الحلواني",
+"author": "ريم بسيوني",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.aldawlanews.com/1228326"
+},
+{
+"title": "عهد دميانة",
+"author": "أسامة عبد الرؤوف الشاذلي",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.aldawlanews.com/1228326"
+},
+{
+"title": "عنده ضيوف",
+"author": "عمر طاهر",
+"publisher": "الشروق",
+"category": "مقالات",
+"source": "https://www.aldawlanews.com/1228326"
+},
+{
+"title": "في دايرة الرحلة",
+"author": "محمد طه",
+"publisher": "الشروق",
+"category": "علم نفس",
+"source": "https://www.dostor.org/4955741"
+},
+{
+"title": "صوت المكان",
+"author": "عاطف معتمد",
+"publisher": "الشروق",
+"category": "جغرافيا",
+"source": "https://www.dostor.org/4955741"
+},
+{
+"title": "قنبلة للاستخدام الشخصي",
+"author": "ميرنا الهلباوي",
+"publisher": "الكرمة",
+"category": "روايات",
+"source": "https://www.dostor.org/4953619"
+},
+{
+"title": "صيف سويسري",
+"author": "إنعام كجه جي",
+"publisher": "المصرية اللبنانية",
+"category": "روايات",
+"source": "https://www.dostor.org/4955741"
+},
+{
+"title": "مواليد حديقة الحيوان",
+"author": "أشرف العشماوي",
+"publisher": "المصرية اللبنانية",
+"category": "قصص",
+"source": "https://www.dostor.org/4955741"
+},
+{
+"title": "الأيام",
+"author": "طه حسين",
+"publisher": "المحروسة",
+"category": "سيرة",
+"source": "https://www.dostor.org/4955741"
+},
+{
+"title": "القربان",
+"author": "مروى جوهر",
+"publisher": "دون",
+"category": "روايات",
+"source": "https://www.dostor.org/4955741"
+},
+{
+"title": "قواعد التعافي العشرون",
+"author": "محمد الكردي",
+"publisher": "كلمات عربية",
+"category": "تنمية ذاتية",
+"source": "https://www.dostor.org/4953817"
+},
+{
+"title": "هكذا تكلم زرادشت",
+"author": "فريدريك نيتشه (ترجمة)",
+"publisher": "قصور الثقافة",
+"category": "فلسفة",
+"source": "https://www.youm7.com/story/2025/2/5/6873221"
+},
+{
+"title": "الأدب الصغير والأدب الكبير",
+"author": "ابن المقفع",
+"publisher": "قصور الثقافة",
+"category": "تراث",
+"source": "https://www.youm7.com/story/2025/2/5/6873221"
+},
+{
+"title": "تاريخ آداب العرب",
+"author": "مصطفى صادق الرافعي",
+"publisher": "قصور الثقافة",
+"category": "تراث",
+"source": "https://www.youm7.com/story/2025/2/5/6873221"
+}
+]
+},
+{
+"year": "2026",
+"books": [
+{
+"title": "محاولات فاشلة للهروب من القدر",
+"author": "ميرنا الهلباوي",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.youm7.com/story/2026/2/8/7297282"
+},
+{
+"title": "الجلاد تحت جلدي",
+"author": "عماد رشاد",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.youm7.com/story/2026/2/8/7297282"
+},
+{
+"title": "علاقات خطرة",
+"author": "محمد طه",
+"publisher": "الشروق",
+"category": "علم نفس",
+"source": "https://www.youm7.com/story/2026/2/8/7297282"
+},
+{
+"title": "عسل السنيورة",
+"author": "شريف سعيد",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.youm7.com/story/2026/2/8/7297282"
+},
+{
+"title": "40 أربعون",
+"author": "أحمد الشقيري",
+"publisher": "الشروق",
+"category": "تنمية ذاتية",
+"source": "https://www.youm7.com/story/2026/2/8/7297282"
+},
+{
+"title": "أرض زيكولا",
+"author": "عمرو عبد الحميد",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.youm7.com/story/2026/2/8/7297282"
+},
+{
+"title": "غواية",
+"author": "نسمة يوسف إدريس",
+"publisher": "الشروق",
+"category": "روايات",
+"source": "https://www.youm7.com/story/2026/2/8/7297282"
+},
+{
+"title": "حين عادت",
+"author": "لوسيندا بيري (ترجمة)",
+"publisher": "عصير الكتب",
+"category": "أدب مترجم",
+"source": "https://www.youm7.com/story/2026/2/8/7297282"
+},
+{
+"title": "جانيوري والأبواب العشرة الآلاف",
+"author": "أليكس إي. هارو (ترجمة)",
+"publisher": "عصير الكتب",
+"category": "أدب مترجم",
+"source": "https://www.youm7.com/story/2026/2/8/7297282"
+},
+{
+"title": "عن أشياء تؤلمك",
+"author": "أحمد عبد اللطيف",
+"publisher": "عصير الكتب",
+"category": "تنمية ذاتية",
+"source": "https://www.youm7.com/story/2026/2/8/7297282"
+},
+{
+"title": "الليل مع فاطيما",
+"author": "بريهان أحمد",
+"publisher": "المحرر",
+"category": "روايات",
+"source": "https://darelhilal.com/News/3173645.aspx"
+},
+{
+"title": "الدرر المضية في تاريخ الدول الإسلامية",
+"author": "المقريزي",
+"publisher": "الهيئة المصرية العامة للكتاب",
+"category": "تراث",
+"source": "https://www.dostor.org/5409778"
+},
+{
+"title": "مقامات الحريري",
+"author": "الحريري",
+"publisher": "الهيئة المصرية العامة للكتاب",
+"category": "تراث",
+"source": "https://www.dostor.org/5409778"
+},
+{
+"title": "ساعات بين الكتب",
+"author": "عباس محمود العقاد",
+"publisher": "قصور الثقافة",
+"category": "فكر",
+"source": "https://www.youm7.com/story/2026/1/30/7287272"
+},
+{
+"title": "يوميات العقاد",
+"author": "عباس محمود العقاد",
+"publisher": "قصور الثقافة",
+"category": "فكر",
+"source": "https://www.youm7.com/story/2026/1/30/7287272"
+},
+{
+"title": "رحلة ابن بطوطة: تحفة النظار",
+"author": "ابن بطوطة",
+"publisher": "قصور الثقافة",
+"category": "تراث",
+"source": "https://www.youm7.com/story/2026/1/30/7287272"
+},
+{
+"title": "الإمتاع والمؤانسة",
+"author": "أبو حيان التوحيدي",
+"publisher": "قصور الثقافة",
+"category": "تراث",
+"source": "https://www.youm7.com/story/2026/1/30/7287272"
+},
+{
+"title": "مطبعة البابي الحلبي ودورها في حركة الطباعة والنشر",
+"author": "أشرف مؤنس",
+"publisher": "قصور الثقافة",
+"category": "تاريخ",
+"source": "https://www.youm7.com/story/2026/1/30/7287272"
+},
+{
+"title": "بنو إسماعيل: دراسة عن البدو المصريين",
+"author": "(ترجمة عاطف معتمد وياسر سيد معوض)",
+"publisher": "المركز القومي للترجمة",
+"category": "تاريخ",
+"source": "https://www.elwatannews.com/news/details/8218910"
+},
+{
+"title": "التاريخ الإجرامي للجنس البشري",
+"author": "كولن ويلسون (ترجمة رفعت السيد علي)",
+"publisher": "المركز القومي للترجمة",
+"category": "تاريخ",
+"source": "https://www.elwatannews.com/news/details/8218910"
+},
+{
+"title": "الكنائس في مصر",
+"author": "",
+"publisher": "المركز القومي للترجمة",
+"category": "تاريخ",
+"source": "https://www.elwatannews.com/news/details/8218910"
+},
+{
+"title": "هيباتيا: وجه قديم لخصوم جدد",
+"author": "",
+"publisher": "المركز القومي للترجمة",
+"category": "تاريخ",
+"source": "https://www.elwatannews.com/news/details/8218910"
+}
+]
+}
+],
+"upcoming": "2027 (late January): list added after the fair"
+}
+],
+"stores": [
+{
+"site": "Google Books",
+"url": "https://www.google.com/search?tbm=bks&q={q}"
+},
+{
+"site": "Neel wa Furat · نيل وفرات",
+"url": "https://www.neelwafurat.com/search.aspx?search=books&keyword={q}"
+},
+{
+"site": "Jamalon · جملون",
+"url": "https://jamalon.com/ar/catalogsearch/result/?q={q}"
+},
+{
+"site": "Kotobna · كتبنا",
+"url": "https://www.kotobna.net/search?q={q}"
+},
+{
+"site": "Abjjad · أبجد",
+"url": "https://www.abjjad.com/search?q={q}"
+},
+{
+"site": "Goodreads",
+"url": "https://www.goodreads.com/search?q={q}"
+}
+]
+}

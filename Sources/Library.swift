@@ -94,6 +94,7 @@ final class LibraryStore: ObservableObject {
     }
 
     private func add(_ c: CatalogBook, temp: URL, format: String, openWhenDone: Bool) {
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
         let ext = format == "wikisource" ? "html" : format
         let name = TextTools.safeFileName(c.title) + "-" + String(abs(c.id.hashValue) % 100000) + "." + ext
         let dest = booksDir.appendingPathComponent(name)

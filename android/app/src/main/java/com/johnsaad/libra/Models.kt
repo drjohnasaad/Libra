@@ -8,7 +8,8 @@ enum class BookSource(val label: String) {
     GUTENBERG("Project Gutenberg"), STANDARD_EBOOKS("Standard Ebooks"), OPEN_LIBRARY("Open Library"), INTERNET_ARCHIVE("Internet Archive"),
     DOAB("DOAB"), OAPEN("OAPEN"), WIKISOURCE_EN("Wikisource"), WIKISOURCE_AR("ويكي مصدر"), OPDS("OPDS catalog"), WEB("Web library"), IMPORTED("Imported"),
     LOC("Library of Congress"), WDL("World Digital Library (LoC)"), HATHI("HathiTrust"), GALLICA("Gallica · BnF"), NDL("National Diet Library"),
-    GOOGLE_BOOKS("Google Books"), WIKISOURCE_OTHER("Wikisource (other languages)");
+    GOOGLE_BOOKS("Google Books"), WIKISOURCE_OTHER("Wikisource (other languages)"),
+    HINDAWI("مؤسسة هنداوي · Hindawi"), LIBRIVOX("LibriVox"), ARXIV("arXiv"), REGISTRY("Libra sources");
 
     val flag: String get() = when (this) { LOC, WDL, HATHI -> "🇺🇸"; GALLICA -> "🇫🇷"; NDL -> "🇯🇵"; else -> "" }
     val isWorldLibrary: Boolean get() = this in setOf(LOC, WDL, HATHI, GALLICA, NDL, GOOGLE_BOOKS, INTERNET_ARCHIVE, OPEN_LIBRARY, WIKISOURCE_OTHER)

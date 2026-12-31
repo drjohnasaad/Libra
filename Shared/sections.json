@@ -1,0 +1,779 @@
+{
+ "version": 1,
+ "updated": "2026-12-30",
+ "sections": [
+  {
+   "id": "heritage",
+   "titleAr": "كتب تراثية",
+   "titleEn": "Heritage books",
+   "rows": [
+    {
+     "titleAr": "شعر",
+     "titleEn": "Poetry",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "wikisource",
+       "host": "ar",
+       "titles": [
+        "المعلقات السبع",
+        "ديوان المتنبي",
+        "ديوان أبي تمام",
+        "ديوان امرئ القيس",
+        "لامية العرب",
+        "ديوان البحتري",
+        "ديوان أبي العلاء المعري",
+        "ديوان عنترة بن شداد"
+       ]
+      },
+      {
+       "type": "hindawi",
+       "q": "ديوان"
+      },
+      {
+       "type": "ia",
+       "q": "language:(ara) AND subject:(poetry OR شعر OR ديوان) AND date:[1000-01-01 TO 1928-12-31]",
+       "rows": 24
+      }
+     ]
+    },
+    {
+     "titleAr": "أدب",
+     "titleEn": "Adab",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "wikisource",
+       "host": "ar",
+       "titles": [
+        "كليلة ودمنة",
+        "ألف ليلة وليلة",
+        "البخلاء",
+        "رسالة الغفران",
+        "الأدب الصغير",
+        "الأدب الكبير",
+        "مقامات بديع الزمان الهمذاني",
+        "مقامات الحريري"
+       ]
+      },
+      {
+       "type": "hindawi",
+       "q": "الجاحظ"
+      },
+      {
+       "type": "ia",
+       "q": "language:(ara) AND (creator:(الجاحظ OR التوحيدي OR الأصفهاني) OR title:(الأغاني OR العقد الفريد)) AND date:[1000-01-01 TO 1928-12-31]",
+       "rows": 24
+      }
+     ]
+    },
+    {
+     "titleAr": "تاريخ",
+     "titleEn": "History",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "wikisource",
+       "host": "ar",
+       "titles": [
+        "مقدمة ابن خلدون",
+        "تاريخ الطبري",
+        "الكامل في التاريخ",
+        "الخطط المقريزية"
+       ]
+      },
+      {
+       "type": "hindawi",
+       "q": "تاريخ مصر"
+      },
+      {
+       "type": "ia",
+       "q": "language:(ara) AND subject:(history OR تاريخ) AND date:[1000-01-01 TO 1928-12-31]",
+       "rows": 24
+      }
+     ]
+    },
+    {
+     "titleAr": "رحلات",
+     "titleEn": "Travel",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "wikisource",
+       "host": "ar",
+       "titles": [
+        "رحلة ابن بطوطة",
+        "رحلة ابن جبير",
+        "تخليص الإبريز في تلخيص باريز"
+       ]
+      },
+      {
+       "type": "hindawi",
+       "q": "رحلة"
+      },
+      {
+       "type": "ia",
+       "q": "language:(ara) AND (title:(رحلة) OR subject:(travel)) AND date:[1000-01-01 TO 1928-12-31]",
+       "rows": 24
+      }
+     ]
+    },
+    {
+     "titleAr": "فلسفة",
+     "titleEn": "Philosophy",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "wikisource",
+       "host": "ar",
+       "titles": [
+        "تهافت الفلاسفة",
+        "فصل المقال",
+        "حي بن يقظان",
+        "رسائل إخوان الصفا"
+       ]
+      },
+      {
+       "type": "hindawi",
+       "q": "ابن رشد"
+      },
+      {
+       "type": "ia",
+       "q": "language:(ara) AND subject:(philosophy OR فلسفة) AND date:[1000-01-01 TO 1928-12-31]",
+       "rows": 24
+      }
+     ]
+    },
+    {
+     "titleAr": "علوم",
+     "titleEn": "Science",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "hindawi",
+       "q": "تاريخ العلوم عند العرب"
+      },
+      {
+       "type": "ia",
+       "q": "language:(ara) AND subject:(science OR medicine OR astronomy OR mathematics OR طب OR فلك) AND date:[1000-01-01 TO 1928-12-31]",
+       "rows": 24
+      }
+     ]
+    },
+    {
+     "titleAr": "لغة",
+     "titleEn": "Language",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "wikisource",
+       "host": "ar",
+       "titles": [
+        "لسان العرب",
+        "ألفية ابن مالك",
+        "الخصائص"
+       ]
+      },
+      {
+       "type": "hindawi",
+       "q": "اللغة العربية"
+      },
+      {
+       "type": "ia",
+       "q": "language:(ara) AND subject:(grammar OR نحو OR لغة OR dictionaries) AND date:[1000-01-01 TO 1928-12-31]",
+       "rows": 24
+      }
+     ]
+    },
+    {
+     "titleAr": "مخطوطات",
+     "titleEn": "Manuscripts",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "wdl",
+       "q": "arabic manuscript"
+      },
+      {
+       "type": "ia",
+       "q": "language:(ara) AND subject:(manuscripts OR مخطوطات)",
+       "rows": 24
+      }
+     ]
+    },
+    {
+     "titleAr": "تراث مسيحي عربي",
+     "titleEn": "Christian Arabic heritage",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "ia",
+       "q": "language:(ara) AND subject:(Coptic OR Syriac OR Christian OR قبطي OR سرياني) AND date:[1000-01-01 TO 1928-12-31]",
+       "rows": 24
+      },
+      {
+       "type": "wikisource",
+       "host": "ar",
+       "titles": [
+        "الكتاب المقدس"
+       ]
+      }
+     ]
+    },
+    {
+     "titleAr": "تراث إسلامي",
+     "titleEn": "Islamic heritage",
+     "islamic": true,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "wikisource",
+       "host": "ar",
+       "titles": [
+        "صحيح البخاري",
+        "تفسير الطبري",
+        "رياض الصالحين"
+       ]
+      },
+      {
+       "type": "ia",
+       "q": "language:(ara) AND subject:(tafsir OR hadith OR fiqh OR تفسير OR حديث OR فقه) AND date:[1000-01-01 TO 1928-12-31]",
+       "rows": 24
+      }
+     ]
+    }
+   ],
+   "links": [
+    {
+     "site": "Qatar Digital Library",
+     "url": "https://www.qdl.qa/en"
+    },
+    {
+     "site": "Arabic Collections Online (NYU)",
+     "url": "http://dlib.nyu.edu/aco/"
+    },
+    {
+     "site": "World Digital Library (LoC)",
+     "url": "https://www.loc.gov/collections/world-digital-library/"
+    }
+   ]
+  },
+  {
+   "id": "stories",
+   "titleAr": "قصص وروايات",
+   "titleEn": "Stories & Novels",
+   "featured": true,
+   "rows": [
+    {
+     "titleAr": "روايات عربية",
+     "titleEn": "Arabic novels",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "hindawi",
+       "q": "رواية"
+      },
+      {
+       "type": "hindawi",
+       "q": "جرجي زيدان"
+      },
+      {
+       "type": "hindawi",
+       "q": "نجيب الكيلاني"
+      }
+     ]
+    },
+    {
+     "titleAr": "قصص قصيرة",
+     "titleEn": "Short stories (Arabic)",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "hindawi",
+       "q": "قصص"
+      },
+      {
+       "type": "hindawi",
+       "q": "مجموعة قصصية"
+      },
+      {
+       "type": "hindawi",
+       "q": "المنفلوطي"
+      }
+     ]
+    },
+    {
+     "titleAr": "روايات عالمية مترجمة",
+     "titleEn": "World novels in Arabic",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "hindawi",
+       "q": "رواية مترجمة"
+      },
+      {
+       "type": "hindawi",
+       "q": "شكسبير"
+      },
+      {
+       "type": "hindawi",
+       "q": "تولستوي"
+      }
+     ]
+    },
+    {
+     "titleAr": "Novels",
+     "titleEn": "Novels",
+     "islamic": false,
+     "lang": "en",
+     "queries": [
+      {
+       "type": "standardebooks",
+       "q": "novel"
+      },
+      {
+       "type": "gutenberg",
+       "topic": "fiction",
+       "languages": "en"
+      }
+     ]
+    },
+    {
+     "titleAr": "Short stories",
+     "titleEn": "Short stories",
+     "islamic": false,
+     "lang": "en",
+     "queries": [
+      {
+       "type": "gutenberg",
+       "topic": "short stories",
+       "languages": "en"
+      },
+      {
+       "type": "standardebooks",
+       "q": "short stories"
+      }
+     ]
+    },
+    {
+     "titleAr": "Mystery",
+     "titleEn": "Mystery",
+     "islamic": false,
+     "lang": "en",
+     "queries": [
+      {
+       "type": "gutenberg",
+       "topic": "detective",
+       "languages": "en"
+      },
+      {
+       "type": "standardebooks",
+       "q": "mystery"
+      }
+     ]
+    },
+    {
+     "titleAr": "Adventure",
+     "titleEn": "Adventure",
+     "islamic": false,
+     "lang": "en",
+     "queries": [
+      {
+       "type": "gutenberg",
+       "topic": "adventure",
+       "languages": "en"
+      },
+      {
+       "type": "standardebooks",
+       "q": "adventure"
+      }
+     ]
+    },
+    {
+     "titleAr": "Science fiction",
+     "titleEn": "Science fiction",
+     "islamic": false,
+     "lang": "en",
+     "queries": [
+      {
+       "type": "gutenberg",
+       "topic": "science fiction",
+       "languages": "en"
+      },
+      {
+       "type": "standardebooks",
+       "q": "science fiction"
+      }
+     ]
+    },
+    {
+     "titleAr": "Kids · أطفال",
+     "titleEn": "Kids",
+     "islamic": false,
+     "lang": "",
+     "queries": [
+      {
+       "type": "storyweaver",
+       "q": "story"
+      },
+      {
+       "type": "gutenberg",
+       "topic": "children",
+       "languages": "en"
+      },
+      {
+       "type": "hindawi",
+       "q": "قصص أطفال"
+      }
+     ]
+    }
+   ],
+   "links": [
+    {
+     "site": "African Storybook",
+     "url": "https://www.africanstorybook.org/"
+    },
+    {
+     "site": "StoryWeaver",
+     "url": "https://storyweaver.org.in/"
+    }
+   ]
+  },
+  {
+   "id": "literature",
+   "titleAr": "كتب أدبية",
+   "titleEn": "Literature",
+   "rows": [
+    {
+     "titleAr": "روايات",
+     "titleEn": "Novels (Arabic)",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "hindawi",
+       "q": "رواية"
+      },
+      {
+       "type": "hindawi",
+       "q": "توفيق الحكيم"
+      }
+     ]
+    },
+    {
+     "titleAr": "شعر",
+     "titleEn": "Poetry (Arabic)",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "hindawi",
+       "q": "ديوان شعر"
+      },
+      {
+       "type": "hindawi",
+       "q": "أحمد شوقي"
+      },
+      {
+       "type": "wikisource",
+       "host": "ar",
+       "titles": [
+        "الشوقيات",
+        "ديوان حافظ إبراهيم"
+       ]
+      }
+     ]
+    },
+    {
+     "titleAr": "مسرح",
+     "titleEn": "Drama (Arabic)",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "hindawi",
+       "q": "مسرحية"
+      },
+      {
+       "type": "hindawi",
+       "q": "مسرح"
+      }
+     ]
+    },
+    {
+     "titleAr": "قصص قصيرة",
+     "titleEn": "Short stories",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "hindawi",
+       "q": "قصص قصيرة"
+      }
+     ]
+    },
+    {
+     "titleAr": "مقالات",
+     "titleEn": "Essays",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "hindawi",
+       "q": "مقالات"
+      },
+      {
+       "type": "hindawi",
+       "q": "مصطفى صادق الرافعي"
+      }
+     ]
+    },
+    {
+     "titleAr": "أدب عالمي مترجم",
+     "titleEn": "Translated world literature",
+     "islamic": false,
+     "lang": "ar",
+     "queries": [
+      {
+       "type": "hindawi",
+       "q": "ترجمة رواية عالمية"
+      },
+      {
+       "type": "hindawi",
+       "q": "دستويفسكي"
+      }
+     ]
+    },
+    {
+     "titleAr": "World literature",
+     "titleEn": "World literature",
+     "islamic": false,
+     "lang": "en",
+     "queries": [
+      {
+       "type": "standardebooks",
+       "q": "literature"
+      },
+      {
+       "type": "gutenberg",
+       "topic": "literature",
+       "languages": "en"
+      }
+     ]
+    },
+    {
+     "titleAr": "Poetry",
+     "titleEn": "Poetry",
+     "islamic": false,
+     "lang": "en",
+     "queries": [
+      {
+       "type": "gutenberg",
+       "topic": "poetry",
+       "languages": "en"
+      },
+      {
+       "type": "standardebooks",
+       "q": "poetry"
+      }
+     ]
+    },
+    {
+     "titleAr": "Drama",
+     "titleEn": "Drama",
+     "islamic": false,
+     "lang": "en",
+     "queries": [
+      {
+       "type": "gutenberg",
+       "topic": "drama",
+       "languages": "en"
+      },
+      {
+       "type": "standardebooks",
+       "q": "drama"
+      }
+     ]
+    }
+   ],
+   "links": [
+    {
+     "site": "Feedbooks · public domain",
+     "url": "https://www.feedbooks.com/publicdomain"
+    },
+    {
+     "site": "Global Grey",
+     "url": "https://www.globalgreyebooks.com/"
+    }
+   ]
+  },
+  {
+   "id": "egyptology",
+   "titleAr": "علم المصريات",
+   "titleEn": "Egyptology",
+   "rows": [
+    {
+     "titleAr": "لغة هيروغليفية",
+     "titleEn": "Hieroglyphic language",
+     "islamic": false,
+     "lang": "",
+     "queries": [
+      {
+       "type": "gutenberg",
+       "search": "egyptian language",
+       "languages": ""
+      },
+      {
+       "type": "ia",
+       "q": "(title:(hieroglyph* OR \"egyptian language\" OR \"egyptian grammar\") OR creator:(budge OR erman)) AND date:[1000-01-01 TO 1928-12-31]",
+       "rows": 24
+      },
+      {
+       "type": "hindawi",
+       "q": "الهيروغليفية"
+      }
+     ]
+    },
+    {
+     "titleAr": "تاريخ",
+     "titleEn": "History",
+     "islamic": false,
+     "lang": "",
+     "queries": [
+      {
+       "type": "gutenberg",
+       "search": "history of egypt",
+       "languages": ""
+      },
+      {
+       "type": "ia",
+       "q": "(title:(\"history of egypt\" OR \"ancient records of egypt\") OR creator:(breasted OR maspero OR petrie)) AND date:[1000-01-01 TO 1928-12-31]",
+       "rows": 24
+      },
+      {
+       "type": "hindawi",
+       "q": "تاريخ مصر القديمة"
+      }
+     ]
+    },
+    {
+     "titleAr": "ديانة وأساطير",
+     "titleEn": "Religion & myths",
+     "islamic": false,
+     "lang": "",
+     "queries": [
+      {
+       "type": "gutenberg",
+       "search": "book of the dead",
+       "languages": ""
+      },
+      {
+       "type": "gutenberg",
+       "search": "gods of the egyptians",
+       "languages": ""
+      },
+      {
+       "type": "ia",
+       "q": "(title:(\"book of the dead\" OR \"gods of the egyptians\" OR \"egyptian religion\")) AND date:[1000-01-01 TO 1928-12-31]",
+       "rows": 24
+      },
+      {
+       "type": "hindawi",
+       "q": "الديانة المصرية القديمة"
+      }
+     ]
+    },
+    {
+     "titleAr": "آثار ومواقع",
+     "titleEn": "Monuments & sites",
+     "islamic": false,
+     "lang": "",
+     "queries": [
+      {
+       "type": "ia",
+       "q": "(title:(pyramids OR thebes OR karnak OR \"tell el-amarna\" OR \"description de l'egypte\")) AND date:[1000-01-01 TO 1928-12-31]",
+       "rows": 24
+      },
+      {
+       "type": "hindawi",
+       "q": "آثار مصر"
+      },
+      {
+       "type": "wdl",
+       "q": "egypt antiquities"
+      }
+     ]
+    },
+    {
+     "titleAr": "موسوعات",
+     "titleEn": "Encyclopedias",
+     "islamic": false,
+     "lang": "",
+     "queries": [
+      {
+       "type": "hindawi",
+       "q": "موسوعة مصر القديمة"
+      },
+      {
+       "type": "ia",
+       "q": "title:(\"description de l'egypte\") ",
+       "rows": 24
+      }
+     ]
+    },
+    {
+     "titleAr": "اللغة القبطية",
+     "titleEn": "Coptic language",
+     "islamic": false,
+     "lang": "",
+     "queries": [
+      {
+       "type": "ia",
+       "q": "(title:(coptic) AND (title:(grammar OR dictionary OR language))) AND date:[1000-01-01 TO 1928-12-31]",
+       "rows": 24
+      },
+      {
+       "type": "hindawi",
+       "q": "اللغة القبطية"
+      },
+      {
+       "type": "gutenberg",
+       "search": "coptic",
+       "languages": ""
+      }
+     ]
+    }
+   ],
+   "links": [
+    {
+     "site": "Heidelberg University Library · Egyptology",
+     "url": "https://digi.ub.uni-heidelberg.de/de/sammlungen/aegyptologie.html"
+    },
+    {
+     "site": "Propylaeum-eBooks (open access)",
+     "url": "https://books.ub.uni-heidelberg.de/propylaeum/catalog/category/aegyptologie"
+    },
+    {
+     "site": "ISAC (Oriental Institute) open-access PDFs",
+     "url": "https://isac.uchicago.edu/research/publications"
+    },
+    {
+     "site": "MetPublications (free PDFs)",
+     "url": "https://www.metmuseum.org/met-publications"
+    }
+   ]
+  }
+ ]
+}

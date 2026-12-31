@@ -11,6 +11,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Bookmarks
@@ -34,6 +40,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -78,6 +85,17 @@ class MainActivity : ComponentActivity() {
         DeepMine.appContext = applicationContext
         Speech.init(this)
         LibraryStore.scope.launch { OnDeviceAI.check() }
+        // 1.2: update check at launch (GitHub latest release, "android: X.Y" line) plus a daily background check.
+        if (Updates.enabled) {
+            try { Updates.schedule(applicationContext) } catch (e: Exception) {}
+            if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED &&
+                LibraryStore.prefStr("update.askedNotify", "") != "1") {
+                LibraryStore.setPrefStr("update.askedNotify", "1")
+                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 12)
+            }
+            LibraryStore.scope.launch { Updates.check(applicationContext) }
+        }
         handle(intent)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Color.White, onPrimary = Color.Black, background = Bg, surface = Card,
@@ -145,6 +163,7 @@ fun App() {
             BackHandler { LibraryStore.reading = null; Speech.stop() }
             ReaderScreen(reading) { LibraryStore.reading = null; Speech.stop() }
         }
+        Updates.available?.let { r -> if (reading == null) UpdateBanner(r, Modifier.align(Alignment.TopCenter)) }
         LibraryStore.lastError?.let { msg ->
             AlertDialog(onDismissRequest = { LibraryStore.lastError = null }, confirmButton = { TextButton({ LibraryStore.lastError = null }) { Text("OK") } },
                 title = { Text("Libra") }, text = { Text(msg) })
@@ -152,4 +171,24 @@ fun App() {
     }
     // A book opened from details or the browser closes those screens underneath the reader.
     LaunchedEffect(reading) { if (reading != null) { Nav.detail = null; Nav.browser = null; Nav.webSearch = null } }
+}
+
+/** "Libra X.Y is available" card: Update (downloads the APK and opens the installer), Later (3 days), Skip this version. */
+@Composable
+fun UpdateBanner(r: LibraRelease, modifier: Modifier = Modifier) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var notes by androidx.compose.runtime.remember { mutableStateOf(false) }
+    val progress = Updates.progress
+    androidx.compose.foundation.layout.Column(modifier.statusBarsPadding().padding(12.dp).fillMaxWidth()
+        .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(Color(0xF2232329)).padding(14.dp)) {
+        Text("Libra ${r.version} is available", color = Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+        if (r.notes.isNotEmpty()) Text(if (notes) r.notes else r.notes.lines().firstOrNull { it.isNotBlank() }?.take(140) ?: "", color = Dim, fontSize = 13.sp,
+            modifier = Modifier.padding(top = 4.dp).clickable { notes = !notes })
+        if (progress != null) androidx.compose.material3.LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp), color = Color.White)
+        else androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End) {
+            TextButton({ Updates.skip() }) { Text("Skip", color = Dim) }
+            TextButton({ Updates.remindLater() }) { Text("Later", color = Dim) }
+            TextButton({ LibraryStore.scope.launch { Updates.install(ctx, r) } }) { Text(if (r.apk != null) "Update" else "See release", color = Color.White) }
+        }
+    }
 }

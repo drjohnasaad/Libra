@@ -38,19 +38,20 @@ struct ReaderHost: View {
         Group {
             if let book = store.book(request.bookID) {
                 if let doc {
-                    switch doc.kind {
+                    Group { switch doc.kind {
                     case "flow": FlowReader(book: book, doc: doc, dir: store.preparedDir(book), find: request.find, startChapter: request.chapter)
                     case "pdf": PDFReader(book: book, url: store.fileURL(book), find: request.find, startPage: request.chapter)
                     case "comic": ComicReader(book: book, doc: doc, dir: store.preparedDir(book))
                     default: unsupported(doc.message)
-                    }
+                    } }.transition(.opacity.combined(with: .scale(scale: 1.04)))
                 } else {
-                    VStack(spacing: 14) { ProgressView(); Text("Opening “\(book.title)”…").foregroundColor(Theme.dim) }
+                    CoverOpening(title: book.title, author: book.author, url: store.coverURL(book))
                         .frame(maxWidth: .infinity, maxHeight: .infinity).background(Theme.bg)
                         .task {
                             let file = store.fileURL(book), dir = store.preparedDir(book), fmt = book.format, origin = URL(string: book.origin)
                             let d = await Task.detached { Formats.prepare(file: file, format: fmt, into: dir, origin: origin) }.value
-                            doc = d
+                            try? await Task.sleep(nanoseconds: UIAccessibility.isReduceMotionEnabled ? 0 : 450_000_000)
+                            withAnimation(.easeOut(duration: 0.35)) { doc = d }
                             store.update(book.id) { $0.lastOpened = Date(); if d.rtl && $0.language.isEmpty { $0.language = "ar" } }
                         }
                 }
@@ -87,6 +88,7 @@ struct FlowWebView: UIViewRepresentable {
     let controller: WebController
     let onLoad: () -> Void
     let onScroll: (Double) -> Void
+    var onSelection: ((FlowPageVC.SelAction, String) -> Void)? = nil
 
     static let script = """
     window.libra = {
@@ -122,7 +124,11 @@ struct FlowWebView: UIViewRepresentable {
         let cfg = WKWebViewConfiguration()
         cfg.userContentController.addUserScript(WKUserScript(source: Self.script, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         cfg.userContentController.add(context.coordinator, name: "libra")
-        let w = WKWebView(frame: .zero, configuration: cfg)
+        let w = LibraWebView(frame: .zero, configuration: cfg)
+        if let sel = onSelection {
+            func run(_ a: FlowPageVC.SelAction) { w.evaluateJavaScript("window.getSelection().toString()") { r, _ in if let t = r as? String, !t.isEmpty { sel(a, t) } } }
+            w.onHighlight = { run(.highlight) }; w.onNote = { run(.note) }; w.onTranslate = { run(.translate) }; w.onShareQuote = { run(.share) }
+        }
         w.isOpaque = false
         w.backgroundColor = .clear
         w.navigationDelegate = context.coordinator
@@ -154,212 +160,6 @@ struct FlowWebView: UIViewRepresentable {
             }
             decisionHandler(.allow)
         }
-    }
-}
-
-struct ReaderPrefs {
-    static func css(size: Int, theme: String, font: String, rtl: Bool) -> String {
-        let (bg, fg, link) : (String, String, String) = {
-            switch theme {
-            case "sepia": return ("#f4ecd8", "#3b2f2f", "#7a4b2a")
-            case "light": return ("#ffffff", "#141414", "#3355aa")
-            default: return ("#101012", "#e8e8ea", "#a9c4ff")
-            }
-        }()
-        let family = font == "sans" ? "-apple-system, 'Helvetica Neue', 'Geeza Pro', sans-serif" : "Georgia, 'Times New Roman', 'Geeza Pro', serif"
-        return """
-        html,body{background:\(bg) !important;color:\(fg) !important;}
-        body{font-family:\(family) !important;font-size:\(size)% !important;line-height:1.65 !important;padding:18px 20px 120px 20px !important;margin:0 !important;\(rtl ? "direction:rtl;text-align:right;" : "")word-wrap:break-word;}
-        p,div,span,li,td{color:inherit !important;background:transparent !important;}
-        a{color:\(link) !important;} img,svg{max-width:100% !important;height:auto !important;}
-        mark.libra-hl{background:#ffd54a66;color:inherit;} mark.libra-find{background:#7fb2ff88;color:inherit;}
-        pre{white-space:pre-wrap;}
-        """
-    }
-}
-
-struct FlowReader: View {
-    let book: LibraryBook
-    let doc: BookDocument
-    let dir: URL
-    var find: String?
-    var startChapter: Int?
-
-    @EnvironmentObject var store: LibraryStore
-    @Environment(\.dismiss) var dismiss
-    @StateObject private var web = WebController()
-    @ObservedObject private var speech = Speech.shared
-    @AppStorage("fontSize") private var fontSize = 110
-    @AppStorage("readerTheme") private var theme = "dark"
-    @AppStorage("readerFont") private var font = "serif"
-    @State private var chapter = 0
-    @State private var fraction = 0.0
-    @State private var pendingFraction: Double?
-    @State private var pendingFind: String?
-    @State private var chrome = true
-    @State private var sheet: Sheet?
-    @State private var toast: String?
-
-    enum Sheet: String, Identifiable { case toc, marks, style, search, mine; var id: String { rawValue } }
-
-    var current: URL { dir.appendingPathComponent(doc.chapters[min(chapter, doc.chapters.count - 1)].path) }
-    var bg: Color { theme == "sepia" ? Color(red: 0.96, green: 0.93, blue: 0.85) : theme == "light" ? .white : Color(red: 0.063, green: 0.063, blue: 0.07) }
-    var rtl: Bool { doc.rtl || book.isRTL }
-
-    var body: some View {
-        ZStack(alignment: .top) {
-            bg.ignoresSafeArea()
-            FlowWebView(url: current, root: dir, controller: web, onLoad: loaded, onScroll: scrolled)
-                .ignoresSafeArea(edges: .bottom)
-                .padding(.top, chrome ? 50 : 0)
-            if chrome { topBar }
-            VStack { Spacer(); if chrome { bottomBar } }
-            if let toast { Text(toast).padding(10).background(.ultraThinMaterial).cornerRadius(10).padding(.top, 60).transition(.opacity) }
-        }
-        .onAppear {
-            chapter = min(max(0, startChapter ?? book.chapter), doc.chapters.count - 1)
-            pendingFraction = startChapter == nil ? book.fraction : nil
-            pendingFind = find
-        }
-        .onChange(of: fontSize) { _ in restyle() }
-        .onChange(of: theme) { _ in restyle() }
-        .onChange(of: font) { _ in restyle() }
-        .sheet(item: $sheet) { s in sheetView(s).preferredColorScheme(.dark) }
-    }
-
-    var topBar: some View {
-        HStack(spacing: 18) {
-            Button { save(); dismiss() } label: { Image(systemName: "xmark") }
-            Text(doc.chapters[min(chapter, doc.chapters.count - 1)].title).lineLimit(1).font(.subheadline).frame(maxWidth: .infinity)
-            Button { sheet = .search } label: { Image(systemName: "magnifyingglass") }
-            Button { sheet = .toc } label: { Image(systemName: "list.bullet") }
-            Button { sheet = .style } label: { Image(systemName: "textformat.size") }
-            Menu {
-                Button { addBookmark() } label: { Label("Add bookmark", systemImage: "bookmark") }
-                Button { highlight() } label: { Label("Highlight selection", systemImage: "highlighter") }
-                Button { sheet = .marks } label: { Label("Bookmarks & highlights", systemImage: "bookmark.fill") }
-                Button { readAloud() } label: { Label(speech.speaking ? "Stop reading aloud" : "Read aloud", systemImage: speech.speaking ? "stop.fill" : "speaker.wave.2") }
-                Button { sheet = .mine } label: { Label("Summarize / ask this book", systemImage: "sparkles") }
-            } label: { Image(systemName: "ellipsis.circle") }
-        }
-        .padding(.horizontal).frame(height: 50).background(Theme.bg.opacity(0.96)).foregroundColor(.white)
-    }
-
-    var bottomBar: some View {
-        HStack {
-            Button { go(chapter + (rtl ? 1 : -1)) } label: { Image(systemName: "chevron.left").padding(10) }
-                .disabled(rtl ? chapter >= doc.chapters.count - 1 : chapter == 0)
-            Spacer()
-            Text("\(chapter + 1) / \(doc.chapters.count) · \(Int(progress * 100))%").font(.caption).foregroundColor(Theme.dim)
-            Spacer()
-            Button { go(chapter + (rtl ? -1 : 1)) } label: { Image(systemName: "chevron.right").padding(10) }
-                .disabled(rtl ? chapter == 0 : chapter >= doc.chapters.count - 1)
-        }
-        .padding(.horizontal).padding(.bottom, 6).background(Theme.bg.opacity(0.96)).foregroundColor(.white)
-    }
-
-    var progress: Double { (Double(chapter) + fraction) / Double(max(doc.chapters.count, 1)) }
-
-    func go(_ c: Int) {
-        guard c >= 0, c < doc.chapters.count, c != chapter else { return }
-        Speech.shared.stop()
-        chapter = c; fraction = 0; pendingFraction = 0
-        save()
-    }
-
-    func loaded() {
-        restyle()
-        for h in book.highlights where h.chapter == chapter { web.js("libra.mark(\(WebController.q(h.text)), 'libra-hl', false)") }
-        if let f = pendingFind { pendingFind = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { web.js("libra.mark(\(WebController.q(f)), 'libra-find', true)") } }
-        else if let f = pendingFraction { pendingFraction = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { web.js("libra.go(\(f))") } }
-    }
-
-    func restyle() { web.js("libra.style(\(WebController.q(ReaderPrefs.css(size: fontSize, theme: theme, font: font, rtl: rtl))))") }
-
-    func scrolled(_ f: Double) {
-        fraction = min(1, max(0, f))
-        save()
-    }
-
-    func save() {
-        let c = chapter, f = fraction, p = progress
-        store.update(book.id) { $0.chapter = c; $0.fraction = f; $0.progress = p; $0.lastOpened = Date() }
-    }
-
-    func flash(_ s: String) {
-        withAnimation { toast = s }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { withAnimation { toast = nil } }
-    }
-
-    func addBookmark() {
-        let c = chapter, f = fraction
-        store.update(book.id) { $0.bookmarks.append(Bookmark(chapter: c, fraction: f, label: "\(doc.chapters[c].title) · \(Int(f * 100))%")) }
-        flash("Bookmarked")
-    }
-
-    func highlight() {
-        web.js("libra.selection()") { r in
-            guard let t = (r as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty else { flash("Select some text first"); return }
-            let c = chapter
-            store.update(book.id) { $0.highlights.append(Highlight(chapter: c, text: String(t.prefix(1000)))) }
-            web.js("libra.mark(\(WebController.q(t)), 'libra-hl', false)")
-            flash("Highlighted")
-        }
-    }
-
-    func readAloud() {
-        if speech.speaking { speech.stop(); return }
-        web.js("libra.text()") { r in
-            guard let t = r as? String, !t.isEmpty else { return }
-            let start = t.index(t.startIndex, offsetBy: Int(Double(t.count) * fraction * 0.98))
-            speech.speak(String(t[start...]))
-        }
-    }
-
-    @ViewBuilder func sheetView(_ s: Sheet) -> some View {
-        switch s {
-        case .toc:
-            NavigationView {
-                List(Array(doc.toc.enumerated()), id: \.offset) { _, t in
-                    Button { go(t.chapter); sheet = nil } label: {
-                        HStack { Text(t.title.isEmpty ? "Section \(t.chapter + 1)" : t.title).foregroundColor(t.chapter == chapter ? .white : Theme.dim); Spacer() }
-                    }
-                }.navigationTitle("Contents").navigationBarTitleDisplayMode(.inline)
-            }
-        case .marks:
-            MarksView(bookID: book.id, chapterTitles: doc.chapters.map(\.title)) { c, f, text in
-                sheet = nil
-                if let text { pendingFind = text } else { pendingFraction = f }
-                if c == chapter { loaded() } else { chapter = c }
-            }
-        case .style:
-            StyleSheet(fontSize: $fontSize, theme: $theme, font: $font).presentationDetents([.height(260)])
-        case .search:
-            BookSearchView(book: book) { hit, term in
-                sheet = nil
-                pendingFind = term
-                if hit.chapter == chapter { loaded() } else { chapter = hit.chapter }
-            }
-        case .mine:
-            BookMineView(book: book)
-        }
-    }
-}
-
-struct StyleSheet: View {
-    @Binding var fontSize: Int
-    @Binding var theme: String
-    @Binding var font: String
-    var body: some View {
-        VStack(spacing: 18) {
-            HStack {
-                Button { fontSize = max(70, fontSize - 10) } label: { Image(systemName: "textformat.size.smaller").frame(maxWidth: .infinity) }
-                Text("\(fontSize)%").frame(width: 70)
-                Button { fontSize = min(240, fontSize + 10) } label: { Image(systemName: "textformat.size.larger").frame(maxWidth: .infinity) }
-            }.font(.title3)
-            Picker("Theme", selection: $theme) { Text("Dark").tag("dark"); Text("Sepia").tag("sepia"); Text("Light").tag("light") }.pickerStyle(.segmented)
-            Picker("Font", selection: $font) { Text("Serif").tag("serif"); Text("Sans").tag("sans") }.pickerStyle(.segmented)
-        }.padding(24).foregroundColor(.white)
     }
 }
 

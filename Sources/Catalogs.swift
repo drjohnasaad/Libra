@@ -10,6 +10,7 @@ enum Catalogs {
         if !search.isEmpty { q["search"] = search }
         if !topic.isEmpty { q["topic"] = topic }
         if !languages.isEmpty { q["languages"] = languages }
+        else if !LangFilter.active.isEmpty { q["languages"] = LangFilter.active.filter { $0.count == 2 }.sorted().joined(separator: ",") }
         if let obj = try? await Net.json(Net.url("https://gutendex.com/books", q)) as? [String: Any],
            let results = obj["results"] as? [[String: Any]], !results.isEmpty {
             return results.compactMap(gutendexBook)

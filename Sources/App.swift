@@ -7,6 +7,7 @@ struct LibraApp: App {
     @StateObject private var router = Router.shared
 
     init() {
+        UpdateChecker.register()
         let a = UINavigationBarAppearance()
         a.configureWithOpaqueBackground()
         a.backgroundColor = UIColor(Theme.bg)
@@ -82,8 +83,26 @@ struct RootView: View {
             .environmentObject(store).environmentObject(router).preferredColorScheme(.dark)
         }
         .fullScreenCover(item: $store.reading) { r in ReaderHost(request: r).environmentObject(store) }
+        .background(UpdateHost())
         .alert("Libra", isPresented: Binding(get: { store.lastError != nil }, set: { if !$0 { store.lastError = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(store.lastError ?? "") }
+    }
+}
+
+/// Shows the update sheet when a newer release is found (checked at launch and daily in the background).
+struct UpdateHost: View {
+    @ObservedObject var checker = UpdateChecker.shared
+    var body: some View {
+        Color.clear
+            .sheet(isPresented: Binding(get: { checker.available != nil }, set: { if !$0 { checker.available = nil } })) {
+                if let r = checker.available { UpdateSheet(release: r).preferredColorScheme(.dark) }
+            }
+            .task {
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                UpdateChecker.shared.askPermissionIfNeeded()
+                await UpdateChecker.shared.check()
+                UpdateChecker.schedule()
+            }
     }
 }

@@ -1,0 +1,2649 @@
+{
+"version": 1,
+"updated": "2026-12-30",
+"author": "البابا شنودة الثالث · Pope Shenouda III",
+"note": "Metadata index only. The books are copyrighted; Libra links to the sites that publish them and never copies the texts. Titles/years: Arabic Wikipedia 'قائمة كتب البابا شنودة الثالث' and St-Takla.org's index; English titles: CopticChurch.net and St-Takla.org.",
+"searchSites": [
+{
+"site": "St-Takla.org",
+"url": "https://www.google.com/search?q=site%3Ast-takla.org+%D8%A7%D9%84%D8%A8%D8%A7%D8%A8%D8%A7+%D8%B4%D9%86%D9%88%D8%AF%D8%A9+{q}"
+},
+{
+"site": "Pope Shenouda III official site",
+"url": "https://www.google.com/search?q=site%3Apopeshenouda.org.eg+{q}"
+},
+{
+"site": "CopticChurch.net",
+"url": "https://www.google.com/search?q=site%3Acopticchurch.net+Shenouda+{q}"
+},
+{
+"site": "Christian Library",
+"url": "https://www.google.com/search?q=site%3Achristianlib.com+%D8%B4%D9%86%D9%88%D8%AF%D8%A9+{q}"
+},
+{
+"site": "Jesox",
+"url": "https://www.google.com/search?q=site%3Ajesox.org+%D8%B4%D9%86%D9%88%D8%AF%D8%A9+{q}"
+},
+{
+"site": "Coptology",
+"url": "https://www.google.com/search?q=site%3Acoptology.com+%D8%B4%D9%86%D9%88%D8%AF%D8%A9+{q}"
+},
+{
+"site": "Internet Archive",
+"url": "https://archive.org/search?query=%D8%B4%D9%86%D9%88%D8%AF%D8%A9+{q}"
+},
+{
+"site": "Google Books",
+"url": "https://www.google.com/search?tbm=bks&q=%D8%A7%D9%84%D8%A8%D8%A7%D8%A8%D8%A7+%D8%B4%D9%86%D9%88%D8%AF%D8%A9+{q}"
+},
+{
+"site": "Open Library",
+"url": "https://openlibrary.org/search?q={q}+shenouda"
+}
+],
+"books": [
+{
+"title": "أبانا الذي في السموات",
+"category": "صلوات ومزامير",
+"year": "1994",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/71-Abana-Allathy-Fel-Samawat/Our-Father-Who-Are-in-Heaven-00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-000"
+},
+{
+"title": "إدانة الآخرين",
+"category": "روحيات",
+"year": "1969",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/judge-not-others/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-001"
+},
+{
+"title": "آيات للحفظ",
+"category": "تأملات في الكتاب المقدس",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Coptic-Service-Corner/Memorize-Bible-Verses/1-Aiat-Engil-by-Letter/Bible-Verses-by-Letter_00-Index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-002"
+},
+{
+"title": "أيوب الصديق ولماذا كانت تجربته؟",
+"category": "شخصيات الكتاب المقدس",
+"year": "1963",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/44-Ayoub-El-Sedik/Trial-of-Job-00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-003"
+},
+{
+"title": "الأرواح بين الدين وعلماء الروح",
+"category": "لاهوت وعقيدة",
+"year": "2006",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/spirits-and-religion/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-004"
+},
+{
+"title": "الأسرة الروحية السعيدة",
+"category": "روحيات",
+"year": "2001",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/spiritual-happy-family/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-005"
+},
+{
+"title": "الإنسان الروحي",
+"category": "روحيات",
+"year": "1992",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/spiritual/index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "St-Takla.org (English)",
+"url": "https://st-takla.org/books/en/pope-shenouda-iii/spiritual-man/index.html",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "The Spiritual Man",
+"id": "ps-006"
+},
+{
+"title": "التجربة على الجبل",
+"category": "تأملات في الكتاب المقدس",
+"year": "1995",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/temptation/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-007"
+},
+{
+"title": "التلمذة",
+"category": "الخدمة والرعاية",
+"year": "1987",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/discipleship/index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/discipleship",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "Discipleship",
+"id": "ps-008"
+},
+{
+"title": "الحروب الروحية",
+"category": "روحيات",
+"year": "1992",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/70-Al-Horoub-Al-Roheya/Spiritual-Warfares__000-index-00.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-009"
+},
+{
+"title": "الخدمة الروحية و الخادم الروحي - الجزء الثالث",
+"category": "الخدمة والرعاية",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/28-Al-Khedma-Wal-Khadem-3/Spiritual-Ministry-and-Minister-III-00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-010"
+},
+{
+"title": "الخدمة الروحية والخادم الروحي -1",
+"category": "الخدمة والرعاية",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/26-Al-Khedma-Wal-Khadem-1/Spiritual-Ministry-and-Minister-I-00-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/the_spiritual_ministry",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "The Spiritual Ministry",
+"id": "ps-011"
+},
+{
+"title": "الخدمة والخادم - جزء 2",
+"category": "الخدمة والرعاية",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/27-Al-Khedma-Wal-Khadem-2/Spiritual-Ministry-and-Minister-II-00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-012"
+},
+{
+"title": "الخلاص في المفهوم الأرثوذكسي",
+"category": "لاهوت وعقيدة",
+"year": "1987",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/33-El-Khalas-Fel-Mafhoum-El-Orsozoksy/Salvation-in-the-Orthodox-Concept-00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-013"
+},
+{
+"title": "الدموع في الحياة الروحية",
+"category": "روحيات",
+"year": "1990",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/56-Al-Domu3-Fel-Haya-Al-Roheya/Tears-in-the-Spiritual-Life-00-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/tears_in_spiritual_life",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "Tears in Spiritual Life",
+"id": "ps-014"
+},
+{
+"title": "الذات",
+"category": "روحيات",
+"year": "2007",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/23-El-That-Ana/The-Ego_00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-015"
+},
+{
+"title": "الرجوع إلى الله",
+"category": "روحيات",
+"year": "1982",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/38-Al-Rogoo3-Ila-Allah/Return-to-God-00-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/return_to_god",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "Return to God",
+"id": "ps-016"
+},
+{
+"title": "الروح القدس وعمله فينا",
+"category": "روحيات",
+"year": "1991",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/25-Al-Rouh-El-Kodos-Wa-3amalo-Feena/The-Holy-Spirit-and-His-Work-In-Us__00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-017"
+},
+{
+"title": "السهر الروحي",
+"category": "روحيات",
+"year": "1993",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/vigil/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-018"
+},
+{
+"title": "السيدة العذراء",
+"category": "شخصيات الكتاب المقدس",
+"year": "1996",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/41-Al-Sayeda-Al-3athra2/The-Holy-Virgin-St-Mary__00-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/the_holy_virgin_saint_mary",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "The Holy Virgin Saint Mary",
+"id": "ps-019"
+},
+{
+"title": "الغضب",
+"category": "روحيات",
+"year": "",
+"sources": [],
+"id": "ps-020"
+},
+{
+"title": "الغيرة المقدسة",
+"category": "الخدمة والرعاية",
+"year": "1991",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/17-Al-Ghira-Al-Mokadasa/Holy-Zeal_00-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/holy_zeal",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "Holy Zeal",
+"id": "ps-021"
+},
+{
+"title": "القرآن والمسيحية",
+"category": "لاهوت وعقيدة",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/FAQ-Questions-VS-Answers/03-Questions-Related-to-Theology-and-Dogma__Al-Lahoot-Wal-3akeeda/046-The-Holy-Quran-and-Christianity.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-022"
+},
+{
+"title": "الكهنوت",
+"category": "لاهوت وعقيدة",
+"year": "1985",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/16-El-Kahanout/Priesthood-000-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/priesthood",
+"kind": "read",
+"lang": "en",
+"verified": true
+},
+{
+"site": "St-Takla.org (English)",
+"url": "https://st-takla.org/books/en/pope-shenouda-iii/priesthood/index.html",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "The Priesthood",
+"id": "ps-023"
+},
+{
+"title": "اللاهوت المقارن ج1",
+"category": "لاهوت وعقيدة",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/31-Lahout-Mokaran-1/Comparative-Theology-00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-024"
+},
+{
+"title": "اللاهوت المقارن (1): كيف تم فداء البشر؟",
+"category": "لاهوت وعقيدة",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/comparative-theology-pamphlets/index1.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-025"
+},
+{
+"title": "اللاهوت المقارن (2): حول سر الإفخارستيا",
+"category": "لاهوت وعقيدة",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/comparative-theology-pamphlets/index2.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-026"
+},
+{
+"title": "اللاهوت المقارن (3): جسد المسيح والجسد السري!",
+"category": "لاهوت وعقيدة",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/comparative-theology-pamphlets/index3.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-027"
+},
+{
+"title": "اللاهوت المقارن (4): محاربة الناموس والأعمال",
+"category": "لاهوت وعقيدة",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/comparative-theology-pamphlets/index4.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-028"
+},
+{
+"title": "اللاهوت المقارن",
+"category": "لاهوت وعقيدة",
+"year": "1991",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/comparative-theology-pamphlets/index5a.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/comparative_theology",
+"kind": "read",
+"lang": "en",
+"verified": true
+},
+{
+"site": "St-Takla.org (English)",
+"url": "https://st-takla.org/books/en/pope-shenouda-iii/comparative-theology/index.html",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "Comparative Theology",
+"id": "ps-029"
+},
+{
+"title": "اللاهوت المقارن (5ب): تأليه الإنسان!! (الجزء الثاني): شركاء الطبيعة الإلهية",
+"category": "لاهوت وعقيدة",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/comparative-theology-pamphlets/index5b.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-030"
+},
+{
+"title": "اللاهوت المقارن (6): النقد الكتابي",
+"category": "لاهوت وعقيدة",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/comparative-theology-pamphlets/index6.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-031"
+},
+{
+"title": "اللاهوت المقارن (7): التجسد والمساواة مع المسيح والآب!",
+"category": "لاهوت وعقيدة",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/comparative-theology-pamphlets/index7.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-032"
+},
+{
+"title": "الله والإنسان",
+"category": "روحيات",
+"year": "2004",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/god-and-man/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-033"
+},
+{
+"title": "الله وكفى",
+"category": "روحيات",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/god-nothing-else/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-034"
+},
+{
+"title": "المحبة قمة الفضائل",
+"category": "روحيات",
+"year": "1993",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/love/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-035"
+},
+{
+"title": "النعمة",
+"category": "روحيات",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/grace/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-036"
+},
+{
+"title": "الهدوء",
+"category": "روحيات",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/calmness/index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/calmness",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "Calmness",
+"id": "ps-037"
+},
+{
+"title": "الوجود مع الله",
+"category": "روحيات",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/being-with-god/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-038"
+},
+{
+"title": "الوسائط الروحية",
+"category": "روحيات",
+"year": "1920",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/22-Al-Wasa2et-Al-Ro7eya/Spiritual-Means-00-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "St-Takla.org (English)",
+"url": "https://st-takla.org/books/en/pope-shenouda-iii/spiritual-means/index.html",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "The Spiritual Means",
+"id": "ps-039"
+},
+{
+"title": "الوصايا العشر في المفهوم المسيحي: 1- الوصايا الأربع الأولى",
+"category": "تأملات في الكتاب المقدس",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/ten-commandments-1-4/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-040"
+},
+{
+"title": "الوصايا العشر في المفهوم المسيحي: 2- أكرم أباك وأمك",
+"category": "تأملات في الكتاب المقدس",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/ten-commandments-5-honor-your-father-and-mother/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-041"
+},
+{
+"title": "الوصايا العشر في المفهوم المسيحي: 3- لا تقتل",
+"category": "تأملات في الكتاب المقدس",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/ten-commandments-6-you-shall-not-murder/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-042"
+},
+{
+"title": "الوصايا العشر في المفهوم المسيحي: 4- الوصايا الأربع الأخيرة",
+"category": "تأملات في الكتاب المقدس",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/ten-commandments-7-10/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-043"
+},
+{
+"title": "اليقظة الروحية",
+"category": "روحيات",
+"year": "1991",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/37-Al-Yakaza-Al-Roheya/The-Spiritual-Wake-00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-044"
+},
+{
+"title": "انطلاق الروح",
+"category": "روحيات",
+"year": "1983",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/64-Entelak-Al-Rouh/The-Release-of-The-Spirit__00-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/the_release_of_the_spirit",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "The Release of the Spirit",
+"id": "ps-045"
+},
+{
+"title": "بدع السبتيين الأدفنتست",
+"category": "لاهوت وعقيدة",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/heresies-of-seventh-day-adventists/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-046"
+},
+{
+"title": "بدع حديثة",
+"category": "لاهوت وعقيدة",
+"year": "2006",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/Pope-Shenoda-Books-05-Creed.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-047"
+},
+{
+"title": "بدعة الخلاص في لحظة",
+"category": "لاهوت وعقيدة",
+"year": "1967",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/34-Bed3et-El-Khalas-Fi-Lahza/The-Heresy-of-Salvation-in-a-Moment__00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-048"
+},
+{
+"title": "بعض مزامير الغروب",
+"category": "صلوات ومزامير",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/contemplations-vespers/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-049"
+},
+{
+"title": "تأملات في أحد الشعانين",
+"category": "مناسبات كنسية",
+"year": "",
+"sources": [],
+"id": "ps-050"
+},
+{
+"title": "تأملات في أسبوع الآلام",
+"category": "مناسبات كنسية",
+"year": "",
+"sources": [],
+"id": "ps-051"
+},
+{
+"title": "تأملات في أمثال السيد المسيح",
+"category": "تأملات في الكتاب المقدس",
+"year": "",
+"sources": [],
+"id": "ps-052"
+},
+{
+"title": "تأملات في الجمعة العظيمة",
+"category": "مناسبات كنسية",
+"year": "1982",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/11-El-Gom3a-El-3azeema/The-Good-Friday_00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-053"
+},
+{
+"title": "تأملات في العظة على الجبل",
+"category": "تأملات في الكتاب المقدس",
+"year": "1996",
+"sources": [
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/the_sermon_on_the_mount",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "The Sermon on the Mount",
+"id": "ps-054"
+},
+{
+"title": "تأملات في القيامة",
+"category": "مناسبات كنسية",
+"year": "1990",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/resurrection/index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/contemplations_on_the_resurrection",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "Contemplations on the Resurrection",
+"id": "ps-055"
+},
+{
+"title": "تأملات في الميلاد",
+"category": "مناسبات كنسية",
+"year": "1996",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/80-Taamolat-Fel-Milad/Contemplations-on-Nativiy__00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-056"
+},
+{
+"title": "تأملات في تسبحة البصخة: لك القوة والمجد",
+"category": "مناسبات كنسية",
+"year": "1981",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/07-Tasbehat-Al-Baskha/Thok-Taty-Goom_00-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/thine_is_the_power_and_the_glory",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "Thine Is the Power and the Glory",
+"id": "ps-057"
+},
+{
+"title": "تأملات في حياة القديس أنطونيوس",
+"category": "شخصيات كنسية",
+"year": "1980",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/anthony/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-058"
+},
+{
+"title": "تأملات في حياة القديسين يعقوب ويوسف",
+"category": "شخصيات الكتاب المقدس",
+"year": "1996",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/jacob-joseph/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-059"
+},
+{
+"title": "تأملات في سفر الرؤيا",
+"category": "تأملات في الكتاب المقدس",
+"year": "",
+"sources": [],
+"id": "ps-060"
+},
+{
+"title": "تأملات في سفر نشيد الأنشاد",
+"category": "تأملات في الكتاب المقدس",
+"year": "2002",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/21-Nasheed-El-Anasheed/Song-of-Songs_00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-061"
+},
+{
+"title": "تأملات في سفر يونان النبي",
+"category": "تأملات في الكتاب المقدس",
+"year": "1971",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/05-Contemplations-On-The-Book-Of-Jonah-The-Prophet/Ta2amolat-Fi-Sefr-Younan-El-Naby__00-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/the_book_of_jonah_the_prophet",
+"kind": "read",
+"lang": "en",
+"verified": true
+},
+{
+"site": "St-Takla.org (English)",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/05-Contemplations-On-The-Book-Of-Jonah-The-Prophet/En/Contemplations-Jonah-00-index.html",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "Contemplations on the Book of Jonah",
+"id": "ps-062"
+},
+{
+"title": "تأملات في صلاة الشكر والمزمور الخمسين",
+"category": "صلوات ومزامير",
+"year": "1990",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/thanksgiving-psalm-50/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-063"
+},
+{
+"title": "تأملات في عشرة أعياد",
+"category": "مناسبات كنسية",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/10-feasts/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-064"
+},
+{
+"title": "تأملات في مزامير باكر",
+"category": "صلوات ومزامير",
+"year": "",
+"sources": [],
+"id": "ps-065"
+},
+{
+"title": "تأملات في مزامير وقطع النوم",
+"category": "صلوات ومزامير",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/contemplations-compline/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-066"
+},
+{
+"title": "تأملات في يوم خميس العهد",
+"category": "تأملات في الكتاب المقدس",
+"year": "1982",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/good-thursday/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-067"
+},
+{
+"title": "ثلاث قصص هادفة",
+"category": "قصص",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/three-purposeful-stories/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-068"
+},
+{
+"title": "ثمر الروح",
+"category": "تأملات في الكتاب المقدس",
+"year": "1996",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/fruit-of-the-spirit/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-069"
+},
+{
+"title": "حروب الشياطين",
+"category": "روحيات",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/68-Horoub-Al-Shayateen/Diabolic-Wars-00-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/diabolic_wars",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "Diabolic Wars",
+"id": "ps-070"
+},
+{
+"title": "حوار مع الله",
+"category": "روحيات",
+"year": "1990",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/dialogue-with-god/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-071"
+},
+{
+"title": "حياة الإيمان",
+"category": "روحيات",
+"year": "1984",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/10-Hayat-El-Iman/Life-of-Faith_00-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/life_of_faith",
+"kind": "read",
+"lang": "en",
+"verified": true
+},
+{
+"site": "St-Takla.org (English)",
+"url": "https://st-takla.org/books/en/pope-shenouda-iii/life-of-faith/index.html",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "Life of Faith",
+"id": "ps-072"
+},
+{
+"title": "حياة التواضع والوداعة",
+"category": "روحيات",
+"year": "2001",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/65-Hayat-Al-Tawado3-Wal-Wada3a/Life-of-Humility-and-Meekness-000-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-073"
+},
+{
+"title": "حياة التوبة والنقاوة",
+"category": "روحيات",
+"year": "1983",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/50-Hayat-El-Touba-Wal-Nakawa/Life-of-Repentance-and-Purity-000-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/life_of_repentance_and_purity",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "Life of Repentance and Purity",
+"id": "ps-074"
+},
+{
+"title": "حياة الرجاء",
+"category": "روحيات",
+"year": "1991",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/hope/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-075"
+},
+{
+"title": "حياة الشكر",
+"category": "روحيات",
+"year": "1965",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/thankfulness/index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/the_life_of_thanksgiving",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "The Life of Thanksgiving",
+"id": "ps-076"
+},
+{
+"title": "حياة الفضيلة والبر",
+"category": "روحيات",
+"year": "1994",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/righteousness/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-077"
+},
+{
+"title": "خبرات في الحياة",
+"category": "روحيات",
+"year": "1988",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/03-Experiences-in-Life/000-Khebrat-Fel-Hayah-Book_El-Bana-Shenoda-3-index-00.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/experiences_in_life",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "Experiences in Life",
+"id": "ps-078"
+},
+{
+"title": "روحانية الصوم",
+"category": "مناسبات كنسية",
+"year": "1989",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/06-The-Spirituality-of-Fasting/Rohaneyat-Al-Soum__00-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/the_spirituality_of_fasting",
+"kind": "read",
+"lang": "en",
+"verified": true
+},
+{
+"site": "St-Takla.org (English)",
+"url": "https://st-takla.org/books/en/pope-shenouda-iii/spirituality-of-fasting/index.html",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "The Spirituality of Fasting",
+"id": "ps-079"
+},
+{
+"title": "سنوات مع أسئلة الناس - الجزء الأول",
+"category": "أسئلة وأجوبة",
+"year": "",
+"sources": [],
+"id": "ps-080"
+},
+{
+"title": "سنوات مع أسئلة الناس - الجزء التاسع",
+"category": "أسئلة وأجوبة",
+"year": "",
+"sources": [],
+"id": "ps-081"
+},
+{
+"title": "سنوات مع أسئلة الناس - الجزء الثالث",
+"category": "أسئلة وأجوبة",
+"year": "",
+"sources": [],
+"id": "ps-082"
+},
+{
+"title": "سنوات مع أسئلة الناس - الجزء الثامن",
+"category": "أسئلة وأجوبة",
+"year": "",
+"sources": [],
+"id": "ps-083"
+},
+{
+"title": "سنوات مع أسئلة الناس - الجزء الثاني",
+"category": "أسئلة وأجوبة",
+"year": "",
+"sources": [],
+"id": "ps-084"
+},
+{
+"title": "سنوات مع أسئلة الناس - الجزء الخامس",
+"category": "أسئلة وأجوبة",
+"year": "",
+"sources": [],
+"id": "ps-085"
+},
+{
+"title": "سنوات مع أسئلة الناس - الجزء الرابع",
+"category": "أسئلة وأجوبة",
+"year": "",
+"sources": [],
+"id": "ps-086"
+},
+{
+"title": "سنوات مع أسئلة الناس - الجزء السابع",
+"category": "أسئلة وأجوبة",
+"year": "",
+"sources": [],
+"id": "ps-087"
+},
+{
+"title": "سنوات مع أسئلة الناس - الجزء السادس",
+"category": "أسئلة وأجوبة",
+"year": "",
+"sources": [],
+"id": "ps-088"
+},
+{
+"title": "سنوات مع أسئلة الناس - الجزء العاشر",
+"category": "أسئلة وأجوبة",
+"year": "",
+"sources": [],
+"id": "ps-089"
+},
+{
+"title": "سنوات مع أسئلة الناس - مُجَمَّع - أسئلة الأسئلة الروحية",
+"category": "أسئلة وأجوبة",
+"year": "",
+"sources": [],
+"id": "ps-090"
+},
+{
+"title": "سنوات مع أسئلة الناس - مُجَمَّع - أسئلة خاصة بالكتاب المقدس",
+"category": "أسئلة وأجوبة",
+"year": "",
+"sources": [],
+"id": "ps-091"
+},
+{
+"title": "سنوات مع أسئلة الناس - مُجَمَّع - أسئلة لاهوتية وعقائدية \"أ\"",
+"category": "أسئلة وأجوبة",
+"year": "",
+"sources": [],
+"id": "ps-092"
+},
+{
+"title": "سنوات مع أسئلة الناس - مُجَمَّع - أسئلة لاهوتية وعقائدية \"ب\"",
+"category": "أسئلة وأجوبة",
+"year": "",
+"sources": [],
+"id": "ps-093"
+},
+{
+"title": "شخصيات الكتاب المقدس: آدم وحواء - قايين و هابيل",
+"category": "شخصيات الكتاب المقدس",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/42-Adam-Hawa-Kayeen-Habeel/Adam-and-Eve__00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-094"
+},
+{
+"title": "شريعة الزوجة الواحدة في المسيحية، وأهم مبادئنا في الأحوال الشخصية",
+"category": "لاهوت وعقيدة",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/09-Al-Zoga-Al-Wahda-in-Coptic-Church/Monogamy-in-Christianity-00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-095"
+},
+{
+"title": "شهود يهوه وهرطقاتهم",
+"category": "لاهوت وعقيدة",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/watchtower/index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/jehovahs_witnesses",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "Jehovah's Witnesses",
+"id": "ps-096"
+},
+{
+"title": "صورة الله",
+"category": "روحيات",
+"year": "",
+"sources": [],
+"id": "ps-097"
+},
+{
+"title": "طبيعة المسيح",
+"category": "لاهوت وعقيدة",
+"year": "1991",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/12-Tabi3at-Al-Maseeh/Nature-of-Christ_00-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "St-Takla.org (English)",
+"url": "https://st-takla.org/books/en/pope-shenouda-iii/nature-of-christ/index.html",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "The Nature of Christ",
+"id": "ps-098"
+},
+{
+"title": "عشر محاضرات للذين في ضيقات",
+"category": "روحيات",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/troubled/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-099"
+},
+{
+"title": "عشرة مفاهيم",
+"category": "روحيات",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/04-Ten-Definitions/00-3ashrat-Mafaheem-index-00-Full-Index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/ten_concepts",
+"kind": "read",
+"lang": "en",
+"verified": true
+},
+{
+"site": "St-Takla.org (English)",
+"url": "https://st-takla.org/books/en/pope-shenouda-iii/ten-concepts/index.html",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "Ten Concepts",
+"id": "ps-100"
+},
+{
+"title": "قانون الإيمان",
+"category": "لاهوت وعقيدة",
+"year": "1997",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/35-Kanoun-El-Iman/Christian-Faith__00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-101"
+},
+{
+"title": "قصة جلسة صاخبة في جامعة سلطان الظلام",
+"category": "قصص",
+"year": "2007",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/session/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-102"
+},
+{
+"title": "كلمات السيد المسيح على الصليب",
+"category": "تأملات في الكتاب المقدس",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/7-words-on-the-cross/index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/the_seven_words_of_our_lord_on_the_cross",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "The Seven Words of Our Lord on the Cross",
+"id": "ps-103"
+},
+{
+"title": "كلمة منفعة",
+"category": "مقالات ومحاضرات",
+"year": "1980",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/01-Words-of-Spiritual-Benefit_Pope-Shenouda/000-Kelmet-Manfa3a_index-01.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-104"
+},
+{
+"title": "كيف نبدأ عامًا جديدًا",
+"category": "مناسبات كنسية",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/new-year/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-105"
+},
+{
+"title": "كيف نعامل الأطفال؟",
+"category": "الخدمة والرعاية",
+"year": "1992",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/24-Kayfa-No3amel-El-Atfal/How-to-Relate-to-Children__00-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/how_to_relate_to_children",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "How to Relate to Children",
+"id": "ps-106"
+},
+{
+"title": "لاهوت المسيح",
+"category": "لاهوت وعقيدة",
+"year": "1991",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/13-Lahout-El-Masi7/Divinity-of-Christ-00-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/divinity_of_christ",
+"kind": "read",
+"lang": "en",
+"verified": true
+},
+{
+"site": "St-Takla.org (English)",
+"url": "https://st-takla.org/books/en/pope-shenouda-iii/divinity-of-christ/index.html",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "The Divinity of Christ",
+"id": "ps-107"
+},
+{
+"title": "لماذا القيامة؟",
+"category": "لاهوت وعقيدة",
+"year": "1998",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/14-Lematha-Al-Keyama/Why-Resurrection_00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-108"
+},
+{
+"title": "لماذا نرفض المطهر؟",
+"category": "لاهوت وعقيدة",
+"year": "1988",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/36-El-Mathar/Reject-Purgatory__00-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-109"
+},
+{
+"title": "مثالية وروحانية الصلاة بالأجبية",
+"category": "صلوات ومزامير",
+"year": "1998",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/praying-with-agbia/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-110"
+},
+{
+"title": "مثل في الرعاية: القمص ميخائيل إبراهيم",
+"category": "شخصيات كنسية",
+"year": "1977",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/fr-mikhail-ibrahim/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-111"
+},
+{
+"title": "مجموعة تأملات في أسبوع الآلام \"5 كتب\"",
+"category": "مناسبات كنسية",
+"year": "",
+"sources": [],
+"id": "ps-112"
+},
+{
+"title": "محبة المديح والكرامة",
+"category": "روحيات",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/praise/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-113"
+},
+{
+"title": "مخافة الله",
+"category": "روحيات",
+"year": "1994",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/fear-of-god/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-114"
+},
+{
+"title": "مختارات من الأدب والحكمة",
+"category": "روحيات",
+"year": "",
+"sources": [],
+"id": "ps-115"
+},
+{
+"title": "مسابقات \"ج 1\" - مسابقات في الكتاب المقدس 1",
+"category": "مسابقات",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Coptic-Service-Corner/Christian-n-Bible-Quizzes/Christian-Quiz-01-Bible-Questions-index-01.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-116"
+},
+{
+"title": "مسابقات \"ج 2\" - مسابقات في الكتاب المقدس 2",
+"category": "مسابقات",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Coptic-Service-Corner/Christian-n-Bible-Quizzes/01-Bible-Quizzes/Enjeel-Q-n-A__00-index-03.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-117"
+},
+{
+"title": "مسابقات \"ج 3\" - مسابقات في التاريخ المسيحي وسير القديسين",
+"category": "مسابقات",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Coptic-Service-Corner/Christian-n-Bible-Quizzes/Christian-Quiz-02-History-n-Saints-index-01.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-118"
+},
+{
+"title": "مسابقات \"ج 4\" - مسابقات في اللاهوت والعقيدة",
+"category": "مسابقات",
+"year": "",
+"sources": [],
+"id": "ps-119"
+},
+{
+"title": "مسابقات \"ج 5\" - مسابقات في الفضائل والخطايا",
+"category": "مسابقات",
+"year": "",
+"sources": [],
+"id": "ps-120"
+},
+{
+"title": "مسابقات \"ج 6\" - مسابقات متنوعة",
+"category": "مسابقات",
+"year": "",
+"sources": [],
+"id": "ps-121"
+},
+{
+"title": "مسابقات \"ج 7\" - مسابقات متنوعة",
+"category": "مسابقات",
+"year": "",
+"sources": [],
+"id": "ps-122"
+},
+{
+"title": "مصطلحات ورموز في الكتاب المقدس",
+"category": "تأملات في الكتاب المقدس",
+"year": "",
+"sources": [],
+"id": "ps-123"
+},
+{
+"title": "معالم الطريق الروحي",
+"category": "روحيات",
+"year": "1989",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/18-Ma3alem-ElTareek-El-Ro7y/Characteristics-of-the-Spiritual-Way-000-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-124"
+},
+{
+"title": "مقالات روحية نشرت في جريدة الجمهورية في سنتي 1971، 1972",
+"category": "مقالات ومحاضرات",
+"year": "1985",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/02-Spiritual-Articles/00-Makalat-Rohia-Pope-Shenoda-Third-index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-125"
+},
+{
+"title": "من هو الإنسان؟",
+"category": "روحيات",
+"year": "1995",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/man/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-126"
+},
+{
+"title": "من وحي الميلاد",
+"category": "مناسبات كنسية",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/nativity-inspiration/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-127"
+},
+{
+"title": "منهج روحي متكامل في رومية 12",
+"category": "تأملات في الكتاب المقدس",
+"year": "",
+"sources": [],
+"id": "ps-128"
+},
+{
+"title": "موسى وفرعون",
+"category": "شخصيات الكتاب المقدس",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/moses-pharaoh/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-129"
+},
+{
+"title": "ناظر الإله الإنجيلي مرقس الرسول القديس و الشهيد",
+"category": "روحيات",
+"year": "1968",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/Full-Free-Coptic-Books/His-Holiness-Pope-Shenouda-III-Books-Online/45-Morkos-El-Rasoul/Saint-Mark-000-index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/saint_mark_the_evangelist",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "Saint Mark the Evangelist",
+"id": "ps-130"
+},
+{
+"title": "يا رب لا تبكتني بغضبك [مز 6]",
+"category": "صلوات ومزامير",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/do-not-rebuke-me-in-your-anger/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-131"
+},
+{
+"title": "يا رب لماذا [مز 3]",
+"category": "صلوات ومزامير",
+"year": "1986",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/lord-how/index.html",
+"kind": "read",
+"verified": true
+},
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/lord_how",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"titleEn": "Lord, How",
+"id": "ps-132"
+},
+{
+"title": "يستجيب لك الرب [مز 20]",
+"category": "صلوات ومزامير",
+"year": "1981",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/the-lord-answer-you/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-133"
+},
+{
+"title": "لك يا بني",
+"category": "روحيات",
+"year": "",
+"sources": [],
+"id": "ps-134"
+},
+{
+"title": "المسيح المتألم",
+"category": "روحيات",
+"year": "",
+"sources": [
+{
+"site": "St-Takla.org",
+"url": "https://st-takla.org/books/pope-sheounda-iii/7-words-on-the-cross/index.html",
+"kind": "read",
+"verified": true
+}
+],
+"id": "ps-135"
+},
+{
+"title": "الخدمة الروحية والخادم الروحي الجزء الأول",
+"category": "روحيات",
+"year": "1993",
+"sources": [],
+"id": "ps-136"
+},
+{
+"title": "الخدمة الروحية والخادم الروحي الجزء الثاني",
+"category": "روحيات",
+"year": "1994",
+"sources": [],
+"id": "ps-137"
+},
+{
+"title": "الخدمة الروحية والخادم الروحي الجزء الثالث",
+"category": "روحيات",
+"year": "1994",
+"sources": [],
+"id": "ps-138"
+},
+{
+"title": "الوصايا العشر في المفهوم المسيحي الجزء الأول: الوصايا الأربع الأولي",
+"category": "تأملات في الكتاب المقدس",
+"year": "",
+"sources": [],
+"id": "ps-139"
+},
+{
+"title": "الوصايا العشر في المفهوم المسيحي الجزء الثاني: أكرم أباك وأمك",
+"category": "تأملات في الكتاب المقدس",
+"year": "",
+"sources": [],
+"id": "ps-140"
+},
+{
+"title": "الوصايا العشر في المفهوم المسيحي الجزء الثالث: لا تقتل",
+"category": "تأملات في الكتاب المقدس",
+"year": "",
+"sources": [],
+"id": "ps-141"
+},
+{
+"title": "الوصايا العشر في المفهوم المسيحي الجزء الرابع: الوصايا الأربع الأخيرة",
+"category": "تأملات في الكتاب المقدس",
+"year": "",
+"sources": [],
+"id": "ps-142"
+},
+{
+"title": "حروب الشيطان",
+"category": "روحيات",
+"year": "1984",
+"sources": [],
+"id": "ps-143"
+},
+{
+"title": "سنوات مع أسئلة الناس: الأسئلة الروحية",
+"category": "روحيات",
+"year": "",
+"sources": [],
+"id": "ps-144"
+},
+{
+"title": "سنوات مع أسئلة الناس: أسئلة خاصة بالكتاب المقدس",
+"category": "روحيات",
+"year": "",
+"sources": [],
+"id": "ps-145"
+},
+{
+"title": "سنوات مع أسئلة الناس: أسئلة لاهوتية وعقائدية الجزء الأول",
+"category": "روحيات",
+"year": "2001",
+"sources": [],
+"id": "ps-146"
+},
+{
+"title": "سنوات مع أسئلة الناس: أسئلة لاهوتية وعقائدية الجزء الثاني",
+"category": "روحيات",
+"year": "",
+"sources": [],
+"id": "ps-147"
+},
+{
+"title": "شخصيات الكتاب المقدس: آدم وحواء - قايين وهابيل",
+"category": "روحيات",
+"year": "",
+"sources": [],
+"id": "ps-148"
+},
+{
+"title": "شريعة الزوجة في المسيحية وأهم مبادئنا في الأحوال الشخصية",
+"category": "روحيات",
+"year": "",
+"sources": [],
+"id": "ps-149"
+},
+{
+"title": "عشر مفاهيم",
+"category": "روحيات",
+"year": "1993",
+"sources": [],
+"id": "ps-150"
+},
+{
+"title": "مسابقات الجزء الأول: مسابقات في الكتاب المقدس الجزء الأول",
+"category": "روحيات",
+"year": "",
+"sources": [],
+"id": "ps-151"
+},
+{
+"title": "مسابقات الجزء الثاني: مسابقات في الكتاب المقدس الجزء الثاني",
+"category": "روحيات",
+"year": "",
+"sources": [],
+"id": "ps-152"
+},
+{
+"title": "مسابقات الجزء الثالث: مسابقات في التاريخ المسيحي وسير القديسين",
+"category": "روحيات",
+"year": "1998",
+"sources": [],
+"id": "ps-153"
+},
+{
+"title": "مسابقات الجزء الرابع: مسابقات في اللاهوت والعقيدة",
+"category": "روحيات",
+"year": "",
+"sources": [],
+"id": "ps-154"
+},
+{
+"title": "مسابقات الجزء الخامس: مسابقات في الفضائل والخطايا",
+"category": "روحيات",
+"year": "",
+"sources": [],
+"id": "ps-155"
+},
+{
+"title": "مسابقات الجزء السادس: مسابقات متنوعة الجزء الأول",
+"category": "روحيات",
+"year": "",
+"sources": [],
+"id": "ps-156"
+},
+{
+"title": "مسابقات الجزء السابع: مسابقات متنوعة الجزء الثاني",
+"category": "روحيات",
+"year": "",
+"sources": [],
+"id": "ps-157"
+},
+{
+"title": "ذلك الثوب",
+"category": "شعر",
+"year": "1946",
+"sources": [],
+"note": "تعرف أيضاً بقصيدة هوذا الثوب خذيه",
+"id": "ps-158"
+},
+{
+"title": "غريب",
+"category": "شعر",
+"year": "1946",
+"sources": [],
+"note": "تعرف أيضاً بقصيدة غريبًا عشت في الدنيا",
+"id": "ps-159"
+},
+{
+"title": "أبواب الجحيم",
+"category": "شعر",
+"year": "1946",
+"sources": [],
+"note": "",
+"id": "ps-160"
+},
+{
+"title": "أبطال",
+"category": "شعر",
+"year": "1947",
+"sources": [],
+"note": "",
+"id": "ps-161"
+},
+{
+"title": "هذه الكرمة",
+"category": "شعر",
+"year": "1948",
+"sources": [],
+"note": "",
+"id": "ps-162"
+},
+{
+"title": "وماذا بعد هذا",
+"category": "شعر",
+"year": "1948",
+"sources": [],
+"note": "مستوحاة من قصة الغني الغبي وسفر الجامعة",
+"id": "ps-163"
+},
+{
+"title": "الأمومة",
+"category": "شعر",
+"year": "1949",
+"sources": [],
+"note": "تعرف أيضاً بقصيدة نام في أمن",
+"id": "ps-164"
+},
+{
+"title": "من ألحان باراباس",
+"category": "شعر",
+"year": "1949",
+"sources": [],
+"note": "تعرف أيضاً بقصيدة أنت لم تنصت",
+"id": "ps-165"
+},
+{
+"title": "أنا يا نجم غريب ههنا",
+"category": "شعر",
+"year": "1950",
+"sources": [],
+"note": "تعرف أيضاً بقصيدة أيها النجم",
+"id": "ps-166"
+},
+{
+"title": "قم",
+"category": "شعر",
+"year": "1951",
+"sources": [],
+"note": "تعرف أيضاً بقصيدة قم حطم الشيطان",
+"id": "ps-167"
+},
+{
+"title": "وأب أنت",
+"category": "شعر",
+"year": "1951",
+"sources": [],
+"note": "أُلقيت في حفلة التأبين التي أقامتها اللجنة العليا لمدارس الأحد في يوم الأربعين لوفاة حبيب جرجس",
+"id": "ps-168"
+},
+{
+"title": "أغلق الباب",
+"category": "شعر",
+"year": "",
+"sources": [],
+"note": "",
+"id": "ps-169"
+},
+{
+"title": "سائح",
+"category": "شعر",
+"year": "1954",
+"sources": [],
+"note": "تعرف أيضاً بقصيدة أنا في البيداء وحدي",
+"id": "ps-170"
+},
+{
+"title": "في جنة عدن",
+"category": "شعر",
+"year": "1954",
+"sources": [],
+"note": "تعرف أيضاً بقصيدة تعالى الله مولانا",
+"id": "ps-171"
+},
+{
+"title": "من تكون",
+"category": "شعر",
+"year": "1960",
+"sources": [],
+"note": "قام البابا شنودة الثالث بكتابتها عندما كان في وحدة في مغارة",
+"id": "ps-172"
+},
+{
+"title": "همسة حب",
+"category": "شعر",
+"year": "1961",
+"sources": [],
+"note": "قام البابا شنودة الثالث بكتابتها عندما كان في وحدة في مغارة",
+"id": "ps-173"
+},
+{
+"title": "تائه في غربة",
+"category": "شعر",
+"year": "1961",
+"sources": [],
+"note": "قام البابا شنودة الثالث بكتابتها عندما كان في وحدة في مغارة",
+"id": "ps-174"
+},
+{
+"title": "كيف أنسي",
+"category": "شعر",
+"year": "1962",
+"sources": [],
+"note": "",
+"id": "ps-175"
+},
+{
+"title": "أبيات عن شمشون وهو يجر الطاحونة",
+"category": "شعر",
+"year": "",
+"sources": [],
+"note": "",
+"id": "ps-176"
+},
+{
+"title": "أبيات عن مريم ومرثا",
+"category": "شعر",
+"year": "",
+"sources": [],
+"note": "",
+"id": "ps-177"
+},
+{
+"title": "للكون إله",
+"category": "شعر",
+"year": "",
+"sources": [],
+"note": "",
+"id": "ps-178"
+},
+{
+"title": "بللت فراشي",
+"category": "شعر",
+"year": "",
+"sources": [],
+"note": "",
+"id": "ps-179"
+},
+{
+"title": "ما حياتي كيف صرت",
+"category": "شعر",
+"year": "2007",
+"sources": [],
+"note": "ألقاها البابا شنودة الثالث في أحد أعياد رسامته",
+"id": "ps-180"
+},
+{
+"title": "أحبك يا رب في خلوتي",
+"category": "شعر",
+"year": "2008",
+"sources": [],
+"note": "قام البابا شنودة بكتابتها خلال فترة مرضه الأخيرة",
+"id": "ps-181"
+},
+{
+"title": "حرمت الجبال",
+"category": "شعر",
+"year": "2008",
+"sources": [],
+"note": "قام البابا شنودة بكتابتها خلال فترة مرضه الأخيرة",
+"id": "ps-182"
+},
+{
+"title": "يا إلهي",
+"category": "شعر",
+"year": "2008",
+"sources": [],
+"note": "قام البابا شنودة بكتابتها خلال فترة مرضه الأخيرة",
+"id": "ps-183"
+},
+{
+"title": "حنانك يا رب",
+"category": "شعر",
+"year": "2008",
+"sources": [],
+"note": "",
+"id": "ps-184"
+},
+{
+"title": "إن جاع عدوك إطعمه",
+"category": "شعر",
+"year": "2009",
+"sources": [],
+"note": "",
+"id": "ps-185"
+},
+{
+"title": "ضاع منا كل مجد",
+"category": "شعر",
+"year": "1946",
+"sources": [],
+"note": "نشرت في مجلة الكرازة. السنة السادسة والثلاثون، الجمعة 25 إبريل 2008. العددان 13 و14 تحت عنوان: \"في الأحوال الشخصية\": \"أل",
+"id": "ps-186"
+},
+{
+"title": "عند أقدامك أجثو",
+"category": "شعر",
+"year": "",
+"sources": [],
+"note": "",
+"id": "ps-187"
+},
+{
+"title": "أحقًا نحن أحياء",
+"category": "شعر",
+"year": "",
+"sources": [],
+"note": "هذه القصيدة كتبها البابا شنوده عندما كان \"صغيرًا\" حسبما ذكر. ولكن في الأغلب لم ينشرها ولم يلقيها في أي من المناسبات.  بل",
+"id": "ps-188"
+},
+{
+"title": "لي طريق مفرد أحببته",
+"category": "شعر",
+"year": "",
+"sources": [],
+"note": "",
+"id": "ps-189"
+},
+{
+"title": "أبيات: قام المسيح",
+"category": "شعر",
+"year": "",
+"sources": [],
+"note": "",
+"id": "ps-190"
+},
+{
+"title": "في حب مصر",
+"category": "شعر",
+"year": "",
+"sources": [],
+"note": "",
+"id": "ps-191"
+},
+{
+"title": "أحقًا كان لي أم فماتت",
+"category": "شعر",
+"year": "",
+"sources": [],
+"note": "",
+"id": "ps-192"
+},
+{
+"title": "الجغرافيا",
+"category": "شعر",
+"year": "1944",
+"sources": [],
+"note": "ألقاها نظير جيد وهو طالب في السنة الأولى بكلية الآداب",
+"id": "ps-193"
+},
+{
+"title": "قد كنت في غربة",
+"category": "شعر",
+"year": "1944",
+"sources": [],
+"note": "ألقاها نظير جيد وهو طالب في السنة الأولى. بعد أن دُعي لأجتماع سياسي. ثم لم يلبث أن شعر أن هذا لا يتفق مع مثالياته الديني",
+"id": "ps-194"
+},
+{
+"title": "يعملوني عميد",
+"category": "شعر",
+"year": "1945",
+"sources": [],
+"note": "ألقاها نظير جيد وهو طالب في السنة الثانية بكلية الآداب في حفل تكريم العميد",
+"id": "ps-195"
+},
+{
+"title": "يا من ستتركنا",
+"category": "شعر",
+"year": "1946",
+"sources": [],
+"note": "ألقاها نظير جيد وهو طالب في السنة الثالثة بكلية الآداب في حفل توديع طلبة السنة النهائية",
+"id": "ps-196"
+},
+{
+"title": "يا تراب الأرض",
+"category": "شعر",
+"year": "",
+"sources": [],
+"note": "",
+"id": "ps-197"
+},
+{
+"title": "مشاعر",
+"category": "شعر",
+"year": "",
+"sources": [],
+"note": "",
+"id": "ps-198"
+},
+{
+"title": "ما حياتي غير أمس عابر",
+"category": "شعر",
+"year": "",
+"sources": [],
+"note": "",
+"id": "ps-199"
+},
+{
+"title": "Homosexuality, Ordination of Women",
+"titleEn": "Homosexuality, Ordination of Women",
+"category": "لاهوت وعقيدة",
+"year": "",
+"sources": [
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/homosexuality_ordination_of_women",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"lang": "en",
+"id": "ps-200"
+},
+{
+"title": "Eternity (الأبدية)",
+"titleEn": "Eternity (الأبدية)",
+"category": "روحيات",
+"year": "",
+"sources": [
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/eternity",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"lang": "en",
+"id": "ps-201"
+},
+{
+"title": "The Feast of the Annunciation",
+"titleEn": "The Feast of the Annunciation",
+"category": "مناسبات كنسية",
+"year": "",
+"sources": [
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/the_feast_of_the_annunciation",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"lang": "en",
+"id": "ps-202"
+},
+{
+"title": "The Feast of the Cross",
+"titleEn": "The Feast of the Cross",
+"category": "مناسبات كنسية",
+"year": "",
+"sources": [
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/the_feast_of_the_cross",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"lang": "en",
+"id": "ps-203"
+},
+{
+"title": "The Feast of the Epiphany",
+"titleEn": "The Feast of the Epiphany",
+"category": "مناسبات كنسية",
+"year": "",
+"sources": [
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/the_feast_of_the_epiphany",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"lang": "en",
+"id": "ps-204"
+},
+{
+"title": "The Transfiguration",
+"titleEn": "The Transfiguration",
+"category": "مناسبات كنسية",
+"year": "",
+"sources": [
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/the_transfiguration",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"lang": "en",
+"id": "ps-205"
+},
+{
+"title": "The Two Saints Peter and Paul",
+"titleEn": "The Two Saints Peter and Paul",
+"category": "شخصيات الكتاب المقدس",
+"year": "",
+"sources": [
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/the_two_saints_peter_and_paul",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"lang": "en",
+"id": "ps-206"
+},
+{
+"title": "The Angels",
+"titleEn": "The Angels",
+"category": "لاهوت وعقيدة",
+"year": "",
+"sources": [
+{
+"site": "CopticChurch.net (English)",
+"url": "https://copticchurch.net/books/the_angels",
+"kind": "read",
+"lang": "en",
+"verified": true
+}
+],
+"lang": "en",
+"id": "ps-207"
+}
+]
+}

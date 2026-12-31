@@ -7,14 +7,25 @@ struct GeneratedCover: View {
     let title: String
     let author: String
     var body: some View {
-        let palettes: [[Color]] = [[.pink, .purple], [.purple, .blue], [.blue, .cyan], [Color(red: 0.9, green: 0.3, blue: 0.5), .indigo], [.indigo, .teal]]
-        let p = palettes[abs(title.hashValue) % palettes.count]
+        // Deep, dark-safe palettes (no green).
+        let palettes: [[Color]] = [[Color(red: 0.42, green: 0.10, blue: 0.16), Color(red: 0.18, green: 0.05, blue: 0.10)],
+                                   [Color(red: 0.12, green: 0.18, blue: 0.40), Color(red: 0.05, green: 0.07, blue: 0.20)],
+                                   [Color(red: 0.32, green: 0.16, blue: 0.40), Color(red: 0.12, green: 0.06, blue: 0.20)],
+                                   [Color(red: 0.50, green: 0.32, blue: 0.10), Color(red: 0.22, green: 0.12, blue: 0.04)],
+                                   [Color(white: 0.28), Color(white: 0.10)],
+                                   [Color(red: 0.20, green: 0.22, blue: 0.48), Color(red: 0.40, green: 0.12, blue: 0.30)]]
+        let h = title.unicodeScalars.reduce(5381) { ($0 &* 33 &+ Int($1.value)) & 0x7fffffff }
+        let p = palettes[h % palettes.count]
+        let rtl = TextTools.looksArabic(title)
         ZStack {
             LinearGradient(colors: p, startPoint: .topLeading, endPoint: .bottomTrailing)
             VStack(spacing: 6) {
+                Rectangle().fill(Color.white.opacity(0.35)).frame(width: 26, height: 1)
                 Text(title).font(.system(size: 13, weight: .bold, design: .serif)).multilineTextAlignment(.center).lineLimit(5)
                 if !author.isEmpty { Text(author).font(.system(size: 10)).opacity(0.85).lineLimit(2).multilineTextAlignment(.center) }
+                Rectangle().fill(Color.white.opacity(0.35)).frame(width: 26, height: 1)
             }.foregroundColor(.white).padding(8)
+            .environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight)
         }
     }
 }
@@ -25,23 +36,69 @@ struct CoverView: View {
     let url: URL?
     var width: CGFloat = 110
     var badge: (String, Int)? = nil
+    var progress: Double? = nil
     var body: some View {
         cover
             .overlay(alignment: .topLeading) {
                 if let badge, width >= 50 { FormatBadge(format: badge.0, extra: badge.1).scaleEffect(width < 80 ? 0.8 : 1, anchor: .topLeading).padding(4) }
             }
+            .overlay(alignment: .bottom) {
+                if let progress, progress > 0.005 {
+                    GeometryReader { g in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.black.opacity(0.45))
+                            Capsule().fill(Color.white).frame(width: g.size.width * min(1, progress))
+                        }
+                    }.frame(height: 3).padding(.horizontal, 6).padding(.bottom, 6)
+                }
+            }
     }
     var cover: some View {
         Group {
             if let url {
-                AsyncImage(url: url) { phase in
-                    if let img = phase.image { img.resizable().scaledToFill() } else { GeneratedCover(title: title, author: author) }
+                AsyncImage(url: url, transaction: Transaction(animation: UIAccessibility.isReduceMotionEnabled ? nil : .easeIn(duration: 0.35))) { phase in
+                    if let img = phase.image { img.resizable().scaledToFill().transition(.opacity) } else { GeneratedCover(title: title, author: author) }
                 }
             } else { GeneratedCover(title: title, author: author) }
         }
         .frame(width: width, height: width * 1.5)
-        .clipShape(RoundedRectangle(cornerRadius: 6))
-        .shadow(color: .black.opacity(0.5), radius: 4, y: 3)
+        // Spine and page-edge depth, like a real book.
+        .overlay(alignment: .leading) {
+            LinearGradient(colors: [Color.black.opacity(0.35), Color.white.opacity(0.10), Color.clear], startPoint: .leading, endPoint: .trailing).frame(width: max(6, width * 0.08))
+        }
+        .overlay(alignment: .trailing) {
+            LinearGradient(colors: [Color.clear, Color.white.opacity(0.12)], startPoint: .leading, endPoint: .trailing).frame(width: 2)
+        }
+        .clipShape(UnevenRoundedCorners(leading: 2, trailing: max(4, width * 0.05)))
+        .shadow(color: .black.opacity(0.55), radius: width > 100 ? 8 : 4, x: 2, y: width > 100 ? 6 : 3)
+    }
+}
+
+/// Book-shaped corners: tight at the spine, rounder at the fore-edge.
+struct UnevenRoundedCorners: Shape {
+    var leading: CGFloat
+    var trailing: CGFloat
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX + leading, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX - trailing, y: r.minY))
+        p.addQuadCurve(to: CGPoint(x: r.maxX, y: r.minY + trailing), control: CGPoint(x: r.maxX, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - trailing))
+        p.addQuadCurve(to: CGPoint(x: r.maxX - trailing, y: r.maxY), control: CGPoint(x: r.maxX, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.minX + leading, y: r.maxY))
+        p.addQuadCurve(to: CGPoint(x: r.minX, y: r.maxY - leading), control: CGPoint(x: r.minX, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.minX, y: r.minY + leading))
+        p.addQuadCurve(to: CGPoint(x: r.minX + leading, y: r.minY), control: CGPoint(x: r.minX, y: r.minY))
+        return p
+    }
+}
+
+/// Gentle press: books sink slightly when touched.
+struct BookPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !UIAccessibility.isReduceMotionEnabled ? 0.95 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
     }
 }
 
@@ -53,8 +110,9 @@ struct BookTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Button { router.show(book) } label: {
-                CoverView(title: book.title, author: book.author, url: book.coverURL ?? infos.info(book.id)?.cover, badge: store.has(book).map { ($0.format, 0) } ?? book.badge)
-            }.buttonStyle(.plain)
+                CoverView(title: book.title, author: book.author, url: book.coverURL ?? infos.info(book.id)?.cover, badge: store.has(book).map { ($0.format, 0) } ?? book.badge,
+                          progress: store.has(book)?.progress)
+            }.buttonStyle(BookPressStyle())
             .overlay(alignment: .bottomTrailing) {
                 if book.hasDirect {
                     DownloadIconButton(key: book.id, have: store.has(book), size: 26) { Task { await store.download(book, openWhenDone: false) } }
@@ -64,7 +122,10 @@ struct BookTile: View {
             Button { router.show(book) } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(book.title).font(.caption).bold().lineLimit(2).foregroundColor(.white)
-                    Text((book.source.flag.isEmpty ? "" : book.source.flag + " ") + book.source.label).font(.caption2).foregroundColor(Theme.dim).lineLimit(1)
+                    HStack(spacing: 4) {
+                        SourceIcon(domain: book.sourceDomain, name: book.sourceName, size: 12)
+                        Text((book.source.flag.isEmpty ? "" : book.source.flag + " ") + book.sourceName).font(.caption2).foregroundColor(Theme.dim).lineLimit(1)
+                    }
                     RatingLine(info: infos.info(book.id), compact: true)
                 }
             }.buttonStyle(.plain)
@@ -79,15 +140,15 @@ struct LibraryTile: View {
     var body: some View {
         Button { store.open(book) } label: {
             VStack(alignment: .leading, spacing: 4) {
-                CoverView(title: book.title, author: book.author, url: store.coverURL(book), width: width, badge: (book.format, 0))
-                ProgressView(value: book.progress).tint(.white).frame(width: width)
+                CoverView(title: book.title, author: book.author, url: store.coverURL(book), width: width, badge: (book.format, 0), progress: book.progress)
                 if book.progress > 0 { Text("\(Int(book.progress * 100))%").font(.caption2).foregroundColor(Theme.dim) }
                 Text(book.title).font(.caption).lineLimit(2).foregroundColor(.white).frame(width: width, alignment: .leading)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(BookPressStyle())
         .contextMenu {
             Button { Router.shared.sheet = .detail(Work.from(book)) } label: { Label("Details", systemImage: "info.circle") }
+            ShareMenuItems(book: book)
             Button(role: .destructive) { store.remove(book) } label: { Label("Remove from Libra", systemImage: "trash") }
         }
     }
@@ -109,7 +170,7 @@ final class ShelfLoader: ObservableObject {
             Task {
                 let r = await s.load()
                 var seen = Set<String>()
-                self.shelves[s.id] = r.filter { !ContentFilter.hides($0) && seen.insert($0.id).inserted }
+                self.shelves[s.id] = r.filter { Catalogs.keep($0) && seen.insert($0.id).inserted }
                 self.loading.remove(s.id)
             }
         }
@@ -127,17 +188,27 @@ struct DiscoverView: View {
         NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    if !store.continueReading.isEmpty {
+                    LanguageChip { loader.load(force: true) }.padding(.horizontal)
+                    if let first = store.continueReading.first { ContinueCard(book: first).padding(.horizontal) }
+                    if store.continueReading.count > 1 {
                         section("Continue reading") {
-                            ForEach(store.continueReading) { LibraryTile(book: $0) }
+                            ForEach(store.continueReading.dropFirst()) { LibraryTile(book: $0) }
                         }
                     }
+                    FeaturedSection()
+                    BecauseYouReadRows()
+                    CollectionsGrid()
                     ForEach(Shelves.all) { s in
                         let items = loader.shelves[s.id] ?? []
                         if !items.isEmpty || loader.loading.contains(s.id) {
                             section(s.title) {
                                 if items.isEmpty { ForEach(0..<4, id: \.self) { _ in RoundedRectangle(cornerRadius: 6).fill(Theme.card).frame(width: 110, height: 165) } }
                                 ForEach(items) { BookTile(book: $0) }
+                            }
+                            if s.id == "arChristian" {
+                                NavigationLink(destination: PopeShenoudaView()) {
+                                    SourceRow(name: "كتب البابا شنودة الثالث · Pope Shenouda III", domain: "st-takla.org", detail: "\(PopeShenouda.file.books.count) عنوانًا مع روابط المواقع التي تنشرها")
+                                }.buttonStyle(.plain).padding(.horizontal)
                             }
                         }
                     }
@@ -232,6 +303,7 @@ struct SearchView: View {
                 if searched {
                     VStack(alignment: .leading, spacing: 8) {
                         SearchProgressView(progress: progress, results: works.count)
+                        LanguageChip { run() }
                         HStack(spacing: 8) {
                             chip("All", !worldOnly) { worldOnly = false }
                             chip("🌍 World libraries", worldOnly) { worldOnly = true }
@@ -318,7 +390,7 @@ struct SearchView: View {
                         await MainActor.run {
                             guard progress.sources.first(where: { $0.id == s.id })?.state == .running else { return }
                             guard let r else { progress.fail(s.id); return }
-                            let kept = r.filter { !ContentFilter.hides($0) }
+                            let kept = r.filter { Catalogs.keep($0) }
                             all += kept
                             withAnimation(.easeOut(duration: 0.3)) { works = Work.group(all) }
                             progress.done(s.id, kept.count)
@@ -391,10 +463,11 @@ struct MyShelfView: View {
                 VStack(spacing: 0) {
                     HStack(alignment: .bottom, spacing: 18) {
                         ForEach(row) { b in
-                            Button { store.open(b) } label: { CoverView(title: b.title, author: b.author, url: store.coverURL(b), width: 92, badge: (b.format, 0)) }
-                                .buttonStyle(.plain)
+                            Button { store.open(b) } label: { CoverView(title: b.title, author: b.author, url: store.coverURL(b), width: 92, badge: (b.format, 0), progress: b.progress) }
+                                .buttonStyle(BookPressStyle())
                                 .contextMenu {
                                     Button { Router.shared.sheet = .detail(Work.from(b)) } label: { Label("Details", systemImage: "info.circle") }
+                                    ShareMenuItems(book: b)
                                     Button(role: .destructive) { store.remove(b) } label: { Label("Remove", systemImage: "trash") }
                                 }
                         }
@@ -550,10 +623,14 @@ struct BookMineView: View {
 // MARK: - Settings
 
 struct SettingsView: View {
+    static let knownOPDS: [(String, String)] = [("Project Gutenberg", "https://www.gutenberg.org/ebooks.opds/"), ("Wolne Lektury (Polish)", "https://wolnelektury.pl/opds/"),
+                                                 ("Ebooks libres et gratuits (French)", "https://www.ebooksgratuits.com/opds/"), ("ManyBooks", "https://manybooks.net/opds"),
+                                                 ("Feedbooks", "https://catalog.feedbooks.com/catalog/index.atom")]
     @EnvironmentObject var store: LibraryStore
     @AppStorage("showIslamicContent") private var showIslamic = false
-    @AppStorage("fontSize") private var fontSize = 110
-    @AppStorage("readerTheme") private var theme = "dark"
+    @State private var showThemes = false
+    @State private var readerStyle = ReaderStyle.load()
+    @State private var checkUpdates = UpdateChecker.shared.enabled
     @State private var newCatalog = ""
     @State private var siteName = ""
     @State private var siteURL = ""
@@ -564,9 +641,16 @@ struct SettingsView: View {
                 Section { Toggle("Show Islamic content", isOn: $showIslamic) } header: { Text("Content") }
                     footer: { Text("Off by default: Islamic books are left out of shelves and search results. Pull to refresh Discover after changing it.") }
                 Section("Reader") {
-                    Stepper("Text size \(fontSize)%", value: $fontSize, in: 70...240, step: 10)
-                    Picker("Theme", selection: $theme) { Text("Dark").tag("dark"); Text("Sepia").tag("sepia"); Text("Light").tag("light") }
+                    Button { showThemes = true } label: { Label("Themes & Settings (Aa)", systemImage: "textformat.size") }.foregroundColor(.white)
                 }
+                Section {
+                    NavigationLink { LanguageSettingsView() } label: { HStack { Text("Book languages"); Spacer(); Text(LangFilter.summary).foregroundColor(Theme.dim).lineLimit(1) } }
+                    NavigationLink { SourcesSettingsView() } label: { HStack { Text("Sources"); Spacer(); Text("\(SourceRegistry.shared.entries.count) sources · \(SourceRegistry.shared.liveCount) live").foregroundColor(Theme.dim) } }
+                } header: { Text("Books") }
+                Section {
+                    Toggle("Check for updates", isOn: $checkUpdates).tint(.white)
+                        .onChange(of: checkUpdates) { v in UpdateChecker.shared.enabled = v; if v { Task { await UpdateChecker.shared.check() } } }
+                } header: { Text("Updates") } footer: { Text("Libra asks GitHub once a day whether a newer version has been published and tells you with a notification.") }
                 Section { 
                     ForEach(store.opdsCatalogs, id: \.self) { u in Text(u.absoluteString).font(.caption) }
                         .onDelete { idx in idx.map { store.opdsCatalogs[$0] }.forEach { store.removeCatalog($0) } }
@@ -574,7 +658,14 @@ struct SettingsView: View {
                         TextField("https://example.org/opds", text: $newCatalog).textInputAutocapitalization(.never).keyboardType(.URL)
                         Button("Add") { if let u = URL(string: newCatalog), u.scheme?.hasPrefix("http") == true { store.addCatalog(u); newCatalog = "" } }
                     }
-                } header: { Text("OPDS catalogs") } footer: { Text("Add a free, legal OPDS catalog by URL. It's included in Search.") }
+                    DisclosureGroup("Known public catalogs") {
+                        ForEach(Self.knownOPDS, id: \.1) { name, url in
+                            Button { if let u = URL(string: url) { store.addCatalog(u) } } label: {
+                                HStack { Text(name); Spacer(); Image(systemName: store.opdsCatalogs.contains { $0.absoluteString == url } ? "checkmark" : "plus.circle") }
+                            }.foregroundColor(.white)
+                        }
+                    }
+                } header: { Text("OPDS catalogs") } footer: { Text("Add a free, legal OPDS catalog by URL or from the list. It's included in Search.") }
                 Section {
                     ForEach(store.userSites) { s in VStack(alignment: .leading) { Text(s.name); Text(s.url.absoluteString).font(.caption).foregroundColor(Theme.dim) } }
                         .onDelete { idx in idx.map { store.userSites[$0] }.forEach { store.removeSite($0) } }
@@ -597,6 +688,7 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
+            .sheet(isPresented: $showThemes) { ThemesSheet(style: $readerStyle).preferredColorScheme(.dark) }
         }
         .navigationViewStyle(.stack)
     }

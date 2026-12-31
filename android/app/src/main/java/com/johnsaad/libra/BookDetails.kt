@@ -1,4 +1,11 @@
 package com.johnsaad.libra
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.layout.ContentScale
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -98,7 +105,7 @@ fun DetailScreen(initial: Work) {
                 val r = timed(12_000) { s.run() }
                 if (!progress.isRunning(s.id)) return@launch
                 if (r == null) { progress.fail(s.id); return@launch }
-                val matches = r.filter { !ContentFilter.hides(it) && (Matching.sameWork(main, it) || s.id == "hathi") && work.books.none { b -> b.id == it.id } }
+                val matches = r.filter { keepBook(it) && (Matching.sameWork(main, it) || s.id == "hathi") && work.books.none { b -> b.id == it.id } }
                 work = work.copy(books = work.books + matches)
                 progress.done(s.id, matches.size)
                 for (b in matches) {
@@ -119,6 +126,11 @@ fun DetailScreen(initial: Work) {
     DisposableEffect(initial.id) { onDispose { progress.stop() } }
 
     Box(Modifier.fillMaxSize().background(Bg)) {
+        // Hero background: the cover, blurred and darkened (blur on Android 12+; a dark wash elsewhere).
+        val heroCover = owned?.let { coverOf(it) } ?: work.cover ?: info?.cover
+        if (heroCover != null) coil.compose.AsyncImage(model = heroCover, contentDescription = null, contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxWidth().height(420.dp).blur(40.dp).alpha(0.5f))
+        Box(Modifier.fillMaxWidth().height(420.dp).background(Brush.verticalGradient(listOf(Bg.copy(alpha = 0.35f), Bg.copy(alpha = 0.85f), Bg))))
         Column(Modifier.fillMaxSize()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton({ progress.stop(); Nav.detail = null }) { Icon(Icons.Filled.Close, "Close", tint = Color.White) }
@@ -129,19 +141,42 @@ fun DetailScreen(initial: Work) {
                         DropdownMenuItem(text = { Text("Refresh details") }, onClick = { menu = false; scope.launch { loadInfo(true) } })
                         DropdownMenuItem(text = { Text("Correct the match") }, onClick = { menu = false; correcting = true })
                         DropdownMenuItem(text = { Text("Edit “About”") }, onClick = { menu = false; editAbout = true })
+                        if (owned != null) {
+                            DropdownMenuItem(text = { Text("Share file / Open in…") }, onClick = { menu = false; Share.file(ctx, owned) })
+                            if (owned.highlights.isNotEmpty()) DropdownMenuItem(text = { Text("Export highlights & notes") }, onClick = { menu = false; Share.highlights(ctx, owned) })
+                        }
+                        DropdownMenuItem(text = { Text("Share link") }, onClick = { menu = false; Share.link(ctx, work.title, work.author, owned?.origin ?: main.pageUrl) })
                     }
                 }
             }
             Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp).animateContentSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 // Header
-                Row {
-                    BadgedCover(work.title, work.author, owned?.let { coverOf(it) } ?: work.cover ?: info?.cover, 130.dp, owned?.let { it.format to 0 } ?: work.badge())
-                    Column(Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(work.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    // 3D tilt that follows the finger and springs back when it lets go (or the drag is cancelled, e.g. by the scroll).
+                    var tilt by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+                    var dragging by remember { mutableStateOf(false) }
+                    val shown by androidx.compose.animation.core.animateOffsetAsState(if (dragging) tilt else androidx.compose.ui.geometry.Offset.Zero,
+                        if (dragging) androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 260f), label = "tilt")
+                    Box(Modifier.graphicsLayer { rotationY = shown.x / 12f; rotationX = -shown.y / 14f; cameraDistance = 12f * density }
+                        .pointerInput(Unit) {
+                            detectDragGestures(
+                                onDragStart = { tilt = androidx.compose.ui.geometry.Offset.Zero; dragging = true },
+                                onDragEnd = { dragging = false; tilt = androidx.compose.ui.geometry.Offset.Zero },
+                                onDragCancel = { dragging = false; tilt = androidx.compose.ui.geometry.Offset.Zero }
+                            ) { ch, d -> ch.consume(); tilt = (tilt + d).let { androidx.compose.ui.geometry.Offset(it.x.coerceIn(-80f, 80f), it.y.coerceIn(-80f, 80f)) } }
+                        }) {
+                        BadgedCover(work.title, work.author, heroCover, 170.dp, owned?.let { it.format to 0 } ?: work.badge(), owned?.progress)
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(work.title, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White, fontFamily = FontFamily.Serif, textAlign = TextAlign.Center)
                         val author = work.author.ifEmpty { info?.author ?: "" }.ifEmpty { info?.aiAuthor ?: "" }
                         if (author.isNotEmpty()) Text(author, color = Dim)
-                        val meta = listOf(info?.year ?: "", info?.originalLanguage ?: "", info?.pages?.let { "$it pages" } ?: "", info?.readingTime ?: "").filter { it.isNotEmpty() }
-                        if (meta.isNotEmpty()) Text(meta.joinToString(" · "), color = Dim, fontSize = 12.sp)
+                        val chips = listOf(owned?.format?.uppercase() ?: main.bestFile?.format?.uppercase() ?: "", info?.originalLanguage?.ifEmpty { null } ?: LangFilter.label(LangFilter.codeOf(main)).takeIf { LangFilter.codeOf(main).isNotEmpty() } ?: "",
+                            info?.year ?: "", info?.pages?.let { "$it pages" } ?: "", info?.readingTime ?: "").filter { it.isNotEmpty() }
+                        if (chips.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(chips) { c -> Text(c, color = Color.White.copy(alpha = 0.9f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.12f)).padding(horizontal = 10.dp, vertical = 5.dp)) }
+                        }
                         RatingLine(info)
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             when {
@@ -252,9 +287,14 @@ fun DetailScreen(initial: Work) {
                         }
                     }
                 }
+                // Similar books · More by this author
+                SimilarRows(Similar.Seed(work.title, work.author.ifEmpty { info?.author ?: "" }, (info?.subjects ?: emptyList()) + main.subjects, LangFilter.codeOf(main)))
                 // Link-only libraries
                 Text("More world libraries", fontWeight = FontWeight.Bold, color = Color.White)
                 Text("These libraries have no free API; Libra opens their own search.", color = Dim, fontSize = 12.sp)
+                SourceRegistry.linkSources.filter { it.category != "papers" }.forEach { e ->
+                    SourceRow((if (e.flag.isEmpty()) "" else e.flag + " ") + "Search on ${e.name}", e.domain) { Nav.browse(e.link(work.title + if (work.author.isEmpty()) "" else " " + work.author), e.name) }
+                }
                 WorldLibraries.linkLibraries.forEach { l ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card)
                         .clickable { Nav.browse(WorldLibraries.linkUrl(l, work.title + if (work.author.isEmpty()) "" else " " + work.author, isbn), l.name) }.padding(12.dp),
@@ -263,6 +303,7 @@ fun DetailScreen(initial: Work) {
                         Icon(Icons.AutoMirrored.Filled.OpenInNew, null, tint = Dim, modifier = Modifier.size(16.dp))
                     }
                 }
+                BuySection(work.title, work.author, isbn)
                 Text("Search the web libraries", fontWeight = FontWeight.Bold, color = Color.White)
                 LibraryStore.allSites.forEach { site ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card).clickable { Nav.browse(site.searchUrl(work.title), site.name) }.padding(12.dp),

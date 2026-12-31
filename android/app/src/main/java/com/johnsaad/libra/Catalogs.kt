@@ -18,7 +18,7 @@ import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
 
 object Net {
-    const val UA = "Libra/1.1 (Android e-book reader; free legal catalogs)"
+    const val UA = "Libra/1.2 (Android e-book reader; free legal catalogs)"
     val client: OkHttpClient = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS)
         .followRedirects(true).build()
 
@@ -99,6 +99,7 @@ object Catalogs {
         if (search.isNotEmpty()) q["search"] = search
         if (topic.isNotEmpty()) q["topic"] = topic
         if (languages.isNotEmpty()) q["languages"] = languages
+        else if (LangFilter.active.isNotEmpty()) q["languages"] = LangFilter.active.filter { it.length == 2 }.sorted().joinToString(",")
         Net.json(Net.url("https://gutendex.com/books", q))?.optJSONArray("results")?.let { arr ->
             val out = (0 until arr.length()).mapNotNull { gutendexBook(arr.getJSONObject(it)) }
             if (out.isNotEmpty()) return out
@@ -326,7 +327,7 @@ object Catalogs {
         }
         opdsCatalogs.forEachIndexed { i, u -> jobs.add(async { SearchGroup("opds$i", URI(u).host ?: "OPDS", opds(u, q)) }) }
         val order = listOf("wsar", "pg", "se", "ol", "ia", "wsen", "oapen", "doab")
-        jobs.awaitAll().map { g -> g.copy(books = g.books.filter { !ContentFilter.hides(it) }) }.filter { it.books.isNotEmpty() }
+        jobs.awaitAll().map { g -> g.copy(books = g.books.filter { keepBook(it) }) }.filter { it.books.isNotEmpty() }
             .sortedBy { order.indexOf(it.id).let { i -> if (i < 0) 99 else i } }
     }
 }

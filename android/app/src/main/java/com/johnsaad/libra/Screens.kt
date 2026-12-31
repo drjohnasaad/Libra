@@ -65,8 +65,10 @@ import kotlin.math.abs
 
 @Composable
 fun GeneratedCover(title: String, author: String, modifier: Modifier = Modifier) {
-    val palettes = listOf(listOf(Brand[0], Brand[1]), listOf(Brand[1], Brand[2]), listOf(Brand[2], Brand[3]), listOf(Brand[0], Color(0xFF4B3BCB)), listOf(Color(0xFF4B3BCB), Brand[3]))
-    val p = palettes[abs(title.hashCode()) % palettes.size]
+    // Deep, dark-safe palettes (no green).
+    val palettes = listOf(listOf(Color(0xFF6B1A29), Color(0xFF2E0D1A)), listOf(Color(0xFF1F2E66), Color(0xFF0D1233)), listOf(Color(0xFF522966), Color(0xFF1F0F33)),
+        listOf(Color(0xFF80521A), Color(0xFF381F0A)), listOf(Color(0xFF474747), Color(0xFF1A1A1A)), listOf(Color(0xFF33387A), Color(0xFF661F4D)))
+    val p = palettes[Math.floorMod(title.hashCode(), palettes.size)]
     Box(modifier.background(Brush.linearGradient(p)), contentAlignment = Alignment.Center) {
         Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, textAlign = TextAlign.Center, maxLines = 5, overflow = TextOverflow.Ellipsis)
@@ -76,11 +78,43 @@ fun GeneratedCover(title: String, author: String, modifier: Modifier = Modifier)
 }
 
 @Composable
-fun Cover(title: String, author: String, url: String?, width: Dp = 110.dp) {
-    val m = Modifier.width(width).height(width * 1.5f).shadow(4.dp, RoundedCornerShape(6.dp)).clip(RoundedCornerShape(6.dp))
-    if (url == null) GeneratedCover(title, author, m)
-    else SubcomposeAsyncImage(model = url, contentDescription = title, contentScale = ContentScale.Crop, modifier = m,
-        loading = { GeneratedCover(title, author, Modifier.fillMaxSize()) }, error = { GeneratedCover(title, author, Modifier.fillMaxSize()) })
+fun Cover(title: String, author: String, url: String?, width: Dp = 110.dp, progress: Double? = null) {
+    // Book-shaped: tight corners at the spine, rounder at the fore-edge; spine shading and a page-edge line for depth.
+    val shape = RoundedCornerShape(topStart = 2.dp, bottomStart = 2.dp, topEnd = maxOf(4.dp, width * 0.05f), bottomEnd = maxOf(4.dp, width * 0.05f))
+    val m = Modifier.width(width).height(width * 1.5f).shadow(if (width > 100.dp) 8.dp else 4.dp, shape).clip(shape)
+    Box(m) {
+        if (url == null) GeneratedCover(title, author, Modifier.fillMaxSize())
+        else SubcomposeAsyncImage(model = coil.request.ImageRequest.Builder(LocalContext.current).data(url).crossfade(350).build(), contentDescription = title,
+            contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
+            loading = { GeneratedCover(title, author, Modifier.fillMaxSize()) }, error = { GeneratedCover(title, author, Modifier.fillMaxSize()) })
+        Box(Modifier.fillMaxHeight().width(maxOf(6.dp, width * 0.08f)).background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.White.copy(alpha = 0.10f), Color.Transparent))))
+        Box(Modifier.fillMaxHeight().width(2.dp).align(Alignment.CenterEnd).background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.12f)))))
+        if (progress != null && progress > 0.005) Box(Modifier.align(Alignment.BottomCenter).padding(horizontal = 6.dp, vertical = 6.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color.Black.copy(alpha = 0.45f))) {
+            Box(Modifier.fillMaxHeight().fillMaxWidth(progress.toFloat().coerceIn(0f, 1f)).background(Color.White))
+        }
+    }
+}
+
+/** "Continue reading" card: cover, percent and time left. */
+@Composable
+fun ContinueCard(b: LibraryBook) {
+    val info = BookInfoStore.info(b.id)
+    val left = info?.wordCount?.let { w -> val m = (w * (1 - b.progress) / 230).toInt(); if (m < 60) "${maxOf(1, m)} min left" else "${m / 60} h ${m % 60} min left" }
+    Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
+        .background(Brush.linearGradient(listOf(Color(0xFF2A2A30), Color(0xFF141416)))).border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(18.dp))
+        .clickable { LibraryStore.open(b) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Cover(b.title, b.author, coverOf(b), 84.dp)
+        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+            Text("Continue reading · تابع القراءة", color = Dim, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(b.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2)
+            if (b.author.isNotEmpty()) Text(b.author, color = Dim, fontSize = 13.sp, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                CircularProgressIndicator(progress = { b.progress.toFloat() }, modifier = Modifier.size(20.dp), color = Color.White, trackColor = Color.White.copy(alpha = 0.2f), strokeWidth = 2.5.dp)
+                Text("  ${(b.progress * 100).toInt()}%" + (left?.let { " · $it" } ?: ""), color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
+            }
+        }
+        Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = Dim)
+    }
 }
 
 @Composable
@@ -90,13 +124,16 @@ fun BookTile(b: CatalogBook) = BookTileV2(b)
 @Composable
 fun LibraryTile(b: LibraryBook, width: Dp = 110.dp) {
     var menu by remember { mutableStateOf(false) }
+    val ctxOf = LocalContext.current
     Column(Modifier.width(width).combinedClickable(onClick = { LibraryStore.open(b) }, onLongClick = { menu = true })) {
-        BadgedCover(b.title, b.author, coverOf(b), width, b.format to 0)
-        LinearProgressIndicator(progress = { b.progress.toFloat() }, modifier = Modifier.width(width).padding(top = 4.dp), color = Color.White, trackColor = Card)
+        BadgedCover(b.title, b.author, coverOf(b), width, b.format to 0, b.progress)
         if (b.progress > 0) Text("${(b.progress * 100).toInt()}%", fontSize = 10.sp, color = Dim)
         Text(b.title, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = Color.White)
         DropdownMenu(menu, { menu = false }) {
             DropdownMenuItem(text = { Text("Details") }, onClick = { menu = false; Nav.detail = workFrom(b) })
+            DropdownMenuItem(text = { Text("Share file / Open in…") }, onClick = { menu = false; Share.file(ctxOf, b) })
+            DropdownMenuItem(text = { Text("Share link") }, onClick = { menu = false; Share.link(ctxOf, b.title, b.author, b.origin) })
+            if (b.highlights.isNotEmpty()) DropdownMenuItem(text = { Text("Export highlights & notes") }, onClick = { menu = false; Share.highlights(ctxOf, b) })
             DropdownMenuItem(text = { Text("Remove from Libra") }, onClick = { menu = false; LibraryStore.remove(b) })
         }
     }
@@ -134,7 +171,7 @@ object ShelfCache {
             LibraryStore.scope.launch {
                 val r = try { s.load() } catch (e: Exception) { emptyList() }
                 val seen = mutableSetOf<String>()
-                shelves[s.id] = r.filter { !ContentFilter.hides(it) && seen.add(it.id) }
+                shelves[s.id] = r.filter { keepBook(it) && seen.add(it.id) }
                 loading.remove(s.id)
             }
         }
@@ -153,12 +190,25 @@ fun DiscoverScreen() {
                 IconButton({ addLink = true }) { Icon(Icons.Filled.AddLink, "Add by link", tint = Color.White) }
             }
         }
+        item { LanguageChip { ShelfCache.load(true) } }
         val cont = LibraryStore.continueReading
-        if (cont.isNotEmpty()) item {
+        if (cont.isNotEmpty()) item { ContinueCard(cont.first()) }
+        if (cont.size > 1) item {
             SectionTitle("Continue reading")
-            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) { items(cont, key = { it.id }) { LibraryTile(it) } }
+            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) { items(cont.drop(1), key = { it.id }) { LibraryTile(it) } }
             Spacer(Modifier.height(14.dp))
         }
+        Sections.all.firstOrNull { it.featured == true }?.let { fs ->
+            item {
+                Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("${fs.titleAr} · ${fs.titleEn}", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
+                    TextButton({ Collections.open = fs.id }) { Text("See all", color = Color.White) }
+                }
+            }
+            items(Sections.visibleRows(fs).take(3), key = { "feat-" + it.titleEn }) { SectionRowView(it) }
+        }
+        item { BecauseYouReadRows() }
+        item { CollectionsGrid { Collections.open = it } }
         items(Shelves.all, key = { it.id }) { s ->
             val list = ShelfCache.shelves[s.id] ?: emptyList()
             if (list.isNotEmpty() || ShelfCache.loading.contains(s.id)) {
@@ -166,6 +216,9 @@ fun DiscoverScreen() {
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     if (list.isEmpty()) items(4) { Box(Modifier.size(110.dp, 165.dp).clip(RoundedCornerShape(6.dp)).background(Card)) }
                     items(list, key = { it.id }) { BookTile(it) }
+                }
+                if (s.id == "arChristian") Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                    SourceRow("كتب البابا شنودة الثالث · Pope Shenouda III", "st-takla.org", "${Catalogs2.pope.books.size} عنوانًا مع روابط المواقع التي تنشرها") { Collections.open = "pope" }
                 }
                 Spacer(Modifier.height(14.dp))
             }
@@ -231,7 +284,7 @@ fun SearchScreen() {
                 val r = timed(12_000) { s.run() }
                 if (!progress.isRunning(s.id)) return@launch
                 if (r == null) { progress.fail(s.id); return@launch }
-                val kept = r.filter { !ContentFilter.hides(it) }
+                val kept = r.filter { keepBook(it) }
                 all.addAll(kept); works = Work.group(all.toList())
                 progress.done(s.id, kept.size)
             }
@@ -244,6 +297,7 @@ fun SearchScreen() {
             leadingIcon = { Icon(Icons.Filled.Search, null) }, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { run() }))
         if (searched) Column(Modifier.padding(horizontal = 12.dp)) {
             SearchProgressBar(progress, works.size)
+            LanguageChip { run() }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(!worldOnly, { worldOnly = false }, label = { Text("All") })
                 FilterChip(worldOnly, { worldOnly = true }, label = { Text("🌍 World libraries") })
@@ -311,7 +365,7 @@ fun ShelfScreen() {
                 items(books.chunked(3)) { row ->
                     Column(Modifier.background(Brush.verticalGradient(listOf(Color(0xFF402917), Color(0xFF2E1C0F))))) {
                         Row(Modifier.padding(start = 20.dp, top = 18.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.Bottom) {
-                            row.forEach { b -> Box(Modifier.combinedClickable(onClick = { LibraryStore.open(b) }, onLongClick = { Nav.detail = workFrom(b) })) { BadgedCover(b.title, b.author, coverOf(b), 92.dp, b.format to 0) } }
+                            row.forEach { b -> Box(Modifier.combinedClickable(onClick = { LibraryStore.open(b) }, onLongClick = { Nav.detail = workFrom(b) })) { BadgedCover(b.title, b.author, coverOf(b), 92.dp, b.format to 0, b.progress) } }
                         }
                         Box(Modifier.fillMaxWidth().height(16.dp).shadow(4.dp).background(Brush.verticalGradient(listOf(Color(0xFF8C5C33), Color(0xFF5C381C)))))
                     }
@@ -438,8 +492,10 @@ fun BookMineScreen(book: LibraryBook, onClose: () -> Unit) {
 @Composable
 fun SettingsScreen() {
     var islamic by remember { mutableStateOf(ContentFilter.showIslamic) }
-    var fontSize by remember { mutableIntStateOf(LibraryStore.pref("fontSize", 110)) }
-    var theme by remember { mutableStateOf(LibraryStore.prefStr("readerTheme", "dark")) }
+    var readerStyle by remember { mutableStateOf(ReaderStyle.load()) }
+    var showThemes by remember { mutableStateOf(false) }
+    var sub by remember { mutableStateOf<String?>(null) }
+    var checkUpdates by remember { mutableStateOf(Updates.enabled) }
     var newCatalog by remember { mutableStateOf("") }
     var siteName by remember { mutableStateOf("") }
     var siteUrl by remember { mutableStateOf("") }
@@ -454,16 +510,18 @@ fun SettingsScreen() {
         Text("Off by default: Islamic books are left out of shelves and search results.", color = Dim, fontSize = 12.sp)
         HorizontalDivider()
         Text("Reader", color = Dim)
+        OutlinedButton({ showThemes = true }, Modifier.fillMaxWidth()) { Text("Themes & Settings (Aa)") }
+        HorizontalDivider()
+        Text("Books", color = Dim)
+        Row(Modifier.fillMaxWidth().clickable { sub = "lang" }.padding(vertical = 8.dp)) { Text("Book languages", color = Color.White, modifier = Modifier.weight(1f)); Text(LangFilter.summary, color = Dim, maxLines = 1) }
+        Row(Modifier.fillMaxWidth().clickable { sub = "sources" }.padding(vertical = 8.dp)) { Text("Sources", color = Color.White, modifier = Modifier.weight(1f)); Text("${SourceRegistry.entries.size} sources · ${SourceRegistry.liveCount} live", color = Dim) }
+        HorizontalDivider()
+        Text("Updates", color = Dim)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Text size $fontSize%", color = Color.White, modifier = Modifier.weight(1f))
-            IconButton({ fontSize = maxOf(70, fontSize - 10); LibraryStore.setPref("fontSize", fontSize) }) { Icon(Icons.Filled.Remove, null, tint = Color.White) }
-            IconButton({ fontSize = minOf(240, fontSize + 10); LibraryStore.setPref("fontSize", fontSize) }) { Icon(Icons.Filled.Add, null, tint = Color.White) }
+            Text("Check for updates", color = Color.White, modifier = Modifier.weight(1f))
+            Switch(checkUpdates, { checkUpdates = it; Updates.enabled = it; if (it) LibraryStore.scope.launch { Updates.check(ctx) } })
         }
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            listOf("dark" to "Dark", "sepia" to "Sepia", "light" to "Light").forEachIndexed { i, (k, l) ->
-                SegmentedButton(theme == k, { theme = k; LibraryStore.setPrefStr("readerTheme", k) }, SegmentedButtonDefaults.itemShape(i, 3)) { Text(l) }
-            }
-        }
+        Text("Libra asks GitHub once a day whether a newer version has been published and tells you with a notification.", color = Dim, fontSize = 12.sp)
         HorizontalDivider()
         Text("OPDS catalogs", color = Dim)
         LibraryStore.opdsCatalogs.toList().forEach { u ->
@@ -476,7 +534,14 @@ fun SettingsScreen() {
             OutlinedTextField(newCatalog, { newCatalog = it }, Modifier.weight(1f), singleLine = true, placeholder = { Text("https://example.org/opds") })
             TextButton({ if (newCatalog.startsWith("http")) { LibraryStore.addCatalog(newCatalog.trim()); newCatalog = "" } }) { Text("Add") }
         }
-        Text("Add a free, legal OPDS catalog by URL. It's included in Search.", color = Dim, fontSize = 12.sp)
+        Text("Add a free, legal OPDS catalog by URL or from the list. It's included in Search.", color = Dim, fontSize = 12.sp)
+        listOf("Project Gutenberg" to "https://www.gutenberg.org/ebooks.opds/", "Wolne Lektury (Polish)" to "https://wolnelektury.pl/opds/",
+            "Ebooks libres et gratuits (French)" to "https://www.ebooksgratuits.com/opds/", "ManyBooks" to "https://manybooks.net/opds",
+            "Feedbooks" to "https://catalog.feedbooks.com/catalog/index.atom").forEach { (n, u) ->
+            Row(Modifier.fillMaxWidth().clickable { LibraryStore.addCatalog(u) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(n, color = Color.White, modifier = Modifier.weight(1f)); Icon(if (LibraryStore.opdsCatalogs.contains(u)) Icons.Filled.Check else Icons.Filled.AddCircleOutline, null, tint = Color.White)
+            }
+        }
         HorizontalDivider()
         Text("My web libraries", color = Dim)
         LibraryStore.userSites.toList().forEach { s ->
@@ -499,6 +564,11 @@ fun SettingsScreen() {
         Text("Libra searches only free, legal sources: Project Gutenberg, Standard Ebooks, Open Library and Internet Archive (open items only), DOAB, OAPEN, Wikisource and OPDS catalogs you add. It never uses LibGen, Anna's Archive, Z-Library or other pirate sites, and opens DRM-free files only. Web libraries are shown in a browser and are not copied.",
             color = Dim, fontSize = 12.sp)
         TextButton({ ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/drjohnasaad/Libra"))) }) { Text("Source code on GitHub") }
+    }
+    if (showThemes) ThemesSheet(readerStyle, { readerStyle = it }) { showThemes = false }
+    when (sub) {
+        "lang" -> { BackHandler { sub = null }; LanguageSettingsScreen { sub = null } }
+        "sources" -> { BackHandler { sub = null }; SourcesSettingsScreen { sub = null } }
     }
 }
 

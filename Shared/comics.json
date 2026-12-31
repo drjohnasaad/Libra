@@ -1,0 +1,612 @@
+{
+"version": 1,
+"updated": "2026-12-30",
+"note": "Copyrighted series: metadata only. No downloads; online scans of these series are not authorized. Buy rows open legitimate stores.",
+"stores": [
+{
+"site": "Google Books",
+"url": "https://www.google.com/search?tbm=bks&q={q}"
+},
+{
+"site": "Kotobna · كتبنا",
+"url": "https://www.kotobna.net/search?q={q}"
+},
+{
+"site": "Abjjad · أبجد",
+"url": "https://www.abjjad.com/search?q={q}"
+},
+{
+"site": "Jamalon · جملون",
+"url": "https://jamalon.com/ar/catalogsearch/result/?q={q}"
+},
+{
+"site": "Neel wa Furat · نيل وفرات",
+"url": "https://www.neelwafurat.com/search.aspx?search=books&keyword={q}"
+},
+{
+"site": "Amazon Kindle",
+"url": "https://www.amazon.com/s?k={q}&i=digital-text"
+},
+{
+"site": "Goodreads",
+"url": "https://www.goodreads.com/search?q={q}"
+}
+],
+"series": [
+{
+"id": "mwt",
+"name": "ما وراء الطبيعة",
+"nameEn": "Ma Wara'a al-Tabi'a (Beyond Nature)",
+"author": "أحمد خالد توفيق",
+"publisher": "المؤسسة العربية الحديثة",
+"years": "1993–2014",
+"line": "روايات مصرية للجيب",
+"genre": "رعب وغموض",
+"wiki": "https://ar.wikipedia.org/wiki/ما_وراء_الطبيعة_(سلسلة)",
+"issues": [
+{
+"n": 1,
+"title": "مصاص الدماء وأسطورة الرجل الذئب",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 2,
+"title": "أسطورة النداهة",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 3,
+"title": "أسطورة وحش البحيرة",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 4,
+"title": "أسطورة آكل البشر",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 5,
+"title": "أسطورة الموتى الأحياء",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 6,
+"title": "أسطورة رأس ميدوسا",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 7,
+"title": "أسطورة حارس الكهف",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 8,
+"title": "أسطورة أرض أخرى",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 9,
+"title": "أسطورة لعنة الفرعون",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 10,
+"title": "حلقة الرعب",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 11,
+"title": "أسطورة الكاهن الأخير",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 12,
+"title": "أسطورة البيت",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 13,
+"title": "أسطورة اللهب الأزرق",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 14,
+"title": "أسطورة رجل الثلوج",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 15,
+"title": "أسطورة النبات",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 16,
+"title": "أسطورة النافاراي",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 17,
+"title": "أسطورة حسناء المقبرة",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 18,
+"title": "أسطورة الغرباء",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 19,
+"title": "أسطورة بو",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 20,
+"title": "حكايات التاروت",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 21,
+"title": "أسطورة عدو الشمس",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 22,
+"title": "أسطورة المينوتور",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 23,
+"title": "أسطورة رعب المستنقعات",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 24,
+"title": "أسطورة إيجور",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 25,
+"title": "أسطورة الجنرال العائد",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 26,
+"title": "أسطورة المواجهة",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 27,
+"title": "أسطورتنا",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 28,
+"title": "أسطورة آخر الليل",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 29,
+"title": "أسطورة الجاثوم",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 30,
+"title": "بعد منتصف الليل",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 31,
+"title": "أسطورتها",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 32,
+"title": "أسطورة رفعت",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 33,
+"title": "أسطورة أرض المغول",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 34,
+"title": "أسطورة الشاحبين",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 35,
+"title": "أسطورة دماء دراكيولا",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 36,
+"title": "أسطورة الفصيلة السادسة",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 37,
+"title": "أسطورة الدمية",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 38,
+"title": "أسطورة النصف الآخر",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 39,
+"title": "أسطورة التوءمين",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 40,
+"title": "وراء الباب المغلق",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 41,
+"title": "أسطورة فرانكنشتاين",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 42,
+"title": "أسطورة الكلمات السبع",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 43,
+"title": "أسطورة تختلف",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 44,
+"title": "أسطورة رجل بكين",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 45,
+"title": "أسطورة بيت الأفاعى",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 46,
+"title": "أسطورة طفل آخر",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 47,
+"title": "أسطورة المنزل رقم 5",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 48,
+"title": "أسطورة المومياء",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 49,
+"title": "أسطورة العشيرة",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 50,
+"title": "في جانب النجوم",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 51,
+"title": "أسطورة الرقم المشئوم",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 52,
+"title": "أسطورة مملة",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 53,
+"title": "أسطورة النبوءة",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 54,
+"title": "أسطورة العراف",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 55,
+"title": "أسطورة (###099)",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 56,
+"title": "أسطورة ملك الذباب",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 57,
+"title": "أسطورة المقبرة",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 58,
+"title": "أسطورة أرض العظايا",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 59,
+"title": "أسطورة رونيل السوداء",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 60,
+"title": "المتحف الأسود",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 61,
+"title": "أسطورة الشئ",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 62,
+"title": "أسطورة صندوق بندورا",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 63,
+"title": "أسطورة المحركين",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 64,
+"title": "أسطورتهم",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 65,
+"title": "أسطورة العلامات الدامية",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 66,
+"title": "أسطورة الرجال الذين لم يعودوا كذلك",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 67,
+"title": "أسطورة بيت الأشباح",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 68,
+"title": "أسطورة أرض الظلام",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 69,
+"title": "أسطورة نادي الغيلان",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 70,
+"title": "الحلقات المنسية",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 71,
+"title": "أسطورة الظلال",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 72,
+"title": "أسطورة الطوطم",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 73,
+"title": "أسطورة شبه مخيفة",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 74,
+"title": "أسطورة أغنية الموت",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 75,
+"title": "أسطورة الطفيل",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 76,
+"title": "أسطورة معرض الرعب",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 77,
+"title": "أسطورة الفتاة الزرقاء",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 78,
+"title": "أسطورة حامل الضياء جـ1",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 79,
+"title": "أسطورة حامل الضياء جـ2",
+"series": "السلسلة الأساسية"
+},
+{
+"n": 1,
+"title": "في كهوف دراجوسان",
+"series": "أعداد خاصة"
+},
+{
+"n": 2,
+"title": "36",
+"series": "أعداد خاصة"
+},
+{
+"n": 3,
+"title": "الأبجدية",
+"series": "أعداد خاصة"
+},
+{
+"n": 4,
+"title": "قصتان",
+"series": "أعداد خاصة"
+},
+{
+"n": 5,
+"title": "أغانـي المهد",
+"series": "أعداد خاصة"
+},
+{
+"n": 6,
+"title": "تلك المدينة",
+"series": "أعداد خاصة"
+}
+],
+"data": "issue list (numbers and titles) from Arabic Wikipedia"
+},
+{
+"id": "rgl",
+"name": "رجل المستحيل",
+"nameEn": "Ragol El Mostaheel (The Man of the Impossible)",
+"author": "نبيل فاروق",
+"publisher": "المؤسسة العربية الحديثة",
+"years": "1984–2009",
+"line": "روايات مصرية للجيب",
+"genre": "مخابرات وأكشن",
+"wiki": "https://ar.wikipedia.org/wiki/رجل_المستحيل",
+"issues": [],
+"data": "series facts only (Arabic Wikipedia infobox); no public issue list found"
+},
+{
+"id": "mlf",
+"name": "ملف المستقبل",
+"nameEn": "Malaf Al-Mustaqbal (Future File)",
+"author": "نبيل فاروق",
+"publisher": "المؤسسة العربية الحديثة",
+"years": "1984–2009",
+"line": "روايات مصرية للجيب",
+"genre": "خيال علمي",
+"wiki": "https://ar.wikipedia.org/wiki/ملف_المستقبل",
+"issues": [],
+"data": "series facts only (Arabic Wikipedia infobox)"
+},
+{
+"id": "fntz",
+"name": "فانتازيا",
+"nameEn": "Fantasia",
+"author": "أحمد خالد توفيق",
+"publisher": "المؤسسة العربية الحديثة",
+"years": "1995–",
+"line": "روايات مصرية للجيب",
+"genre": "خيال ومغامرات",
+"wiki": "https://ar.wikipedia.org/wiki/فانتازيا_(سلسلة)",
+"issues": [],
+"data": "series facts only (Arabic Wikipedia infobox)"
+},
+{
+"id": "flsh",
+"name": "فلاش",
+"nameEn": "Flash",
+"author": "خالد الصفتي",
+"publisher": "المؤسسة العربية الحديثة",
+"years": "",
+"line": "روايات مصرية للجيب",
+"genre": "مغامرات وفكاهة",
+"wiki": "https://ar.wikipedia.org/wiki/فلاش_(سلسلة)",
+"issues": [],
+"data": "series facts only (Arabic Wikipedia infobox)"
+},
+{
+"id": "zoom",
+"name": "زووم",
+"nameEn": "Zoom",
+"author": "",
+"publisher": "المؤسسة العربية الحديثة",
+"years": "",
+"line": "روايات مصرية للجيب",
+"genre": "",
+"wiki": "",
+"issues": [],
+"data": "name only: no public bibliography page found"
+},
+{
+"id": "safari",
+"name": "سافاري",
+"nameEn": "Safari",
+"author": "أحمد خالد توفيق",
+"publisher": "المؤسسة العربية الحديثة",
+"years": "",
+"line": "روايات مصرية للجيب",
+"genre": "مغامرات طبية",
+"wiki": "",
+"issues": [],
+"data": "name/author only: no Arabic Wikipedia page found"
+},
+{
+"id": "mickey",
+"name": "ميكي",
+"nameEn": "Mickey (Arabic)",
+"author": "",
+"publisher": "دار الهلال (منذ يناير 1959)",
+"years": "1959–",
+"line": "مجلة كوميكس",
+"genre": "كوميكس أطفال",
+"wiki": "https://ar.wikipedia.org/wiki/ميكي_(مجلة)",
+"issues": [],
+"data": "magazine facts (Arabic Wikipedia infobox)"
+},
+{
+"id": "samir",
+"name": "سمير",
+"nameEn": "Samir",
+"author": "",
+"publisher": "دار الهلال",
+"years": "",
+"line": "مجلة كوميكس",
+"genre": "كوميكس أطفال",
+"wiki": "https://ar.wikipedia.org/wiki/سمير_(مجلة)",
+"issues": [],
+"data": "magazine facts (Arabic Wikipedia)"
+},
+{
+"id": "majid",
+"name": "ماجد",
+"nameEn": "Majid",
+"author": "",
+"publisher": "شبكة أبوظبي للإعلام",
+"years": "1979–",
+"line": "مجلة كوميكس",
+"genre": "كوميكس أطفال",
+"wiki": "https://ar.wikipedia.org/wiki/ماجد_(مجلة)",
+"issues": [],
+"data": "magazine facts (Arabic Wikipedia infobox)"
+}
+],
+"pdComics": [
+{
+"site": "Digital Comic Museum",
+"url": "https://digitalcomicmuseum.com/",
+"search": "https://digitalcomicmuseum.com/index.php?ACT=search&q={q}",
+"note": "Public-domain Golden Age comics (free account needed to download CBZ/CBR)"
+},
+{
+"site": "Comic Book Plus",
+"url": "https://comicbookplus.com/",
+"search": "https://comicbookplus.com/?cbplus=search&q={q}",
+"note": "Public-domain / permission-cleared comics"
+},
+{
+"site": "Internet Archive · Comics (public domain)",
+"url": "https://archive.org/details/comics",
+"iaQuery": "collection:(comics) AND date:[1900-01-01 TO 1928-12-31]"
+}
+]
+}

@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.asAndroidColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
@@ -94,7 +95,7 @@ import kotlin.math.min
 // MARK: settings
 
 @Serializable
-data class PdfPrefs(val mode: String = "paged", val theme: String = "original", val spread: Boolean = true) {
+data class PdfPrefs(val mode: String = "curl", val theme: String = "original", val spread: Boolean = true) {
     companion object {
         fun load(id: String): PdfPrefs = try {
             Formats.json.decodeFromString<PdfPrefs>(LibraryStore.prefStr("pdfprefs.$id", LibraryStore.prefStr("pdfprefs.default", "{}")))
@@ -360,7 +361,8 @@ fun PdfReader(book: LibraryBook, req: ReadRequest, onClose: () -> Unit) {
     val wide = cfg.screenWidthDp >= 600 && cfg.screenWidthDp > cfg.screenHeightDp
     val rtl = book.isRtl
     var prefs by remember { mutableStateOf(PdfPrefs.load(book.id)) }
-    val spread = prefs.spread && wide && prefs.mode == "paged"
+    val spread = prefs.spread && wide && prefs.mode != "scroll"
+    val curl = prefs.mode == "curl" && !spread
     val count = engine.count
     val start = (req.chapter ?: book.page).coerceIn(0, count - 1)
     val pager = rememberPagerState(initialPage = if (spread) start / 2 else start) { if (spread) (count + 1) / 2 else count }
@@ -436,8 +438,9 @@ fun PdfReader(book: LibraryBook, req: ReadRequest, onClose: () -> Unit) {
         when {
             selection != null -> selection = null
             hit != null -> editing = hit
-            prefs.mode == "paged" && p.x < size.width * 0.18f && !spread -> turn(rtl)
-            prefs.mode == "paged" && p.x > size.width * 0.82f && !spread -> turn(!rtl)
+            curl -> {}   // the page turner handles edge taps (turn) and centre taps (controls)
+            prefs.mode != "scroll" && p.x < size.width * 0.18f && !spread -> turn(rtl)
+            prefs.mode != "scroll" && p.x > size.width * 0.82f && !spread -> turn(!rtl)
             else -> chrome = !chrome
         }
     }
@@ -457,10 +460,51 @@ fun PdfReader(book: LibraryBook, req: ReadRequest, onClose: () -> Unit) {
                     items(count) { i -> pageView(i, false, Modifier.fillMaxWidth()) }
                 }
             } else {
-                HorizontalPager(pager, Modifier.fillMaxSize(), beyondBoundsPageCount = 1) { pi ->
-                    if (spread) Row(Modifier.fillMaxSize().padding(8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                        for (i in listOf(pi * 2, pi * 2 + 1)) if (i < count) pageView(i, true, Modifier.weight(1f).fillMaxHeight())
-                    } else pageView(pi, engine.ratio(pi) < portraitRatio, Modifier.fillMaxSize().padding(vertical = 4.dp))
+                val pagerView: @Composable () -> Unit = {
+                    HorizontalPager(pager, Modifier.fillMaxSize(), beyondBoundsPageCount = 1, userScrollEnabled = !curl) { pi ->
+                        if (spread) Row(Modifier.fillMaxSize().padding(8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                            for (i in listOf(pi * 2, pi * 2 + 1)) if (i < count) pageView(i, true, Modifier.weight(1f).fillMaxHeight())
+                        } else pageView(pi, engine.ratio(pi) < portraitRatio, Modifier.fillMaxSize().padding(vertical = 4.dp))
+                    }
+                }
+                if (!curl) pagerView() else {
+                    // 1.2: Apple Books–style page curl over single PDF pages, drawn from rendered page bitmaps.
+                    val readerBg = if (prefs.theme == "night") android.graphics.Color.BLACK else 0xFF121214.toInt()
+                    var freeze by remember { mutableStateOf<Bitmap?>(null) }
+                    var pendingBack by remember { mutableStateOf<Bitmap?>(null) }
+                    var origin by remember { mutableIntStateOf(0) }
+                    var viewSize by remember { mutableStateOf(IntSize.Zero) }
+                    val vPad = with(density) { 4.dp.roundToPx() }
+                    Box(Modifier.fillMaxSize().onSizeChanged { viewSize = it }) {
+                        PageTurner(
+                            style = "curl", rtl = rtl, blocked = { selection != null || selecting || panel != null }, pageColor = pdfPaper(prefs.theme),
+                            prepare = { forward ->
+                                val cur = pager.currentPage
+                                val tgt = cur + if (forward) 1 else -1
+                                if (tgt < 0 || tgt >= count || viewSize.width == 0) null else {
+                                    val (fb, bb) = withContext(Dispatchers.IO) {
+                                        pdfPageBitmap(engine, cur, widthPx, viewSize, vPad, readerBg, prefs.theme) to pdfPageBitmap(engine, tgt, widthPx, viewSize, vPad, readerBg, prefs.theme)
+                                    }
+                                    if (fb == null || bb == null) null else { origin = cur; pendingBack = bb; fb to bb }
+                                }
+                            },
+                            commit = { forward ->
+                                val tgt = (origin + if (forward) 1 else -1).coerceIn(0, count - 1)
+                                freeze = pendingBack   // set in the same frame the curl overlay goes, so the old page never flashes
+                                scope.launch {
+                                    pager.scrollToPage(tgt)
+                                    androidx.compose.runtime.withFrameNanos { }; androidx.compose.runtime.withFrameNanos { }
+                                    freeze = null
+                                }
+                            },
+                            cancel = { _ -> },
+                            onCenterTap = { if (selection != null) selection = null else chrome = !chrome },
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            pagerView()
+                            freeze?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) }
+                        }
+                    }
                 }
             }
         }
@@ -547,8 +591,8 @@ fun PdfReader(book: LibraryBook, req: ReadRequest, onClose: () -> Unit) {
             Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text("Page turn", color = Dim, fontSize = 12.sp)
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf("paged" to "Pages", "scroll" to "Scroll").forEachIndexed { i, (k, l) ->
-                        SegmentedButton(prefs.mode == k, { val p = page; prefs = prefs.copy(mode = k); scope.launch { kotlinx.coroutines.delay(60); goTo(p) } }, SegmentedButtonDefaults.itemShape(i, 2)) { Text(l) }
+                    listOf("curl" to "Curl", "paged" to "Slide", "scroll" to "Scroll").forEachIndexed { i, (k, l) ->
+                        SegmentedButton(prefs.mode == k, { val p = page; prefs = prefs.copy(mode = k); scope.launch { kotlinx.coroutines.delay(60); goTo(p) } }, SegmentedButtonDefaults.itemShape(i, 3)) { Text(l) }
                     }
                 }
                 if (cfg.screenWidthDp >= 600 || cfg.screenHeightDp >= 600 && cfg.smallestScreenWidthDp >= 600) Row(verticalAlignment = Alignment.CenterVertically) {
@@ -729,4 +773,25 @@ fun PdfSearch(engine: PdfEngine, book: LibraryBook, initial: String, onClose: ()
             }
         }
     }
+}
+
+/** Paper colour of a PDF theme (the back of a turning page). */
+fun pdfPaper(theme: String): Int = when (theme) {
+    "sepia" -> 0xFFF7E8C9.toInt(); "gray" -> 0xFF9E9E9E.toInt(); "night" -> 0xFF1A1A1A.toInt(); else -> android.graphics.Color.WHITE
+}
+
+/** One PDF page as the reader shows it (fitted, centred, theme applied) at the reader's size, for the page curl. */
+fun pdfPageBitmap(engine: PdfEngine, i: Int, widthPx: Int, view: IntSize, vPad: Int, bg: Int, theme: String): Bitmap? {
+    val src = engine.render(i, widthPx) ?: return null
+    val w = view.width.coerceAtLeast(1); val h = view.height.coerceAtLeast(1)
+    val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    val c = android.graphics.Canvas(out)
+    c.drawColor(bg)
+    val availH = (h - 2 * vPad).coerceAtLeast(1)
+    val sc = min(w.toFloat() / src.width, availH.toFloat() / src.height)
+    val dw = src.width * sc; val dh = src.height * sc
+    val l = (w - dw) / 2f; val t = (h - dh) / 2f
+    val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG).apply { colorFilter = themeFilter(theme)?.asAndroidColorFilter() }
+    c.drawBitmap(src, null, android.graphics.RectF(l, t, l + dw, t + dh), paint)
+    return out
 }
