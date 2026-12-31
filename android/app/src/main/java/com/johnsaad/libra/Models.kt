@@ -6,7 +6,13 @@ import java.text.Normalizer
 
 enum class BookSource(val label: String) {
     GUTENBERG("Project Gutenberg"), STANDARD_EBOOKS("Standard Ebooks"), OPEN_LIBRARY("Open Library"), INTERNET_ARCHIVE("Internet Archive"),
-    DOAB("DOAB"), OAPEN("OAPEN"), WIKISOURCE_EN("Wikisource"), WIKISOURCE_AR("ويكي مصدر"), OPDS("OPDS catalog"), WEB("Web library"), IMPORTED("Imported")
+    DOAB("DOAB"), OAPEN("OAPEN"), WIKISOURCE_EN("Wikisource"), WIKISOURCE_AR("ويكي مصدر"), OPDS("OPDS catalog"), WEB("Web library"), IMPORTED("Imported"),
+    LOC("Library of Congress"), WDL("World Digital Library (LoC)"), HATHI("HathiTrust"), GALLICA("Gallica · BnF"), NDL("National Diet Library"),
+    GOOGLE_BOOKS("Google Books"), WIKISOURCE_OTHER("Wikisource (other languages)");
+
+    val flag: String get() = when (this) { LOC, WDL, HATHI -> "🇺🇸"; GALLICA -> "🇫🇷"; NDL -> "🇯🇵"; else -> "" }
+    val isWorldLibrary: Boolean get() = this in setOf(LOC, WDL, HATHI, GALLICA, NDL, GOOGLE_BOOKS, INTERNET_ARCHIVE, OPEN_LIBRARY, WIKISOURCE_OTHER)
+    val display: String get() = if (flag.isEmpty()) label else "$flag $label"
 }
 
 @Serializable
@@ -27,7 +33,17 @@ data class CatalogBook(
     val files: List<BookFile> = emptyList(),
     val iaIdentifier: String? = null,
     val wikisourceTitle: String? = null,
+    val readOnlineUrl: String? = null,
+    val isbn: String? = null,
 ) {
+    /** A file Libra can download directly (catalog file, open Internet Archive item, Wikisource text). */
+    val hasDirect: Boolean get() = files.isNotEmpty() || iaIdentifier != null || wikisourceTitle != null
+    val formatList: List<String>
+        get() {
+            val order = listOf("epub", "pdf", "html", "fb2", "txt", "azw3", "mobi", "docx", "cbz", "wikisource")
+            return files.map { it.format }.distinct().sortedBy { order.indexOf(it).let { i -> if (i < 0) 99 else i } }
+        }
+    val badge: Pair<String, Int>? get() { val l = formatList; val f = bestFile?.format ?: l.firstOrNull() ?: return null; return f to maxOf(0, l.size - 1) }
     val bestFile: BookFile?
         get() {
             for (f in listOf("epub", "html", "pdf", "fb2", "txt", "azw3", "mobi", "docx", "cbz", "wikisource")) files.firstOrNull { it.format == f }?.let { return it }
@@ -39,7 +55,10 @@ data class CatalogBook(
 data class Bookmark(val chapter: Int, val fraction: Double, val label: String, val date: Long = System.currentTimeMillis())
 
 @Serializable
-data class Highlight(val chapter: Int, val text: String, val note: String = "", val date: Long = System.currentTimeMillis())
+data class Highlight(val chapter: Int, val text: String, val note: String = "", val date: Long = System.currentTimeMillis(),
+    // 1.1 PDF reader: colour, style and line boxes on the page (fractions of page width/height, top-left origin)
+    val id: String = java.util.UUID.randomUUID().toString(), val color: String = "yellow", val style: String = "highlight",
+    val rects: List<List<Float>> = emptyList())
 
 @Serializable
 data class LibraryBook(

@@ -24,7 +24,14 @@ struct CoverView: View {
     let author: String
     let url: URL?
     var width: CGFloat = 110
+    var badge: (String, Int)? = nil
     var body: some View {
+        cover
+            .overlay(alignment: .topLeading) {
+                if let badge, width >= 50 { FormatBadge(format: badge.0, extra: badge.1).scaleEffect(width < 80 ? 0.8 : 1, anchor: .topLeading).padding(4) }
+            }
+    }
+    var cover: some View {
         Group {
             if let url {
                 AsyncImage(url: url) { phase in
@@ -41,14 +48,27 @@ struct CoverView: View {
 struct BookTile: View {
     let book: CatalogBook
     @EnvironmentObject var router: Router
+    @EnvironmentObject var store: LibraryStore
+    @ObservedObject private var infos = BookInfoStore.shared
     var body: some View {
-        Button { router.show(book) } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                CoverView(title: book.title, author: book.author, url: book.coverURL)
-                Text(book.title).font(.caption).bold().lineLimit(2).foregroundColor(.white)
-                Text(book.source.label).font(.caption2).foregroundColor(Theme.dim).lineLimit(1)
-            }.frame(width: 110, alignment: .leading)
-        }.buttonStyle(.plain)
+        VStack(alignment: .leading, spacing: 4) {
+            Button { router.show(book) } label: {
+                CoverView(title: book.title, author: book.author, url: book.coverURL ?? infos.info(book.id)?.cover, badge: store.has(book).map { ($0.format, 0) } ?? book.badge)
+            }.buttonStyle(.plain)
+            .overlay(alignment: .bottomTrailing) {
+                if book.hasDirect {
+                    DownloadIconButton(key: book.id, have: store.has(book), size: 26) { Task { await store.download(book, openWhenDone: false) } }
+                        .padding(4).background(Circle().fill(Color.black.opacity(0.55))).padding(5)
+                }
+            }
+            Button { router.show(book) } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(book.title).font(.caption).bold().lineLimit(2).foregroundColor(.white)
+                    Text((book.source.flag.isEmpty ? "" : book.source.flag + " ") + book.source.label).font(.caption2).foregroundColor(Theme.dim).lineLimit(1)
+                    RatingLine(info: infos.info(book.id), compact: true)
+                }
+            }.buttonStyle(.plain)
+        }.frame(width: 110, alignment: .leading)
     }
 }
 
@@ -59,13 +79,17 @@ struct LibraryTile: View {
     var body: some View {
         Button { store.open(book) } label: {
             VStack(alignment: .leading, spacing: 4) {
-                CoverView(title: book.title, author: book.author, url: book.coverURL, width: width)
+                CoverView(title: book.title, author: book.author, url: store.coverURL(book), width: width, badge: (book.format, 0))
                 ProgressView(value: book.progress).tint(.white).frame(width: width)
+                if book.progress > 0 { Text("\(Int(book.progress * 100))%").font(.caption2).foregroundColor(Theme.dim) }
                 Text(book.title).font(.caption).lineLimit(2).foregroundColor(.white).frame(width: width, alignment: .leading)
             }
         }
         .buttonStyle(.plain)
-        .contextMenu { Button(role: .destructive) { store.remove(book) } label: { Label("Remove from Libra", systemImage: "trash") } }
+        .contextMenu {
+            Button { Router.shared.sheet = .detail(Work.from(book)) } label: { Label("Details", systemImage: "info.circle") }
+            Button(role: .destructive) { store.remove(book) } label: { Label("Remove from Libra", systemImage: "trash") }
+        }
     }
 }
 
@@ -190,204 +214,118 @@ struct DiscoverView: View {
 struct SearchView: View {
     @EnvironmentObject var store: LibraryStore
     @EnvironmentObject var router: Router
+    @ObservedObject private var infos = BookInfoStore.shared
+    @StateObject private var progress = SearchProgress()
     @State private var q = ""
+    @State private var all: [CatalogBook] = []
     @State private var works: [Work] = []
-    @State private var busy = false
     @State private var searched = false
+    @State private var worldOnly = false
+    @State private var scanning = false
+    @State private var isbnNote = ""
+
+    var shown: [Work] { worldOnly ? works.filter { $0.books.contains { $0.source.isWorldLibrary } } : works }
 
     var body: some View {
         NavigationView {
             List {
-                if busy { HStack { ProgressView(); Text("Searching free catalogs…").foregroundColor(Theme.dim) } }
-                ForEach(works) { w in
+                if searched {
+                    VStack(alignment: .leading, spacing: 8) {
+                        SearchProgressView(progress: progress, results: works.count)
+                        HStack(spacing: 8) {
+                            chip("All", !worldOnly) { worldOnly = false }
+                            chip("🌍 World libraries", worldOnly) { worldOnly = true }
+                        }
+                        if !isbnNote.isEmpty { Text(isbnNote).font(.caption).foregroundColor(Theme.dim) }
+                    }.listRowBackground(Theme.bg)
+                }
+                ForEach(shown) { w in
                     Button { router.sheet = .detail(w) } label: {
                         HStack(spacing: 12) {
-                            CoverView(title: w.title, author: w.author, url: w.cover, width: 54)
+                            CoverView(title: w.title, author: w.author, url: w.cover ?? infos.info(w.books[0].id)?.cover, width: 54)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(w.title).bold().lineLimit(2)
                                 if !w.author.isEmpty { Text(w.author).font(.subheadline).foregroundColor(Theme.dim).lineLimit(1) }
-                                Text("Found in \(w.sourceCount) source\(w.sourceCount == 1 ? "" : "s") · " + Array(Set(w.books.map(\.source.label))).sorted().joined(separator: ", "))
+                                HStack(spacing: 6) {
+                                    if let bd = w.badge { FormatBadge(format: bd.0, extra: bd.1) }
+                                    RatingLine(info: infos.info(w.books[0].id), compact: true)
+                                }
+                                Text("Found in \(w.sourceCount) source\(w.sourceCount == 1 ? "" : "s") · " + Array(Set(w.books.map { ($0.source.flag.isEmpty ? "" : $0.source.flag + " ") + $0.source.label })).sorted().joined(separator: ", "))
                                     .font(.caption).foregroundColor(Theme.dim).lineLimit(2)
                             }
+                            Spacer(minLength: 0)
+                            if let b = w.books.first(where: { $0.hasDirect }) {
+                                DownloadIconButton(key: b.id, have: w.books.lazy.compactMap { store.has($0) }.first) { Task { await store.download(b, openWhenDone: false) } }
+                            }
                         }
-                    }.listRowBackground(Theme.bg)
+                    }
+                    .listRowBackground(Theme.bg)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
-                if searched && !busy && works.isEmpty { Text("Nothing found in the free catalogs. Try another spelling, or the web libraries on Discover.").foregroundColor(Theme.dim) }
+                if searched && !progress.running && works.isEmpty { Text("Nothing found in the free catalogs. Try another spelling, the web search on a book's page, or the web libraries on Discover.").foregroundColor(Theme.dim) }
             }
             .listStyle(.plain)
             .background(Theme.bg)
-            .searchable(text: $q, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title, author or subject · عنوان أو مؤلف")
+            .searchable(text: $q, placement: .navigationBarDrawer(displayMode: .always), prompt: "Title, author, subject or ISBN · عنوان أو مؤلف")
             .onSubmit(of: .search) { run() }
             .navigationTitle("Search")
+            .toolbar {
+                #if canImport(VisionKit)
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    if ISBNScanner.isAvailable { Button { scanning = true } label: { Image(systemName: "barcode.viewfinder") } }
+                }
+                #endif
+            }
+            .sheet(isPresented: $scanning) {
+                #if canImport(VisionKit)
+                ISBNScanner { code in scanning = false; q = code; run() }.ignoresSafeArea()
+                #endif
+            }
             .onChange(of: router.searchTrigger) { _ in q = router.searchQuery; run() }
             .onAppear { if !router.searchQuery.isEmpty && q.isEmpty { q = router.searchQuery; run() } }
         }
         .navigationViewStyle(.stack)
     }
 
+    func chip(_ t: String, _ on: Bool, _ tap: @escaping () -> Void) -> some View {
+        Button(action: tap) {
+            Text(t).font(.caption.bold()).padding(.horizontal, 12).padding(.vertical, 6)
+                .background(Capsule().fill(on ? Color.white : Theme.card)).foregroundColor(on ? .black : .white)
+        }.buttonStyle(.borderless)
+    }
+
     func run() {
         let query = q.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return }
-        busy = true; searched = true; works = []
-        Task {
-            let groups = await Catalogs.searchAll(query, opdsCatalogs: store.opdsCatalogs)
-            works = Work.group(groups.flatMap(\.books))
-            busy = false
-        }
-    }
-}
-
-// MARK: - Book detail · Where to find it
-
-struct BookDetailView: View {
-    @State var work: Work
-    @EnvironmentObject var store: LibraryStore
-    @EnvironmentObject var router: Router
-    @Environment(\.dismiss) var dismiss
-    @State private var findingMore = false
-    @State private var sizes: [String: Int64] = [:]
-    @State private var webHits: [WebHit] = []
-    @State private var webBusy = false
-    @State private var webDone = false
-
-    var main: CatalogBook { work.books[0] }
-
-    var body: some View {
-        NavigationView {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    HStack(alignment: .top, spacing: 16) {
-                        CoverView(title: work.title, author: work.author, url: work.cover, width: 120)
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(work.title).font(.title3).bold()
-                            if !work.author.isEmpty { Text(work.author).foregroundColor(Theme.dim) }
-                            Text(main.license).font(.caption).foregroundColor(Theme.dim)
-                            primaryButton.padding(.top, 6)
+        progress.reset()
+        searched = true; all = []; works = []; isbnNote = ""
+        progress.task = Task {
+            var text = query
+            var isbn: String?
+            if ISBN.looksLike(query) {
+                isbn = ISBN.clean(query)
+                progress.start([("isbn", "ISBN lookup")])
+                if let (t, a) = await ISBN.resolve(query) { text = t + (a.isEmpty ? "" : " " + a); isbnNote = "ISBN \(isbn!) → \(t)\(a.isEmpty ? "" : " · " + a)"; progress.done("isbn", 1) }
+                else { progress.fail("isbn"); isbnNote = "No book found for ISBN \(isbn!)." ; return }
+            }
+            if Task.isCancelled { return }
+            let srcs = Catalogs.sources(text, opdsCatalogs: store.opdsCatalogs, isbn: isbn)
+            for s in srcs { progress.add(s.id, s.label) }
+            await withTaskGroup(of: Void.self) { g in
+                for s in srcs {
+                    g.addTask {
+                        let r = await Timeout.run(12) { await s.run() }
+                        await MainActor.run {
+                            guard progress.sources.first(where: { $0.id == s.id })?.state == .running else { return }
+                            guard let r else { progress.fail(s.id); return }
+                            let kept = r.filter { !ContentFilter.hides($0) }
+                            all += kept
+                            withAnimation(.easeOut(duration: 0.3)) { works = Work.group(all) }
+                            progress.done(s.id, kept.count)
                         }
                     }
-                    if !main.summary.isEmpty { Text(main.summary).font(.callout).foregroundColor(.white.opacity(0.85)).lineLimit(8) }
-
-                    HStack {
-                        Text("Where to find it").font(.headline)
-                        Spacer()
-                        if findingMore { ProgressView() }
-                        Text("Found in \(work.sourceCount) source\(work.sourceCount == 1 ? "" : "s")").font(.caption).foregroundColor(Theme.dim)
-                    }
-                    ForEach(work.books) { b in sourceRow(b) }
-
-                    Text("Search the web libraries").font(.headline).padding(.top, 6)
-                    ForEach(store.allSites) { site in
-                        Button { router.browse(site.searchURL(work.title), site.name) } label: {
-                            HStack {
-                                Image(systemName: "magnifyingglass")
-                                Text("Search on \(site.name)")
-                                Spacer()
-                                Text(site.url.host ?? "").font(.caption).foregroundColor(Theme.dim)
-                            }.padding(12).background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
-                        }.buttonStyle(.plain)
-                    }
-
-                    Text("Search the web").font(.headline).padding(.top, 6)
-                    Text("Looks for PDF/EPUB files of this title and keeps only links Libra checked: working, a real book file, matching title. Pirate sites are blocked.")
-                        .font(.caption).foregroundColor(Theme.dim)
-                    if webBusy { HStack { ProgressView(); Text("Searching and checking links…").foregroundColor(Theme.dim) } }
-                    else if !webDone {
-                        Button { runWeb() } label: { Label("Search the web for verified files", systemImage: "globe").frame(maxWidth: .infinity) }
-                            .buttonStyle(.bordered)
-                    } else if webHits.isEmpty { Text("No verified files found.").foregroundColor(Theme.dim) }
-                    ForEach(webHits) { h in
-                        HStack {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(h.domain).bold()
-                                Text("\(h.format.uppercased()) \(WebSearch.sizeText(h.size)) · \(h.title)").font(.caption).foregroundColor(Theme.dim).lineLimit(2)
-                            }
-                            Spacer()
-                            dlButton(key: h.url.absoluteString, label: "Open") { Task { await store.addByLink(h.url, title: work.title) } }
-                        }.padding(12).background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
-                    }
                 }
-                .padding().foregroundColor(.white)
             }
-            .background(Theme.bg)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .navigationBarLeading) { Button("Close") { dismiss() } } }
-            .task { await findMore() }
-        }
-    }
-
-    @ViewBuilder var primaryButton: some View {
-        if let have = work.books.lazy.compactMap({ store.has($0) }).first {
-            Button { store.open(have) } label: { Label("Read", systemImage: "book") }.buttonStyle(.borderedProminent).tint(.white).foregroundColor(.black)
-        } else {
-            dlButton(key: main.id, label: "Download & read", prominent: true) { Task { await store.download(main) } }
-        }
-    }
-
-    @ViewBuilder func dlButton(key: String, label: String, prominent: Bool = false, action: @escaping () -> Void) -> some View {
-        if let p = store.downloads[key] {
-            ProgressView(value: p).tint(.white).frame(width: 90)
-        } else if prominent {
-            Button(label, action: action).buttonStyle(.borderedProminent).tint(.white).foregroundColor(.black)
-        } else {
-            Button(label, action: action).buttonStyle(.bordered)
-        }
-    }
-
-    func formats(_ b: CatalogBook) -> String {
-        if b.wikisourceTitle != nil { return "Web text → EPUB-style reader" }
-        if b.iaIdentifier != nil && b.files.isEmpty { return "EPUB / PDF / text (checked on download)" }
-        return Array(Set(b.files.map { $0.format.uppercased() })).sorted().joined(separator: " · ")
-    }
-
-    func sourceRow(_ b: CatalogBook) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(b.source.label).bold()
-                Spacer()
-                if let s = sizes[b.id] { Text(WebSearch.sizeText(s)).font(.caption).foregroundColor(Theme.dim) }
-            }
-            Text(formats(b)).font(.caption).foregroundColor(Theme.dim)
-            if b.title != work.title { Text(b.title).font(.caption).lineLimit(1) }
-            HStack {
-                if let have = store.has(b) {
-                    Button("Read") { store.open(have) }.buttonStyle(.bordered)
-                } else {
-                    dlButton(key: b.id, label: "Download") { Task { await store.download(b) } }
-                    if let f = b.files.first(where: { $0.format != "wikisource" }) {
-                        Button("Open") { Task { await store.download(b, file: f) } }.buttonStyle(.bordered)
-                    }
-                }
-                Spacer()
-                if let p = b.pageURL { Button("Open page") { router.browse(p, b.source.label) }.font(.caption) }
-            }
-        }
-        .padding(12).background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
-        .task { await size(b) }
-    }
-
-    func size(_ b: CatalogBook) async {
-        guard sizes[b.id] == nil, let f = b.bestFile, f.format != "wikisource" else { return }
-        var r = URLRequest(url: f.url); r.httpMethod = "HEAD"
-        if let (_, resp) = try? await Net.session.data(for: r), resp.expectedContentLength > 0 { sizes[b.id] = resp.expectedContentLength }
-    }
-
-    /// Looks up the same title in every catalog and merges matches (fuzzy, Arabic-normalized title + author).
-    func findMore() async {
-        guard !findingMore else { return }
-        findingMore = true
-        let q = (work.title.components(separatedBy: CharacterSet(charactersIn: ":;(")).first ?? work.title).trimmingCharacters(in: .whitespaces)
-        let groups = await Catalogs.searchAll(q, opdsCatalogs: store.opdsCatalogs)
-        for b in groups.flatMap(\.books) where Matching.sameWork(main, b) && !work.books.contains(where: { $0.id == b.id }) {
-            work.books.append(b)
-        }
-        findingMore = false
-    }
-
-    func runWeb() {
-        webBusy = true
-        Task {
-            webHits = await WebSearch.search(title: work.title, author: work.author, sites: store.allSites)
-            webBusy = false; webDone = true
         }
     }
 }
@@ -453,9 +391,12 @@ struct MyShelfView: View {
                 VStack(spacing: 0) {
                     HStack(alignment: .bottom, spacing: 18) {
                         ForEach(row) { b in
-                            Button { store.open(b) } label: { CoverView(title: b.title, author: b.author, url: b.coverURL, width: 92) }
+                            Button { store.open(b) } label: { CoverView(title: b.title, author: b.author, url: store.coverURL(b), width: 92, badge: (b.format, 0)) }
                                 .buttonStyle(.plain)
-                                .contextMenu { Button(role: .destructive) { store.remove(b) } label: { Label("Remove", systemImage: "trash") } }
+                                .contextMenu {
+                                    Button { Router.shared.sheet = .detail(Work.from(b)) } label: { Label("Details", systemImage: "info.circle") }
+                                    Button(role: .destructive) { store.remove(b) } label: { Label("Remove", systemImage: "trash") }
+                                }
                         }
                         Spacer(minLength: 0)
                     }.padding(.horizontal, 22).padding(.top, 18)
@@ -473,16 +414,16 @@ struct MyShelfView: View {
 
 struct DeepMineView: View {
     @EnvironmentObject var store: LibraryStore
+    @StateObject private var progress = SearchProgress()
     @State private var q = ""
     @State private var hits: [DeepMine.Hit] = []
-    @State private var busy = false
 
     var body: some View {
         NavigationView {
             List {
-                if !hits.isEmpty || busy {
-                    Section("\(hits.count) passages") {
-                        if busy { ProgressView() }
+                if !progress.sources.isEmpty {
+                    Section {
+                        SearchProgressView(progress: progress, results: hits.count)
                         ForEach(hits) { h in
                             Button {
                                 if let b = store.book(h.bookID) { store.open(b, find: q, chapter: h.chapter) }
@@ -491,15 +432,15 @@ struct DeepMineView: View {
                                     Text("\(h.bookTitle) · \(h.chapterTitle)").font(.caption).foregroundColor(Theme.dim).lineLimit(1)
                                     Text(h.snippet).font(.callout).lineLimit(4)
                                 }
-                            }
+                            }.transition(.opacity)
                         }
-                    }
+                    } header: { Text("\(hits.count) passages") }
                 }
                 Section {
                     Text(OnDeviceAI.statusText).font(.caption).foregroundColor(Theme.dim)
                     ForEach(store.books) { b in
                         NavigationLink(destination: BookMineView(book: b)) {
-                            VStack(alignment: .leading) { Text(b.title).lineLimit(1); Text(b.format.uppercased()).font(.caption2).foregroundColor(Theme.dim) }
+                            HStack { FormatBadge(format: b.format); Text(b.title).lineLimit(1) }
                         }
                     }
                 } header: { Text("Summarize, extract chapters, ask a book") }
@@ -511,12 +452,27 @@ struct DeepMineView: View {
         .navigationViewStyle(.stack)
     }
 
+    /// One source per book: passages appear book by book.
     func run() {
-        busy = true
-        let root = store.indexRoot, books = store.books, query = q
-        Task.detached {
-            let r = DeepMine.search(query, books: books, indexRoot: root)
-            await MainActor.run { hits = r; busy = false }
+        let query = q.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return }
+        hits = []
+        let root = store.indexRoot, books = store.books
+        progress.start(books.map { ($0.id, String($0.title.prefix(18))) })
+        progress.task = Task {
+            await withTaskGroup(of: Void.self) { g in
+                for b in books {
+                    g.addTask {
+                        let r = await Timeout.run(12) { await Task.detached(priority: .userInitiated) { DeepMine.search(query, books: [b], indexRoot: root) }.value }
+                        await MainActor.run {
+                            guard progress.sources.first(where: { $0.id == b.id })?.state == .running else { return }
+                            guard let r else { progress.fail(b.id); return }
+                            withAnimation { hits += r }
+                            progress.done(b.id, r.count)
+                        }
+                    }
+                }
+            }
         }
     }
 }

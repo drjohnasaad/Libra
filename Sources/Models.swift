@@ -5,6 +5,7 @@ import SwiftUI
 
 enum BookSource: String, Codable, CaseIterable {
     case gutenberg, standardEbooks, openLibrary, internetArchive, doab, oapen, wikisourceEn, wikisourceAr, opds, web, imported
+    case loc, wdl, hathi, gallica, ndl, googleBooks, wikisourceOther
 
     var label: String {
         switch self {
@@ -19,8 +20,26 @@ enum BookSource: String, Codable, CaseIterable {
         case .opds: return "OPDS catalog"
         case .web: return "Web library"
         case .imported: return "Imported"
+        case .loc: return "Library of Congress"
+        case .wdl: return "World Digital Library (LoC)"
+        case .hathi: return "HathiTrust"
+        case .gallica: return "Gallica · BnF"
+        case .ndl: return "National Diet Library"
+        case .googleBooks: return "Google Books"
+        case .wikisourceOther: return "Wikisource (other languages)"
         }
     }
+
+    /// Country flag for world libraries (empty for the rest).
+    var flag: String {
+        switch self {
+        case .loc, .wdl, .hathi: return "🇺🇸"
+        case .gallica: return "🇫🇷"
+        case .ndl: return "🇯🇵"
+        default: return ""
+        }
+    }
+    var isWorldLibrary: Bool { [.loc, .wdl, .hathi, .gallica, .ndl, .googleBooks, .internetArchive, .openLibrary, .wikisourceOther].contains(self) }
 }
 
 /// One downloadable file of a catalog book.
@@ -45,8 +64,19 @@ struct CatalogBook: Identifiable, Codable, Hashable {
     var iaIdentifier: String?
     /// Wikisource page title (downloaded through the MediaWiki parse API).
     var wikisourceTitle: String?
+    /// HathiTrust full-view page etc.: readable online only (no download icon).
+    var readOnlineURL: URL?
+    var isbn: String?
 
     var isArabic: Bool { language.hasPrefix("ar") || TextTools.looksArabic(title) }
+    /// A file Libra can download directly (catalog file, open Internet Archive item, Wikisource text).
+    var hasDirect: Bool { !files.isEmpty || iaIdentifier != nil || wikisourceTitle != nil }
+    var formatList: [String] {
+        let order = ["epub", "pdf", "html", "fb2", "txt", "azw3", "mobi", "docx", "cbz", "wikisource"]
+        var out: [String] = []
+        for f in files.map(\.format).sorted(by: { (order.firstIndex(of: $0) ?? 99) < (order.firstIndex(of: $1) ?? 99) }) where !out.contains(f) { out.append(f) }
+        return out
+    }
     var bestFile: BookFile? {
         let order = ["epub", "html", "pdf", "fb2", "txt", "azw3", "mobi", "docx", "cbz", "wikisource"]
         for f in order { if let x = files.first(where: { $0.format == f }) { return x } }
@@ -70,6 +100,10 @@ struct Highlight: Codable, Identifiable, Hashable {
     var text: String
     var note: String = ""
     var date = Date()
+    // 1.1 (PDF reader): colour, style and the exact line boxes on the page (PDF page space). Optional so 1.0 libraries still load.
+    var color: String?
+    var style: String?
+    var rects: [[Double]]?
 }
 
 struct LibraryBook: Codable, Identifiable, Hashable {

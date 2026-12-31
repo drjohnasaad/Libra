@@ -14,6 +14,9 @@ struct BookDocument: Codable {
     var title = ""
     var author = ""
     var language = ""
+    /// 1.1: embedded cover image (relative to the prepared folder) and ISBN from the EPUB package.
+    var cover: String?
+    var isbn: String?
 }
 
 enum Formats {
@@ -195,6 +198,12 @@ enum Formats {
             .filter { $0.type.contains("html") || $0.type.contains("xml") }
         let rootPath = dir.path + "/"
         func rel(_ u: URL) -> String { u.standardizedFileURL.path.replacingOccurrences(of: dir.standardizedFileURL.path + "/", with: "").replacingOccurrences(of: rootPath, with: "") }
+        let coverID = tags(opf, "meta").first(where: { attr($0, "name") == "cover" }).flatMap { attr($0, "content") }
+        if let it = items.values.first(where: { $0.props.contains("cover-image") }) ?? coverID.flatMap({ items[$0] }), it.type.hasPrefix("image") {
+            doc.cover = rel(opfDir.appendingPathComponent(it.href))
+        }
+        doc.isbn = matches(opf, "<dc:identifier[^>]*>(.*?)</dc:identifier>", group: 1).map { TextTools.plain($0).uppercased().filter { $0.isNumber || $0 == "X" } }
+            .first { $0.count == 13 || $0.count == 10 }
         doc.chapters = spine.enumerated().map { i, it in
             BookDocument.Chapter(title: "Section \(i + 1)", path: rel(opfDir.appendingPathComponent(it.href)))
         }

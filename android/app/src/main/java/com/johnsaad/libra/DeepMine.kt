@@ -139,6 +139,9 @@ object OnDeviceAI {
         }
     }
 
+    /** On-device only; null when Gemini Nano isn't available. */
+    suspend fun respond(instructions: String, prompt: String): String? = if (available) generate("$instructions\n\n$prompt") else null
+
     private suspend fun generate(prompt: String): String? = try {
         model?.generateContent(prompt)?.candidates?.firstOrNull()?.text
     } catch (e: Throwable) { Log.w("Libra", "nano", e); null }

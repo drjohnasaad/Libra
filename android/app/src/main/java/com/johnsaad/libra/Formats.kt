@@ -18,6 +18,9 @@ data class BookDocument(
     val title: String = "",
     val author: String = "",
     val language: String = "",
+    /** 1.1: embedded cover image (relative to the prepared folder) and ISBN from the EPUB package. */
+    val cover: String? = null,
+    val isbn: String? = null,
 ) {
     @Serializable data class Chapter(val title: String, val path: String)
     @Serializable data class TocItem(val title: String, val chapter: Int, val level: Int = 0)
@@ -200,7 +203,12 @@ object Formats {
             }
         }
         for (t in toc) if (chapters[t.chapter].title.startsWith("Section ")) chapters[t.chapter] = chapters[t.chapter].copy(title = t.title)
-        return BookDocument("flow", chapters, toc, rtl = lang.startsWith("ar") || opf.contains("page-progression-direction=\"rtl\""),
+        val coverId = tags(opf, "meta").firstOrNull { attr(it, "name") == "cover" }?.let { attr(it, "content") }
+        val coverItem = items.values.firstOrNull { it.props.contains("cover-image") } ?: coverId?.let { items[it] }
+        val cover = coverItem?.takeIf { it.type.startsWith("image") }?.let { rel(File(opfDir, it.href)) }
+        val isbn = matches(opf, "<dc:identifier[^>]*>(.*?)</dc:identifier>", 1).map { TextTools.plain(it).uppercase().filter { c -> c.isDigit() || c == 'X' } }
+            .firstOrNull { it.length == 13 || it.length == 10 }
+        return BookDocument("flow", chapters, toc, cover = cover, isbn = isbn, rtl = lang.startsWith("ar") || opf.contains("page-progression-direction=\"rtl\""),
             title = TextTools.plain(matches(opf, "<dc:title[^>]*>(.*?)</dc:title>", 1).firstOrNull() ?: ""),
             author = TextTools.plain(matches(opf, "<dc:creator[^>]*>(.*?)</dc:creator>", 1).firstOrNull() ?: ""), language = lang)
     }

@@ -84,24 +84,21 @@ fun Cover(title: String, author: String, url: String?, width: Dp = 110.dp) {
 }
 
 @Composable
-fun BookTile(b: CatalogBook) {
-    Column(Modifier.width(110.dp).clickable { Nav.show(b) }) {
-        Cover(b.title, b.author, b.coverUrl)
-        Spacer(Modifier.height(4.dp))
-        Text(b.title, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, color = Color.White)
-        Text(b.source.label, fontSize = 11.sp, color = Dim, maxLines = 1)
-    }
-}
+fun BookTile(b: CatalogBook) = BookTileV2(b)
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LibraryTile(b: LibraryBook, width: Dp = 110.dp) {
     var menu by remember { mutableStateOf(false) }
     Column(Modifier.width(width).combinedClickable(onClick = { LibraryStore.open(b) }, onLongClick = { menu = true })) {
-        Cover(b.title, b.author, b.coverUrl, width)
+        BadgedCover(b.title, b.author, coverOf(b), width, b.format to 0)
         LinearProgressIndicator(progress = { b.progress.toFloat() }, modifier = Modifier.width(width).padding(top = 4.dp), color = Color.White, trackColor = Card)
+        if (b.progress > 0) Text("${(b.progress * 100).toInt()}%", fontSize = 10.sp, color = Dim)
         Text(b.title, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = Color.White)
-        DropdownMenu(menu, { menu = false }) { DropdownMenuItem(text = { Text("Remove from Libra") }, onClick = { menu = false; LibraryStore.remove(b) }) }
+        DropdownMenu(menu, { menu = false }) {
+            DropdownMenuItem(text = { Text("Details") }, onClick = { menu = false; Nav.detail = workFrom(b) })
+            DropdownMenuItem(text = { Text("Remove from Libra") }, onClick = { menu = false; LibraryStore.remove(b) })
+        }
     }
 }
 
@@ -208,150 +205,71 @@ fun DiscoverScreen() {
 fun SearchScreen() {
     var q by remember { mutableStateOf(Nav.searchQuery) }
     var works by remember { mutableStateOf<List<Work>>(emptyList()) }
-    var busy by remember { mutableStateOf(false) }
+    val all = remember { mutableListOf<CatalogBook>() }
     var searched by remember { mutableStateOf(false) }
+    var worldOnly by remember { mutableStateOf(false) }
+    var isbnNote by remember { mutableStateOf("") }
+    val progress = remember { SearchProgress() }
     val scope = rememberCoroutineScope()
     fun run() {
         val query = q.trim(); if (query.isEmpty()) return
-        busy = true; searched = true; works = emptyList()
-        scope.launch {
-            val g = Catalogs.searchAll(query, LibraryStore.opdsCatalogs.toList())
-            works = Work.group(g.flatMap { it.books }); busy = false
+        progress.reset(); searched = true; works = emptyList(); all.clear(); isbnNote = ""
+        progress.job = scope.launch {
+            var text = query; var isbn: String? = null
+            if (ISBN.looksLike(query)) {
+                isbn = ISBN.clean(query)
+                progress.start(listOf("isbn" to "ISBN lookup"))
+                val r = timed(12_000) { ISBN.resolve(query) }
+                if (r == null) { progress.fail("isbn"); isbnNote = "No book found for ISBN $isbn."; return@launch }
+                text = r.first + if (r.second.isEmpty()) "" else " " + r.second
+                isbnNote = "ISBN $isbn → ${r.first}" + if (r.second.isEmpty()) "" else " · ${r.second}"
+                progress.done("isbn", 1)
+            }
+            val srcs = WorldLibraries.sources(text, LibraryStore.opdsCatalogs.toList(), isbn)
+            srcs.forEach { progress.add(it.id, it.label) }
+            for (s in srcs) launch {
+                val r = timed(12_000) { s.run() }
+                if (!progress.isRunning(s.id)) return@launch
+                if (r == null) { progress.fail(s.id); return@launch }
+                val kept = r.filter { !ContentFilter.hides(it) }
+                all.addAll(kept); works = Work.group(all.toList())
+                progress.done(s.id, kept.size)
+            }
         }
     }
     LaunchedEffect(Nav.searchTrigger) { if (Nav.searchQuery.isNotEmpty()) { q = Nav.searchQuery; run() } }
+    val shown = if (worldOnly) works.filter { w -> w.books.any { it.source.isWorldLibrary } } else works
     Column(Modifier.fillMaxSize().background(Bg)) {
-        OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().padding(12.dp), singleLine = true, placeholder = { Text("Title, author or subject · عنوان أو مؤلف") },
+        OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().padding(12.dp), singleLine = true, placeholder = { Text("Title, author, subject or ISBN · عنوان أو مؤلف") },
             leadingIcon = { Icon(Icons.Filled.Search, null) }, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { run() }))
-        if (busy) Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(20.dp), color = Color.White); Text("  Searching free catalogs…", color = Dim) }
-        if (searched && !busy && works.isEmpty()) Text("Nothing found in the free catalogs. Try another spelling, or the web libraries on Discover.", color = Dim, modifier = Modifier.padding(16.dp))
+        if (searched) Column(Modifier.padding(horizontal = 12.dp)) {
+            SearchProgressBar(progress, works.size)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(!worldOnly, { worldOnly = false }, label = { Text("All") })
+                FilterChip(worldOnly, { worldOnly = true }, label = { Text("🌍 World libraries") })
+            }
+            if (isbnNote.isNotEmpty()) Text(isbnNote, color = Dim, fontSize = 12.sp)
+        }
+        if (searched && !progress.running && works.isEmpty()) Text("Nothing found in the free catalogs. Try another spelling, the web search on a book's page, or the web libraries on Discover.", color = Dim, modifier = Modifier.padding(16.dp))
         LazyColumn {
-            items(works, key = { it.id }) { w ->
-                Row(Modifier.fillMaxWidth().clickable { Nav.detail = w }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Cover(w.title, w.author, w.cover, 54.dp)
-                    Column(Modifier.padding(start = 12.dp)) {
+            items(shown, key = { it.id }) { w ->
+                Row(Modifier.fillMaxWidth().animateItemPlacement().clickable { Nav.detail = w }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Cover(w.title, w.author, w.cover ?: BookInfoStore.info(w.books[0].id)?.cover, 54.dp)
+                    Column(Modifier.padding(start = 12.dp).weight(1f)) {
                         Text(w.title, fontWeight = FontWeight.Bold, maxLines = 2, color = Color.White)
                         if (w.author.isNotEmpty()) Text(w.author, color = Dim, fontSize = 13.sp, maxLines = 1)
-                        Text("Found in ${w.sourceCount} source${if (w.sourceCount == 1) "" else "s"} · " + w.books.map { it.source.label }.toSet().sorted().joinToString(", "),
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            w.badge()?.let { FormatBadge(it.first, it.second); Spacer(Modifier.width(6.dp)) }
+                            RatingLine(BookInfoStore.info(w.books[0].id), compact = true)
+                        }
+                        Text("Found in ${w.sourceCount} source${if (w.sourceCount == 1) "" else "s"} · " + w.books.map { it.source.display }.toSet().sorted().joinToString(", "),
                             color = Dim, fontSize = 12.sp, maxLines = 2)
                     }
-                }
-            }
-        }
-    }
-}
-
-// MARK: Detail · Where to find it
-
-@Composable
-fun DownloadButton(key: String, label: String, prominent: Boolean = false, onClick: () -> Unit) {
-    val p = LibraryStore.downloads[key]
-    if (p != null) LinearProgressIndicator(progress = { p }, modifier = Modifier.width(90.dp), color = Color.White, trackColor = Card)
-    else if (prominent) Button(onClick) { Text(label) } else OutlinedButton(onClick) { Text(label) }
-}
-
-@Composable
-fun DetailScreen(initial: Work) {
-    var work by remember(initial.id) { mutableStateOf(initial) }
-    var finding by remember { mutableStateOf(false) }
-    var webHits by remember { mutableStateOf<List<WebHit>>(emptyList()) }
-    var webBusy by remember { mutableStateOf(false) }
-    var webDone by remember { mutableStateOf(false) }
-    val sizes = remember { mutableStateMapOf<String, Long>() }
-    val scope = rememberCoroutineScope()
-    val main = work.books.first()
-    LaunchedEffect(initial.id) {
-        finding = true
-        val q = work.title.split(':', ';', '(').first().trim()
-        val found = Catalogs.searchAll(q, LibraryStore.opdsCatalogs.toList()).flatMap { it.books }
-        val extra = found.filter { Matching.sameWork(main, it) && work.books.none { b -> b.id == it.id } }
-        work = work.copy(books = work.books + extra)
-        finding = false
-        for (b in work.books) {
-            val f = b.bestFile ?: continue
-            if (f.format == "wikisource") continue
-            launch(Dispatchers.IO) {
-                try {
-                    Net.client.newCall(okhttp3.Request.Builder().url(f.url).head().header("User-Agent", Net.UA).build()).execute().use { r ->
-                        r.body?.contentLength()?.takeIf { it > 0 }?.let { sizes[b.id] = it }
-                    }
-                } catch (_: Exception) {}
-            }
-        }
-    }
-    Column(Modifier.fillMaxSize().background(Bg)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton({ Nav.detail = null }) { Icon(Icons.Filled.Close, "Close", tint = Color.White) }
-            Text("Book", color = Color.White, fontWeight = FontWeight.Bold)
-        }
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row {
-                Cover(work.title, work.author, work.cover, 120.dp)
-                Column(Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(work.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                    if (work.author.isNotEmpty()) Text(work.author, color = Dim)
-                    Text(main.license, color = Dim, fontSize = 12.sp)
-                    val have = work.books.firstNotNullOfOrNull { LibraryStore.has(it) }
-                    if (have != null) Button({ LibraryStore.open(have) }) { Text("Read") }
-                    else DownloadButton(main.id, "Download & read", true) { scope.launch { LibraryStore.download(main) } }
-                }
-            }
-            if (main.summary.isNotEmpty()) Text(main.summary, color = Color.White.copy(alpha = 0.85f), maxLines = 8, overflow = TextOverflow.Ellipsis)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Where to find it", fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
-                if (finding) CircularProgressIndicator(Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)
-                Text("  Found in ${work.sourceCount} source${if (work.sourceCount == 1) "" else "s"}", color = Dim, fontSize = 12.sp)
-            }
-            work.books.forEach { b ->
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card).padding(12.dp)) {
-                    Row { Text(b.source.label, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f)); Text(WebSearch.sizeText(sizes[b.id]), color = Dim, fontSize = 12.sp) }
-                    val fmts = when {
-                        b.wikisourceTitle != null -> "Web text → reader"
-                        b.iaIdentifier != null && b.files.isEmpty() -> "EPUB / PDF / text (checked on download)"
-                        else -> b.files.map { it.format.uppercase() }.toSet().sorted().joinToString(" · ")
-                    }
-                    Text(fmts, color = Dim, fontSize = 12.sp)
-                    if (b.title != work.title) Text(b.title, fontSize = 12.sp, maxLines = 1, color = Color.White)
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val have = LibraryStore.has(b)
-                        if (have != null) OutlinedButton({ LibraryStore.open(have) }) { Text("Read") }
-                        else {
-                            DownloadButton(b.id, "Download") { scope.launch { LibraryStore.download(b) } }
-                            b.files.firstOrNull { it.format != "wikisource" }?.let { f -> OutlinedButton({ scope.launch { LibraryStore.download(b, f) } }) { Text("Open") } }
-                        }
-                        Spacer(Modifier.weight(1f))
-                        b.pageUrl?.let { p -> TextButton({ Nav.browse(p, b.source.label) }) { Text("Open page", fontSize = 12.sp) } }
+                    w.books.firstOrNull { it.hasDirect }?.let { b ->
+                        DownloadIcon(b.id, w.books.firstNotNullOfOrNull { LibraryStore.has(it) }) { scope.launch { LibraryStore.download(b, openWhenDone = false) } }
                     }
                 }
             }
-            Text("Search the web libraries", fontWeight = FontWeight.Bold, color = Color.White)
-            LibraryStore.allSites.forEach { site ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card).clickable { Nav.browse(site.searchUrl(work.title), site.name) }.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Search, null, tint = Color.White)
-                    Text("  Search on ${site.name}", color = Color.White, modifier = Modifier.weight(1f))
-                    Text(Uri.parse(site.url).host ?: "", color = Dim, fontSize = 11.sp)
-                }
-            }
-            Text("Search the web", fontWeight = FontWeight.Bold, color = Color.White)
-            Text("Looks for PDF/EPUB files of this title and keeps only links Libra checked: working, a real book file, matching title. Pirate sites are blocked.", color = Dim, fontSize = 12.sp)
-            when {
-                webBusy -> Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(18.dp), color = Color.White); Text("  Searching and checking links…", color = Dim) }
-                !webDone -> OutlinedButton({ webBusy = true; scope.launch { webHits = WebSearch.search(work.title, work.author, LibraryStore.allSites); webBusy = false; webDone = true } }, Modifier.fillMaxWidth()) {
-                    Icon(Icons.Filled.Public, null); Text("  Search the web for verified files")
-                }
-                webHits.isEmpty() -> Text("No verified files found.", color = Dim)
-            }
-            webHits.forEach { h ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Card).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(h.domain, fontWeight = FontWeight.Bold, color = Color.White)
-                        Text("${h.format.uppercase()} ${WebSearch.sizeText(h.size)} · ${h.title}", color = Dim, fontSize = 12.sp, maxLines = 2)
-                    }
-                    DownloadButton(h.url, "Open") { scope.launch { LibraryStore.addByLink(h.url, work.title) } }
-                }
-            }
-            Spacer(Modifier.height(40.dp))
         }
     }
 }
@@ -393,7 +311,7 @@ fun ShelfScreen() {
                 items(books.chunked(3)) { row ->
                     Column(Modifier.background(Brush.verticalGradient(listOf(Color(0xFF402917), Color(0xFF2E1C0F))))) {
                         Row(Modifier.padding(start = 20.dp, top = 18.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.Bottom) {
-                            row.forEach { b -> Box(Modifier.clickable { LibraryStore.open(b) }) { Cover(b.title, b.author, b.coverUrl, 92.dp) } }
+                            row.forEach { b -> Box(Modifier.combinedClickable(onClick = { LibraryStore.open(b) }, onLongClick = { Nav.detail = workFrom(b) })) { BadgedCover(b.title, b.author, coverOf(b), 92.dp, b.format to 0) } }
                         }
                         Box(Modifier.fillMaxWidth().height(16.dp).shadow(4.dp).background(Brush.verticalGradient(listOf(Color(0xFF8C5C33), Color(0xFF5C381C)))))
                     }
@@ -410,7 +328,7 @@ fun ShelfScreen() {
 fun MineScreen() {
     var q by remember { mutableStateOf("") }
     var hits by remember { mutableStateOf<List<DeepMine.Hit>>(emptyList()) }
-    var busy by remember { mutableStateOf(false) }
+    val progress = remember { SearchProgress() }
     var mineBook by remember { mutableStateOf<LibraryBook?>(null) }
     val scope = rememberCoroutineScope()
     mineBook?.let { b -> BackHandler { mineBook = null }; BookMineScreen(b) { mineBook = null }; return }
@@ -419,11 +337,21 @@ fun MineScreen() {
         OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().padding(horizontal = 12.dp), singleLine = true, placeholder = { Text("Search inside all your books") },
             leadingIcon = { Icon(Icons.Filled.ManageSearch, null) }, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = {
-                busy = true; val query = q; val books = LibraryStore.books.toList()
-                scope.launch { hits = withContext(Dispatchers.Default) { DeepMine.search(query, books) }; busy = false }
+                val query = q.trim(); val books = LibraryStore.books.toList()
+                if (query.isNotEmpty()) {
+                    hits = emptyList()
+                    progress.start(books.map { it.id to it.title.take(18) })
+                    progress.job = scope.launch {
+                        for (b in books) launch {
+                            val r = timed(12_000) { withContext(Dispatchers.Default) { DeepMine.search(query, listOf(b)) } }
+                            if (!progress.isRunning(b.id)) return@launch
+                            if (r == null) progress.fail(b.id) else { hits = hits + r; progress.done(b.id, r.size) }
+                        }
+                    }
+                }
             }))
         LazyColumn(Modifier.weight(1f)) {
-            if (busy) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(12.dp), color = Color.White) }
+            if (progress.sources.isNotEmpty()) item { SearchProgressBar(progress, hits.size, modifier = Modifier.padding(12.dp)) }
             if (hits.isNotEmpty()) item { Text("${hits.size} passages", color = Dim, modifier = Modifier.padding(12.dp)) }
             items(hits) { h ->
                 Column(Modifier.fillMaxWidth().clickable { LibraryStore.book(h.bookId)?.let { LibraryStore.open(it, q, h.chapter) } }.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -437,7 +365,7 @@ fun MineScreen() {
             }
             items(LibraryStore.books, key = { "m" + it.id }) { b ->
                 Row(Modifier.fillMaxWidth().clickable { mineBook = b }.padding(16.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { Text(b.title, color = Color.White, maxLines = 1); Text(b.format.uppercase(), color = Dim, fontSize = 11.sp) }
+                    FormatBadge(b.format); Spacer(Modifier.width(8.dp)); Text(b.title, color = Color.White, maxLines = 1, modifier = Modifier.weight(1f))
                     Icon(Icons.Filled.ChevronRight, null, tint = Dim)
                 }
             }

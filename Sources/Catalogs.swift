@@ -199,25 +199,31 @@ enum Catalogs {
     // MARK: Wikisource (English and Arabic)
 
     static func wikisource(search: String, arabic: Bool) async -> [CatalogBook] {
-        let host = arabic ? "ar" : "en"
+        await wikisource(search: search, host: arabic ? "ar" : "en")
+    }
+
+    static func wikisource(search: String, host: String, limit: Int = 20) async -> [CatalogBook] {
         let u = Net.url("https://\(host).wikisource.org/w/api.php", ["action": "query", "list": "search", "srsearch": search, "srnamespace": "0",
-                                                                    "srlimit": "20", "format": "json"])
+                                                                    "srlimit": String(limit), "format": "json"])
         guard let obj = try? await Net.json(u) as? [String: Any], let q = obj["query"] as? [String: Any],
               let hits = q["search"] as? [[String: Any]] else { return [] }
         return hits.compactMap { h in
             guard let t = h["title"] as? String else { return nil }
-            var b = wikisourceBook(t, arabic: arabic)
+            var b = wikisourceBook(t, host: host)
             b.summary = TextTools.plain((h["snippet"] as? String) ?? "")
             return b
         }
     }
 
     static func wikisourceBook(_ title: String, arabic: Bool, author: String = "", label: String = "") -> CatalogBook {
-        let host = arabic ? "ar" : "en"
+        wikisourceBook(title, host: arabic ? "ar" : "en", author: author, label: label)
+    }
+
+    static func wikisourceBook(_ title: String, host: String, author: String = "", label: String = "") -> CatalogBook {
         let enc = title.replacingOccurrences(of: " ", with: "_").addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? title
         let page = URL(string: "https://\(host).wikisource.org/wiki/\(enc)")!
         var b = CatalogBook(id: "ws-\(host)-\(title)", title: label.isEmpty ? title.replacingOccurrences(of: "/", with: " · ") : label,
-                            author: author, source: arabic ? .wikisourceAr : .wikisourceEn, language: host,
+                            author: author, source: host == "ar" ? .wikisourceAr : (host == "en" ? .wikisourceEn : .wikisourceOther), language: host,
                             license: "Public domain text on Wikisource", pageURL: page, files: [BookFile(url: page, format: "wikisource")])
         b.wikisourceTitle = title
         return b
@@ -319,6 +325,7 @@ enum Shelves {
             Shelf(id: "arChristian", title: "Arabic Christian books · مكتبة مسيحية عربية") {
                 arabicChristianCurated + (await Catalogs.internetArchive(query: Catalogs.arabicChristianQuery, rows: 12))
             },
+            Shelf(id: "copticHistory", title: "تاريخ الكنيسة القبطية · Coptic History") { await Catalogs.copticHistory() },
             Shelf(id: "iaArChristian", title: "Internet Archive · كتب مسيحية عربية") {
                 await Catalogs.internetArchive(query: Catalogs.arabicChristianQuery, rows: 40)
             },

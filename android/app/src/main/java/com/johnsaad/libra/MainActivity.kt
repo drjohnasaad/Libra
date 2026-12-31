@@ -50,6 +50,7 @@ object Nav {
     var browser by mutableStateOf<Pair<String, String>?>(null)
     var searchQuery by mutableStateOf("")
     var searchTrigger by mutableIntStateOf(0)
+    var webSearch by mutableStateOf<WebSearchRequest?>(null)
     fun show(b: CatalogBook) { detail = Work(b.title, b.author, listOf(b)) }
     fun browse(url: String, name: String = "") { browser = url to name }
     fun search(q: String) { searchQuery = q; tab = 1; searchTrigger++ }
@@ -73,6 +74,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         LibraryStore.init(this)
+        BookInfoStore.ensure()
         DeepMine.appContext = applicationContext
         Speech.init(this)
         LibraryStore.scope.launch { OnDeviceAI.check() }
@@ -131,6 +133,10 @@ fun App() {
             BackHandler { Nav.detail = null }
             DetailScreen(w)
         }
+        Nav.webSearch?.let { r ->
+            BackHandler { Nav.webSearch = null }
+            WebSearchScreen(r) { Nav.webSearch = null }
+        }
         Nav.browser?.let { (u, n) ->
             BackHandler(enabled = false) {}
             BrowserScreen(u, n) { Nav.browser = null }
@@ -145,5 +151,5 @@ fun App() {
         }
     }
     // A book opened from details or the browser closes those screens underneath the reader.
-    LaunchedEffect(reading) { if (reading != null) { Nav.detail = null; Nav.browser = null } }
+    LaunchedEffect(reading) { if (reading != null) { Nav.detail = null; Nav.browser = null; Nav.webSearch = null } }
 }

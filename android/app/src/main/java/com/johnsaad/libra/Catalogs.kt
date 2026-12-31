@@ -18,7 +18,7 @@ import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
 
 object Net {
-    const val UA = "Libra/1.0 (Android e-book reader; free legal catalogs)"
+    const val UA = "Libra/1.1 (Android e-book reader; free legal catalogs)"
     val client: OkHttpClient = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS)
         .followRedirects(true).build()
 
@@ -261,22 +261,25 @@ object Catalogs {
     }
 
     // Wikisource (English and Arabic)
-    suspend fun wikisource(search: String, arabic: Boolean): List<CatalogBook> {
-        val host = if (arabic) "ar" else "en"
+    suspend fun wikisource(search: String, arabic: Boolean): List<CatalogBook> = wikisource(search, if (arabic) "ar" else "en")
+
+    suspend fun wikisource(search: String, host: String, limit: Int = 20): List<CatalogBook> {
         val o = Net.json(Net.url("https://$host.wikisource.org/w/api.php", mapOf("action" to "query", "list" to "search", "srsearch" to search,
-            "srnamespace" to "0", "srlimit" to "20", "format" to "json"))) ?: return emptyList()
+            "srnamespace" to "0", "srlimit" to limit.toString(), "format" to "json"))) ?: return emptyList()
         val hits = o.optJSONObject("query")?.optJSONArray("search") ?: return emptyList()
         return (0 until hits.length()).map { i ->
             val h = hits.getJSONObject(i)
-            wikisourceBook(h.optString("title"), arabic).copy(summary = TextTools.plain(h.optString("snippet")))
+            wikisourceBook(h.optString("title"), host).copy(summary = TextTools.plain(h.optString("snippet")))
         }
     }
 
-    fun wikisourceBook(title: String, arabic: Boolean, author: String = "", label: String = ""): CatalogBook {
-        val host = if (arabic) "ar" else "en"
+    fun wikisourceBook(title: String, arabic: Boolean, author: String = "", label: String = ""): CatalogBook =
+        wikisourceBook(title, if (arabic) "ar" else "en", author, label)
+
+    fun wikisourceBook(title: String, host: String, author: String = "", label: String = ""): CatalogBook {
         val page = "https://$host.wikisource.org/wiki/" + URLEncoder.encode(title.replace(" ", "_"), "UTF-8").replace("+", "%20").replace("%2F", "/")
         return CatalogBook(id = "ws-$host-$title", title = label.ifEmpty { title.replace("/", " · ") }, author = author,
-            source = if (arabic) BookSource.WIKISOURCE_AR else BookSource.WIKISOURCE_EN, language = host, license = "Public domain text on Wikisource",
+            source = when (host) { "ar" -> BookSource.WIKISOURCE_AR; "en" -> BookSource.WIKISOURCE_EN; else -> BookSource.WIKISOURCE_OTHER }, language = host, license = "Public domain text on Wikisource",
             pageUrl = page, files = listOf(BookFile(page, "wikisource")), wikisourceTitle = title)
     }
 
@@ -347,6 +350,7 @@ object Shelves {
                 Catalogs.internetArchive("language:(ara OR Arabic) AND -subject:(Christian OR Coptic OR Bible)", 24)
         },
         Shelf("arChristian", "Arabic Christian books · مكتبة مسيحية عربية") { arabicChristianCurated + Catalogs.internetArchive(Catalogs.ARABIC_CHRISTIAN, 12) },
+        Shelf("copticHistory", "تاريخ الكنيسة القبطية · Coptic History") { WorldLibraries.copticHistory() },
         Shelf("iaArChristian", "Internet Archive · كتب مسيحية عربية") { Catalogs.internetArchive(Catalogs.ARABIC_CHRISTIAN, 40) },
         Shelf("christian", "Christian & spiritual") { Catalogs.gutenberg(topic = "christian") },
         Shelf("children", "Children's") { Catalogs.gutenberg(topic = "children") },

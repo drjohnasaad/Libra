@@ -78,7 +78,8 @@ final class LibraryStore: ObservableObject {
         if let ia = c.iaIdentifier, let f = await Catalogs.resolveIA(ia) { candidates.insert(f, at: preferred == nil ? 0 : 1) }
         if let ws = c.wikisourceTitle {
             do {
-                let tmp = try await Wikisource.build(title: ws, arabic: c.source == .wikisourceAr) { p in Task { @MainActor in self.downloads[c.id] = p } }
+                let host = c.source == .wikisourceAr ? "ar" : (c.source == .wikisourceOther && !c.language.isEmpty ? c.language : "en")
+                let tmp = try await Wikisource.build(title: ws, host: host) { p in Task { @MainActor in self.downloads[c.id] = p } }
                 add(c, temp: tmp, format: "wikisource", openWhenDone: openWhenDone)
             } catch { lastError = "Couldn't download from Wikisource: \(error.localizedDescription)" }
             return
@@ -106,19 +107,49 @@ final class LibraryStore: ObservableObject {
         if openWhenDone { open(b) }
     }
 
-    /// Prepares and indexes a new book in the background (deep mine).
+    /// Cover to show: a remote cover, or the cover.jpg Libra saved from the file (path rebuilt, since the app folder moves on updates).
+    func coverURL(_ b: LibraryBook) -> URL? {
+        guard let u = b.coverURL else { return nil }
+        return u.isFileURL ? preparedDir(b).appendingPathComponent("cover.jpg") : u
+    }
+
+    /// Prepares and indexes a new book in the background (deep mine), reads its embedded metadata and cover,
+    /// then fetches its details (Open Library, Google Books, Wikipedia/Wikidata; on-device AI only where those are missing).
     func afterAdd(_ b: LibraryBook) {
         let file = fileURL(b), dir = preparedDir(b), fmt = b.format, origin = URL(string: b.origin), idxDir = indexRoot
         Task.detached(priority: .utility) {
             let doc = Formats.prepare(file: file, format: fmt, into: dir, origin: origin)
             DeepMine.buildIndex(bookID: b.id, doc: doc, dir: dir, file: file, indexRoot: idxDir)
+            let coverOut = dir.appendingPathComponent("cover.jpg")
+            var meta = BookInfoService.LocalMeta()
+            if fmt == "pdf" { meta = BookInfoService.pdfMeta(file: file, coverOut: coverOut) }
+            else if let c = doc.cover {
+                let src = dir.appendingPathComponent(c)
+                if let img = UIImage(contentsOfFile: src.path), let j = img.jpegData(compressionQuality: 0.85) { try? j.write(to: coverOut); meta.cover = coverOut }
+            }
+            meta.isbn = meta.isbn ?? doc.isbn
+            let units = DeepMine.units(b.id, indexRoot: idxDir)
+            let local = String((units.prefix(40).map(\.title).joined(separator: " · ") + "\n\n" + units.map(\.text).joined(separator: "\n")).prefix(9000))
+            let words = units.reduce(0) { $0 + $1.text.split(whereSeparator: { $0 == " " || $0 == "\n" }).count }
             await MainActor.run {
-                if b.title.isEmpty || b.source == .imported || b.source == .web {
-                    LibraryStore.shared.update(b.id) { x in
-                        if !doc.title.isEmpty { x.title = doc.title }
-                        if !doc.author.isEmpty { x.author = doc.author }
+                LibraryStore.shared.update(b.id) { x in
+                    if b.title.isEmpty || b.source == .imported || b.source == .web {
+                        if !doc.title.isEmpty { x.title = doc.title } else if meta.title.count > 2 { x.title = meta.title }
+                        if !doc.author.isEmpty { x.author = doc.author } else if !meta.author.isEmpty { x.author = meta.author }
                         if !doc.language.isEmpty { x.language = doc.language } else if doc.rtl { x.language = "ar" }
                     }
+                    if x.coverURL == nil, meta.cover != nil { x.coverURL = coverOut }
+                }
+            }
+            guard let cur = await LibraryStore.shared.book(b.id) else { return }
+            await BookInfoStore.shared.load(key: b.id, title: cur.title, author: cur.author, isbn: meta.isbn, language: cur.language,
+                                            gutenbergID: b.id.hasPrefix("pg-") ? String(b.id.dropFirst(3)) : nil, local: local,
+                                            localWords: words > 0 ? words : nil)
+            await MainActor.run {
+                guard let i = BookInfoStore.shared.info(b.id) else { return }
+                LibraryStore.shared.update(b.id) { x in
+                    if x.coverURL == nil, let c = i.cover { x.coverURL = c }
+                    if x.author.isEmpty, !i.author.isEmpty { x.author = i.author }
                 }
             }
         }
@@ -127,7 +158,7 @@ final class LibraryStore: ObservableObject {
     /// Downloads with progress (cookies may be passed from the in-app browser for user-initiated site downloads).
     func fetch(_ url: URL, key: String, cookies: [HTTPCookie] = []) async throws -> (URL, String) {
         var req = URLRequest(url: url)
-        req.setValue("Libra/1.0 (iOS e-book reader)", forHTTPHeaderField: "User-Agent")
+        req.setValue("Libra/1.1 (iOS e-book reader)", forHTTPHeaderField: "User-Agent")
         if !cookies.isEmpty { HTTPCookie.requestHeaderFields(with: cookies).forEach { req.setValue($0.value, forHTTPHeaderField: $0.key) } }
         return try await withCheckedThrowingContinuation { cont in
             var observation: NSKeyValueObservation?
@@ -241,7 +272,11 @@ enum Wikisource {
     }
 
     static func build(title: String, arabic: Bool, progress: @escaping (Double) -> Void) async throws -> URL {
-        let host = arabic ? "ar" : "en"
+        try await build(title: title, host: arabic ? "ar" : "en", progress: progress)
+    }
+
+    static func build(title: String, host: String, progress: @escaping (Double) -> Void) async throws -> URL {
+        let arabic = host == "ar"
         let main = try await parse(title, host: host)
         var body = "<h1>\(TextTools.escape(title))</h1>" + main
         let plain = TextTools.plain(main)

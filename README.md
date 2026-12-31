@@ -7,7 +7,16 @@ It finds books in free, legal catalogs, shows them as a bookshelf, opens many DR
 - Android app: [`android/`](android)
 - Licence: [MIT](LICENSE) · read the [disclaimer](DISCLAIMER.md): Libra only uses free, legal sources.
 
-> Version 1.0 (iOS build 1, Android versionCode 1). These builds are **unsigned (iOS) / self-signed (Android) and have not been tested on a device yet.**
+> Version 1.1 (iOS build 2, Android versionCode 2). These builds are **unsigned (iOS) / self-signed (Android) and have not been tested on a device yet.**
+
+## New in 1.1
+
+- **Apple Books–style PDF reader** on iPhone/iPad and Android (see the formats table).
+- **Book details** for every book: cover, author, first published, original language, about, subjects, pages, reading time, rating (Open Library / Google Books, “No ratings yet” otherwise), ISBN-13/10 (tap to copy), editions (count, first/latest, list with publisher, language and ISBN). Sources: Open Library, Google Books, Wikipedia/Wikidata, Gutendex, and the file itself (EPUB package, PDF info and first page). When those are thin, the on-device model (Apple Intelligence / Gemini Nano, never the cloud) quietly adds a summary, themes and genre from the book's own text; a small source note says which parts came from it. Ratings, ISBNs, covers, links and sales figures never come from AI.
+- **Search the web in every language** from a book's page: the title as typed plus its other-language titles (Wikidata, Open Library editions), DuckDuckGo / Bing / Mojeek pages, Internet Archive and Google Books free e-books. Every result shows where it was found; links Libra checked are marked **Direct file** (with format and size), the rest **Page only**. Pirate sites stay blocked and nothing downloads until you tap.
+- **World libraries** as live sources: Library of Congress, World Digital Library (LoC), Gallica (BnF), National Diet Library, Google Books, Wikisource in more languages, HathiTrust (by ISBN). Libraries without a free API (British Library, Europeana, DPLA, Trove, DDB, Polona, Delpher, Qatar Digital Library, Bibliotheca Alexandrina, WorldCat) open as “Search on …” links.
+- **Streaming search** everywhere: results appear as each source answers, with progress, per-source chips and Stop; 12-second limit per source.
+- **ISBN search** (typed; camera scan on iPhone with VisionKit), **format badges** on every cover, **download buttons** where a direct file exists, and a **Coptic History · تاريخ الكنيسة القبطية** shelf (public-domain Internet Archive items).
 
 ## Features
 
@@ -52,7 +61,7 @@ These are copyrighted sites: **Libra does not scrape, mirror, index or bulk-down
 | Format | Support |
 |---|---|
 | EPUB 2/3 | Reflowable reader: font size, dark / sepia / light themes, serif / sans, table of contents (nav or NCX), bookmarks, highlights |
-| PDF | iOS: PDFKit (search, highlights, bookmarks). Android: PdfRenderer pages (search and bookmarks; highlights not in 1.0) |
+| PDF | Apple Books–style reader (1.1): full-screen pages, tap to show/hide controls, page-by-page or vertical scroll, two-page spread in landscape on tablets, pinch / double-tap zoom, thumbnail scrubber (“Page X of Y · N left in chapter”), contents (outline, bookmarks, notes, page grid), full-text search with snippets, highlights in 5 colours, underline and notes, Original / Sepia / Gray / Night themes, brightness, last page and settings remembered per book. iOS: PDFKit. Android: PdfRenderer + pdfbox-android text positions for selection and highlights |
 | TXT, HTML / XHTML | Converted to chapters (by headings) |
 | FB2 (and FB2 in zip) | Converted to chapters, embedded images kept |
 | MOBI / AZW3 / PRC | DRM-free, PalmDOC-compressed: text and structure (images are skipped in 1.0). HUFF/CDIC-compressed and DRM books are refused with a message |
@@ -98,8 +107,8 @@ The IPA is built by GitHub Actions ("Build unsigned IPA", Xcode 26 on `macos-15-
 Download `Libra-android.apk`, open it, and allow "Install unknown apps" for your browser or file manager when asked. Requires Android 8.0 (API 26) or later. The APK is signed with Libra's own release key.
 
 ## Building
-- **iOS**: `brew install xcodegen && xcodegen generate`, then build the `Libra` scheme (or let the workflow in `.github/workflows/build.yml` do it). Bundle id `com.johnsaad.libra`, version 1.0 (1).
-- **Android**: in `android/`, `./gradlew assembleRelease` (JDK 17, Android SDK 34). Release signing reads `android/keystore.properties` (not committed); without it the build falls back to the debug key. Application id `com.johnsaad.libra`, version 1.0 (1).
+- **iOS**: `brew install xcodegen && xcodegen generate`, then build the `Libra` scheme (or let the workflow in `.github/workflows/build.yml` do it). Bundle id `com.johnsaad.libra`, version 1.1 (2).
+- **Android**: in `android/`, `./gradlew assembleRelease` (JDK 17, Android SDK 34). Release signing reads `android/keystore.properties` (not committed); without it the build falls back to the debug key. Application id `com.johnsaad.libra`, version 1.1 (2).
 
 ## Status
-Version 1.0: the Android APK is compiled and signed; the iOS IPA is built by the GitHub Actions workflow. Neither has been **tested on a device** yet. Please report problems in Issues.
+Version 1.1: the Android APK is compiled and signed; the iOS IPA is built by the GitHub Actions workflow. Neither has been **tested on a device** yet. Please report problems in Issues.

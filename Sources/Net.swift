@@ -4,7 +4,7 @@ enum Net {
     static let session: URLSession = {
         let c = URLSessionConfiguration.default
         c.timeoutIntervalForRequest = 25
-        c.httpAdditionalHeaders = ["User-Agent": "Libra/1.0 (iOS e-book reader; free legal catalogs)"]
+        c.httpAdditionalHeaders = ["User-Agent": "Libra/1.1 (iOS e-book reader; free legal catalogs)"]
         return URLSession(configuration: c)
     }()
 

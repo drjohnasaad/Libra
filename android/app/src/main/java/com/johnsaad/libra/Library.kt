@@ -94,7 +94,8 @@ object LibraryStore {
         try {
             c.wikisourceTitle?.let { t ->
                 try {
-                    val tmp = Wikisource.build(t, c.source == BookSource.WIKISOURCE_AR) { p -> scope.launch { downloads[c.id] = p } }
+                    val host = when { c.source == BookSource.WIKISOURCE_AR -> "ar"; c.source == BookSource.WIKISOURCE_OTHER && c.language.isNotEmpty() -> c.language; else -> "en" }
+                    val tmp = Wikisource.build(t, host) { p -> scope.launch { downloads[c.id] = p } }
                     add(c, tmp, "wikisource", openWhenDone)
                 } catch (e: Exception) { lastError = "Couldn't download from Wikisource: ${e.message}" }
                 return
@@ -123,18 +124,40 @@ object LibraryStore {
         if (openWhenDone) open(b)
     }
 
-    /** Prepare + index in the background (deep mine). */
+    /** Prepare + index in the background (deep mine), read embedded metadata and cover, then fetch details (on-device AI only where sources are missing). */
     fun afterAdd(b: LibraryBook) {
         scope.launch {
-            val doc = withContext(Dispatchers.IO) {
-                val d = Formats.prepare(file(b), b.format, preparedDir(b), b.origin)
-                DeepMine.buildIndex(b.id, d, preparedDir(b), file(b))
-                d
+            val dir = preparedDir(b)
+            val coverOut = File(dir, "cover.jpg")
+            val (doc, meta) = withContext(Dispatchers.IO) {
+                val d = Formats.prepare(file(b), b.format, dir, b.origin)
+                DeepMine.buildIndex(b.id, d, dir, file(b))
+                var m = BookInfoService.LocalMeta()
+                if (b.format == "pdf") m = BookInfoService.pdfMeta(file(b), coverOut)
+                else d.cover?.let { c ->
+                    try {
+                        val bmp = android.graphics.BitmapFactory.decodeFile(File(dir, c).absolutePath)
+                        if (bmp != null) { coverOut.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, it) }; m = m.copy(cover = coverOut) }
+                    } catch (_: Exception) {}
+                }
+                d to m.copy(isbn = m.isbn ?: d.isbn)
             }
-            if (b.source == BookSource.IMPORTED || b.source == BookSource.WEB) update(b.id) { x ->
-                x.copy(title = doc.title.ifEmpty { x.title }, author = doc.author.ifEmpty { x.author },
-                    language = doc.language.ifEmpty { if (doc.rtl) "ar" else x.language })
+            update(b.id) { x ->
+                var y = x
+                if (b.source == BookSource.IMPORTED || b.source == BookSource.WEB) y = y.copy(
+                    title = doc.title.ifEmpty { meta.title.takeIf { it.length > 2 } ?: y.title },
+                    author = doc.author.ifEmpty { meta.author.ifEmpty { y.author } },
+                    language = doc.language.ifEmpty { if (doc.rtl) "ar" else y.language })
+                if (y.coverUrl == null && meta.cover != null) y = y.copy(coverUrl = "file:" + coverOut.absolutePath)
+                y
             }
+            val cur = book(b.id) ?: return@launch
+            val units = withContext(Dispatchers.IO) { DeepMine.units(b.id) }
+            val local = (units.take(40).joinToString(" · ") { it.title } + "\n\n" + units.joinToString("\n") { it.text }).take(9000)
+            val words = units.sumOf { u -> u.text.split(' ', '\n').count { it.isNotBlank() } }
+            BookInfoStore.load(b.id, cur.title, cur.author, meta.isbn, cur.language, if (b.id.startsWith("pg-")) b.id.removePrefix("pg-") else null,
+                local = local, localWords = if (words > 0) words else null)
+            BookInfoStore.info(b.id)?.let { i -> update(b.id) { x -> x.copy(coverUrl = x.coverUrl ?: i.cover, author = x.author.ifEmpty { i.author }) } }
         }
     }
 
@@ -242,8 +265,10 @@ object Wikisource {
         return o.optJSONObject("parse")?.optString("text")?.replace(Regex("(?is)<div id=\"toc\".*?</ul>\\s*</div>"), "")
     }
 
-    suspend fun build(title: String, arabic: Boolean, progress: (Float) -> Unit): File {
-        val host = if (arabic) "ar" else "en"
+    suspend fun build(title: String, arabic: Boolean, progress: (Float) -> Unit): File = build(title, if (arabic) "ar" else "en", progress)
+
+    suspend fun build(title: String, host: String, progress: (Float) -> Unit): File {
+        val arabic = host == "ar"
         val main = parse(title, host) ?: throw Exception("page not found")
         val links = mutableListOf<String>()
         for (m in Regex("href=\"/wiki/([^\"#?]+)\"").findAll(main)) {
