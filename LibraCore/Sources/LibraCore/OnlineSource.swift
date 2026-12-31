@@ -143,3 +143,53 @@ extension URL {
         return host == other.host?.lowercased() && scheme == other.scheme?.lowercased() && port(self) == port(other)
     }
 }
+
+// Libra 1.5: the source protocol of Asabunko, for the LNReader, Aidoku and Paperback plugins.
+/// A source that the app has loaded: an LNReader plugin, an Aidoku source, a Paperback extension, or a Suwayomi source.
+public protocol OnlineSource: AnyObject, Sendable {
+    var info: SourceInfo { get }
+    var canShowLatest: Bool { get }
+    func popular(page: Int) async throws -> OnlinePage
+    func latest(page: Int) async throws -> OnlinePage
+    func search(_ query: String, page: Int) async throws -> OnlinePage
+    func details(of series: OnlineSeries) async throws -> OnlineDetails
+    func content(of chapter: OnlineChapter, in series: OnlineSeries) async throws -> ChapterContent
+    /// The request of an image of the source, such as a cover, with the headers that the source needs.
+    func imageRequest(_ url: URL) -> URLRequest
+    /// The filters of the list of the source. Empty when the source has none.
+    func filterOptions() async -> [SourceOption]
+    /// A page of the list with filters. With a query, the list is a search.
+    func browse(page: Int, query: String, filters: [String: OptionValue]) async throws -> OnlinePage
+    /// The settings of the source. Empty when the source has none.
+    func settingOptions() async -> [SourceOption]
+    /// The value of each setting now.
+    func settingValues() async -> [String: OptionValue]
+    /// Keeps a new value of a setting.
+    func setSetting(_ id: String, _ value: OptionValue) async
+    /// True when the settings of the source are a form, and not a list of options.
+    func hasSettingsForm() async -> Bool
+    /// The root settings form, made again for each visit. Nil when the source has no form.
+    func settingsForm() async throws -> SourceForm?
+    /// A form that the source opened before, such as the form of a link row.
+    func form(_ id: String) async throws -> SourceForm
+    /// Does the action of a row, then gives the form again.
+    func formAction(_ form: String, row: String, input: FormInput) async throws -> SourceForm
+    /// Gives the changes of a form that the user must save to the source.
+    func submitForm(_ id: String) async throws
+}
+
+/// A source with no filters, no settings, and no settings form.
+extension OnlineSource {
+    public func filterOptions() async -> [SourceOption] { [] }
+    public func browse(page: Int, query: String, filters: [String: OptionValue]) async throws -> OnlinePage {
+        query.isEmpty ? try await popular(page: page) : try await search(query, page: page)
+    }
+    public func settingOptions() async -> [SourceOption] { [] }
+    public func settingValues() async -> [String: OptionValue] { [:] }
+    public func setSetting(_ id: String, _ value: OptionValue) async {}
+    public func hasSettingsForm() async -> Bool { false }
+    public func settingsForm() async throws -> SourceForm? { nil }
+    public func form(_ id: String) async throws -> SourceForm { throw SourceFormError.noForm }
+    public func formAction(_ form: String, row: String, input: FormInput) async throws -> SourceForm { throw SourceFormError.noForm }
+    public func submitForm(_ id: String) async throws { throw SourceFormError.noForm }
+}

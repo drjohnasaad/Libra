@@ -9,7 +9,8 @@ permissions:
 jobs:
   build:
     # Main iOS build (macOS arm64). 1.3: also runs on every push to main. 1.4: iOS 17, widget, LibraCore package.
-    runs-on: macos-15
+    # 1.5: macOS 26 arm64 image (Xcode 26.4+ has Swift 6.3, which WasmKit needs); iOS 18; plugin loaders.
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       # Newest Xcode on the runner (Xcode 26 has FoundationModels, used by Deep mine on Apple Intelligence iPhones).
@@ -27,7 +28,7 @@ jobs:
           set -o pipefail
           xcodebuild -project Libra.xcodeproj -scheme Libra \
             -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build.log 2>&1 || (grep -E "error:" build.log | head -80; tail -40 build.log; exit 1)
+            -derivedDataPath build -skipPackagePluginValidation -skipMacroValidation CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build.log 2>&1 || (grep -E "error:" build.log | head -80; tail -40 build.log; exit 1)
           grep -E "warning:" build.log | sort -u | head -40 || true
           tail -5 build.log
       - name: Package and check IPA
@@ -38,13 +39,17 @@ jobs:
           P=Payload/Libra.app/Info.plist
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' $P
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' $P)" = "com.johnsaad.libra"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' $P)" = "1.4"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' $P)" = "5"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' $P)" = "17.0"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' $P)" = "1.5"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' $P)" = "6"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' $P)" = "18.0"
           # 1.4: the Continue reading widget, the Karla font and the GPL notice are in the app.
           ls Payload/Libra.app/PlugIns/LibraWidget.appex
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' Payload/Libra.app/PlugIns/LibraWidget.appex/Info.plist
           ls Payload/Libra.app/Karla.ttf Payload/Libra.app/NOTICE.txt
+          # 1.5: the plugin guard's lists and the plugin JavaScript are in the app.
+          ls Payload/Libra.app/plugin_allowlist.json Payload/Libra.app/sources.json
+          find Payload/Libra.app -name "lnreader.js" -o -name "paperback.js" -o -name "host.js" -o -name "libraries.js" | sort
+          test "$(find Payload/Libra.app -name 'lnreader.js' | wc -l)" -ge 1
           # An ad-hoc signature carries the App Group of the widget, so a sideload signer can keep it (as in Asabunko).
           codesign -f -s - --entitlements Widget/Widget.entitlements Payload/Libra.app/PlugIns/LibraWidget.appex
           codesign -f -s - --entitlements Sources/Libra.entitlements Payload/Libra.app

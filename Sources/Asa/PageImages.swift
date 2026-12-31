@@ -139,6 +139,12 @@ final class PageImages: @unchecked Sendable {
     }
 
     private func fetch(_ request: URLRequest, to file: URL) async -> URL? {
+        // Libra 1.5: a cover or page of a plugin goes through the plugin guard (licensed sources only, every redirect checked).
+        if request.value(forHTTPHeaderField: PluginHub.header) != nil {
+            guard let (data, response) = await PluginHub.loadImage(request), (200..<300).contains(response.statusCode), !data.isEmpty else { return nil }
+            try? data.write(to: file, options: .atomic)
+            return file
+        }
         // Libra: the pirate-site blocklist holds for every page image too.
         if SourceRegistry.shared.blocked(request.url) { return nil }
         guard let (data, response) = try? await Net.session.data(for: request),

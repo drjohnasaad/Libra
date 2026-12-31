@@ -430,6 +430,7 @@ struct MyShelfView: View {
                             NavigationLink { HistoryView() } label: { shortcut("History", "clock.arrow.circlepath") }
                             NavigationLink { ReadingStatsView() } label: { shortcut("Reading stats", "chart.bar.fill") }
                             NavigationLink { CatalogsHomeView() } label: { shortcut("Catalogs", "square.stack.3d.up") }
+                            NavigationLink { PluginsHomeView() } label: { shortcut("Plugins", "puzzlepiece.extension") }
                         }.padding(.horizontal)
                     }
                     Picker("View", selection: $style) { Text("Shelf").tag("shelf"); Text("Grid").tag("grid") }.pickerStyle(.segmented).padding(.horizontal)
@@ -740,7 +741,12 @@ struct SettingsView: View {
                     if SuwayomiSettings.shared.url != nil {
                         NavigationLink { SuwayomiSourcesView() } label: { Label("Browse the server", systemImage: "server.rack") }
                     }
-                } header: { Text("Your own server") } footer: { Text("Connect a Suwayomi server that you run yourself. Libra has no plugin or extension store and only talks to the address you enter.") }
+                } header: { Text("Your own server") } footer: { Text("Connect a Suwayomi server that you run yourself. Libra only talks to the address you enter.") }
+                Section {
+                    NavigationLink { PluginsSettingsView() } label: {
+                        HStack { Label("Plugins", systemImage: "puzzlepiece.extension"); Spacer(); Text("\(PluginHub.shared.allowedPlugins.count) allowed").foregroundColor(Theme.dim) }
+                    }
+                } header: { Text("Plugins") } footer: { Text("Add LNReader, Aidoku and Paperback plugins, the formats Asabunko uses. Only licensed sources run; every request is checked.") }
                 Section {
                     ForEach(store.userSites) { s in VStack(alignment: .leading) { Text(s.name); Text(s.url.absoluteString).font(.caption).foregroundColor(Theme.dim) } }
                         .onDelete { idx in idx.map { store.userSites[$0] }.forEach { store.removeSite($0) } }

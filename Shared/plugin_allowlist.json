@@ -1,0 +1,344 @@
+{
+  "version": 1,
+  "updated": "2026-12-31",
+  "note": "Libra plugin guard (1.5). A plugin (LNReader, Aidoku, Paperback) may run only while every host it contacts is either a host of Libra's legal source registry (sources.json, minus registryExclude) or a host below, and is not on the blocklist. The blocklist always wins. A host matches an entry when it is that host or a subdomain of it. There is no switch to turn this off.",
+  "sources": [
+    {
+      "id": "royalroad",
+      "name": "Royal Road",
+      "kind": "novels",
+      "hosts": [
+        "royalroad.com",
+        "royalroadcdn.com"
+      ],
+      "note": "Official site of Royal Road (RoyalRoad LLC). Authors post their own original web fiction; royalroadcdn.com is its own image CDN."
+    },
+    {
+      "id": "scribblehub",
+      "name": "Scribble Hub",
+      "kind": "novels",
+      "hosts": [
+        "scribblehub.com"
+      ],
+      "note": "Official Scribble Hub site. Original works posted by their authors only (its rules forbid posting others' works)."
+    },
+    {
+      "id": "wuxiaworld",
+      "name": "Wuxiaworld",
+      "kind": "novels",
+      "hosts": [
+        "wuxiaworld.com"
+      ],
+      "note": "Wuxiaworld Ltd., which licenses its translations from the Chinese/Korean rights holders. Not the clone sites (wuxiaworld.site/.eu, blocked)."
+    },
+    {
+      "id": "webnovel",
+      "name": "WebNovel",
+      "kind": "novels",
+      "hosts": [
+        "webnovel.com"
+      ],
+      "note": "Official international site of China Literature (Qidian): licensed translations and author-posted originals."
+    },
+    {
+      "id": "ao3",
+      "name": "Archive of Our Own",
+      "kind": "novels",
+      "hosts": [
+        "archiveofourown.org"
+      ],
+      "note": "Non-profit archive run by the Organization for Transformative Works; every work is posted by its own author."
+    },
+    {
+      "id": "wattpad",
+      "name": "Wattpad",
+      "kind": "novels",
+      "hosts": [
+        "wattpad.com"
+      ],
+      "note": "Official Wattpad site (Wattpad Corp., part of NAVER); stories are posted by their authors."
+    },
+    {
+      "id": "inkitt",
+      "name": "Inkitt",
+      "kind": "novels",
+      "hosts": [
+        "inkitt.com"
+      ],
+      "note": "Official Inkitt site; stories are posted by their authors."
+    },
+    {
+      "id": "kakuyomu",
+      "name": "Kakuyomu",
+      "kind": "novels",
+      "hosts": [
+        "kakuyomu.jp"
+      ],
+      "note": "KADOKAWA's official web-novel platform; works are posted by their authors."
+    },
+    {
+      "id": "syosetu",
+      "name": "Shōsetsuka ni Narō (Syosetu)",
+      "kind": "novels",
+      "hosts": [
+        "syosetu.com"
+      ],
+      "note": "Official author-posting site run by Hina Project; works are posted by their authors."
+    },
+    {
+      "id": "author-today",
+      "name": "Author.Today",
+      "kind": "novels",
+      "hosts": [
+        "author.today"
+      ],
+      "note": "Official Russian author platform; books are posted and sold by their authors."
+    },
+    {
+      "id": "webtoon",
+      "name": "WEBTOON (official)",
+      "kind": "comics",
+      "hosts": [
+        "webtoons.com",
+        "webtoon-phinf.pstatic.net",
+        "swebtoon-phinf.pstatic.net",
+        "global.apis.naver.com"
+      ],
+      "note": "NAVER WEBTOON's official global site and its own image/API servers. Not webtoon.xyz or other copies (blocked)."
+    },
+    {
+      "id": "naver-webtoon",
+      "name": "Naver Webtoon (Korea)",
+      "kind": "comics",
+      "hosts": [
+        "comic.naver.com",
+        "image-comic.pstatic.net",
+        "shared-comic.pstatic.net"
+      ],
+      "note": "NAVER's official Korean webtoon service and its own image servers."
+    },
+    {
+      "id": "tapas",
+      "name": "Tapas",
+      "kind": "comics",
+      "hosts": [
+        "tapas.io"
+      ],
+      "note": "Official Tapas site (Tapas Entertainment, Kakao): licensed and creator-posted comics and novels."
+    },
+    {
+      "id": "mangaplus",
+      "name": "MANGA Plus by SHUEISHA",
+      "kind": "comics",
+      "hosts": [
+        "mangaplus.shueisha.co.jp",
+        "jumpg-webapi.tokyo-cdn.com",
+        "jumpg-api.tokyo-cdn.com",
+        "jumpg-assets.tokyo-cdn.com"
+      ],
+      "note": "Shueisha's official free manga service and its own API/image servers."
+    },
+    {
+      "id": "comikey",
+      "name": "Comikey",
+      "kind": "comics",
+      "hosts": [
+        "comikey.com"
+      ],
+      "note": "Official licensed manga/webtoon publisher and store."
+    },
+    {
+      "id": "globalcomix",
+      "name": "GlobalComix",
+      "kind": "comics",
+      "hosts": [
+        "globalcomix.com"
+      ],
+      "note": "Official platform where publishers and creators post their own comics."
+    },
+    {
+      "id": "kmanga",
+      "name": "K MANGA (Kodansha)",
+      "kind": "comics",
+      "hosts": [
+        "kmanga.kodansha.com"
+      ],
+      "note": "Kodansha's official manga service."
+    },
+    {
+      "id": "standardebooks",
+      "name": "Standard Ebooks",
+      "kind": "books",
+      "hosts": [
+        "standardebooks.org"
+      ],
+      "note": "Public-domain ebooks (also in the registry)."
+    },
+    {
+      "id": "gutenberg",
+      "name": "Project Gutenberg",
+      "kind": "books",
+      "hosts": [
+        "gutenberg.org",
+        "gutendex.com"
+      ],
+      "note": "Public-domain ebooks (also in the registry)."
+    }
+  ],
+  "ownServers": {
+    "note": "Kavita, Komga, Suwayomi, LANraragi or Calibre on the user's own server: private and local addresses only (10/8, 172.16/12, 192.168/16, 127/8, 100.64/10, ::1, fc00::/7, fe80::/10) and these local name endings.",
+    "suffixes": [
+      ".local",
+      ".lan",
+      ".home",
+      ".home.arpa",
+      ".internal",
+      ".localdomain",
+      ".ts.net"
+    ]
+  },
+  "selfHosted": {
+    "note": "Aidoku sources that only talk to a server the user runs (their list names the project's GitHub page, not a site). They install, but at run time they may reach only the user's own server (ownServers) or a listed host.",
+    "ids": [
+      "multi.lanraragi",
+      "multi.suwayomi",
+      "multi.komga",
+      "multi.kavita"
+    ]
+  },
+  "registryExclude": {
+    "note": "Registry rows whose host is a search engine, used only for 'Search on <site>' links. A plugin may not use them.",
+    "hosts": [
+      "www.google.com",
+      "google.com",
+      "www.bing.com",
+      "bing.com",
+      "duckduckgo.com"
+    ]
+  },
+  "codeHosts": {
+    "note": "Where a repository list or plugin code may be downloaded from. Code only: a running plugin may never contact these unless they are also listed above.",
+    "hosts": [
+      "raw.githubusercontent.com",
+      "github.com",
+      "objects.githubusercontent.com",
+      "github.io",
+      "cdn.jsdelivr.net",
+      "gitlab.com",
+      "codeberg.org"
+    ]
+  },
+  "blocklist": {
+    "note": "Pirate or unlicensed aggregators of books, manga and translated novels. Matched as text inside the address. Always wins over the lists above.",
+    "entries": [
+      "libgen",
+      "library.lol",
+      "annas-archive",
+      "z-lib",
+      "zlibrary",
+      "z-library",
+      "singlelogin",
+      "1lib",
+      "b-ok",
+      "bookfi",
+      "pdfdrive",
+      "oceanofpdf",
+      "dokumen.pub",
+      "epdf.pub",
+      "vdoc.pub",
+      "ebin.pub",
+      "sci-hub",
+      "scihub",
+      "mobilism",
+      "kotobati",
+      "foulabook",
+      "noor-book",
+      "mangadex",
+      "mangakakalot",
+      "manganato",
+      "manganelo",
+      "natomanga",
+      "mangabat",
+      "mangafire",
+      "mangasee",
+      "manga4life",
+      "mangapark",
+      "bato.to",
+      "batoto",
+      "comick",
+      "weebcentral",
+      "mangapill",
+      "mangago",
+      "mangafox",
+      "fanfox",
+      "mangahere",
+      "mangareader",
+      "mangabuddy",
+      "mangatown",
+      "kissmanga",
+      "mangaowl",
+      "mangakatana",
+      "mangaworld",
+      "mangademon",
+      "mangaread",
+      "mangataro",
+      "mangadot",
+      "mgeko",
+      "allmanga",
+      "batcave",
+      "readcomiconline",
+      "readcomicsonline",
+      "asurascans",
+      "asuracomic",
+      "flamecomics",
+      "flamescans",
+      "reaperscans",
+      "toonily",
+      "toongod",
+      "manhwaclub",
+      "manhwatop",
+      "manhuaplus",
+      "manhuaus",
+      "webtoon.xyz",
+      "webtoonxyz",
+      "webtoonclub",
+      "hiperdex",
+      "nettruyen",
+      "truyenqq",
+      "3asq",
+      "lekmanga",
+      "rawkuma",
+      "raw1001",
+      "hivetoons",
+      "drakescans",
+      "novelfull",
+      "novelbin",
+      "lightnovelpub",
+      "lightnovelworld",
+      "lightnovelupdates",
+      "novelfire",
+      "freewebnovel",
+      "readlightnovel",
+      "boxnovel",
+      "novelhall",
+      "wuxiaworld.site",
+      "wuxiaworld.eu",
+      "wuxiabox",
+      "ranobes",
+      "pawread",
+      "webnovelworld",
+      "webnovelover",
+      "webnoveloku",
+      "fucknovelpia",
+      "69shu",
+      "ixdzs",
+      "mega.nz",
+      "mediafire",
+      "4shared",
+      "rapidgator",
+      "nitroflare",
+      "1fichier",
+      "zippyshare"
+    ]
+  }
+}

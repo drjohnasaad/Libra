@@ -324,6 +324,20 @@ final class LibraryStore: ObservableObject {
         } catch { lastError = "Download failed: \(error.localizedDescription)" }
     }
 
+    /// 1.5: chapters of a novel from a plugin, saved as one HTML book and opened in Libra's reader at `chapter`.
+    func addPluginChapters(html: String, title: String, author: String, origin: String, chapter: Int) {
+        if let have = books.first(where: { $0.origin == origin }) { open(have, chapter: chapter); return }
+        let id = "plugin-" + UUID().uuidString
+        let name = TextTools.safeFileName(title) + "-" + String(id.suffix(6)) + ".html"
+        let dest = booksDir.appendingPathComponent(name)
+        do { try Data(html.utf8).write(to: dest, options: .atomic) } catch { lastError = error.localizedDescription; return }
+        let b = LibraryBook(id: id, title: title, author: author, source: .web, format: "html", fileName: name,
+                            language: TextTools.looksArabic(title) ? "ar" : "", origin: origin)
+        books.insert(b, at: 0)
+        save()
+        open(b, chapter: chapter)
+    }
+
     private func addFile(_ tmp: URL, format: String, title: String, source: BookSource, origin: String, openAfter: Bool = true) {
         let id = "local-" + UUID().uuidString
         let name = TextTools.safeFileName(title) + "-" + String(id.suffix(6)) + "." + format

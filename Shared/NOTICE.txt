@@ -19,10 +19,22 @@ Libra 1.4 includes code from Asabunko by Stiven Gjekaj, GPL-3.0.
     type, paged and vertical comic readers, page image loader, OPDS browser, cover views),
     Widget/ (Continue reading widget).
   - Android: the same palette, typography and reader behaviour, re-implemented in Kotlin.
-  Not ported, on purpose: the LNReader, Aidoku and Paperback plugin and extension loaders.
   Asabunko's name, logo and icon are not used.
+
+Libra 1.5 adds Asabunko's plugin loaders, behind Libra's legal-sources guard:
+  - iOS: LibraCore/Sources/LibraCore/Plugins/ (JSRuntime, WebText, LNReader, Paperback, Aidoku/*,
+    SourceOptions, SourceForm, SourceSecrets, Postcard, SafeNumber), and Resources/ (host.js,
+    lnreader.js, paperback.js, libraries.js), copied with their copyright kept in each header.
+    Libra's changes: web views are off for plugins; every request, redirect and image of a plugin
+    passes PluginGuard (Plugins/PluginGuard.swift, Shared/plugin_allowlist.json).
+  - Android: the same JavaScript files run in QuickJS; the LNReader and Paperback glue is
+    re-implemented in Kotlin (Plugins*.kt). Aidoku sources are not supported on Android.
+  - Third-party components of the plugin support: licenses/Plugins-ThirdParty.txt.
 
 Third-party material (texts in licenses/):
   - Karla typeface, Copyright 2019 The Karla Project Authors, SIL Open Font License 1.1
     (licenses/Karla-OFL.txt).
   - libarchive, part of iOS, BSD 2-clause license (licenses/libarchive-BSD.txt).
+  - WasmKit (Apache-2.0), SwiftSoup (MIT), QuickJS (MIT), quickjs-wrapper (Apache-2.0),
+    cheerio, htmlparser2, dayjs, @noble/ciphers, core-js (MIT), protobufjs (BSD-3-Clause)
+    (licenses/Plugins-ThirdParty.txt, licenses/Apache-2.0.txt).

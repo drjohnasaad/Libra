@@ -20,8 +20,8 @@ android {
         applicationId = "com.johnsaad.libra"
         minSdk = 26
         targetSdk = 34
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 6
+        versionName = "1.5"
         vectorDrawables { useSupportLibrary = true }
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
@@ -56,7 +56,7 @@ android {
     packaging { resources { excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/DEPENDENCIES") } }
     lint { checkReleaseBuilds = false; abortOnError = false }
     // 1.2: the source registry and curated catalogs are shared with the iOS app (repo/Shared/*.json).
-    sourceSets["main"].assets.srcDirs("src/main/assets", "../../Shared")
+    sourceSets["main"].assets.srcDirs("src/main/assets", "../../Shared", "../../LibraCore/Sources/LibraCore/Resources")
     androidResources { noCompress += listOf("ttf") }
 }
 
@@ -81,6 +81,8 @@ dependencies {
     // 1.2: on-device translation (no cloud keys) and language identification
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("com.google.mlkit:language-id:17.0.6")
+    // 1.5: QuickJS for LNReader plugins and Paperback extensions (Asabunko formats); every request goes through PluginGuard.
+    implementation("wang.harlon.quickjs:wrapper-android:3.2.3")
     // 1.2: daily update check
     implementation("androidx.work:work-runtime-ktx:2.9.0")
 }

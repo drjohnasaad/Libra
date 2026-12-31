@@ -21,7 +21,7 @@ struct AboutLicensesView: View {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Includes code from Asabunko by Stiven Gjekaj, GPL-3.0.").font(Karla.font(16, .bold))
-                    Text("The comic and manga reader (paged, right to left, webtoon), the archive import (CBZ, CBR, CB7, CBT) with ComicInfo.xml, the OPDS browser, the Suwayomi client, the warm dark and paper look, and the Continue reading widget come from Asabunko.")
+                    Text("The comic and manga reader (paged, right to left, webtoon), the archive import (CBZ, CBR, CB7, CBT) with ComicInfo.xml, the OPDS browser, the Suwayomi client, the warm dark and paper look, the Continue reading widget, and the LNReader, Aidoku and Paperback plugin loaders (1.5, licensed sources only) come from Asabunko.")
                         .font(Karla.font(14)).foregroundStyle(Palette.textSecondary)
                 }
                 Link(destination: URL(string: "https://github.com/Stiven-Gjekaj/Asabunko")!) { Label("Asabunko on GitHub", systemImage: "link") }

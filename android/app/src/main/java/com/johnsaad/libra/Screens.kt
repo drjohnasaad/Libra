@@ -367,6 +367,7 @@ fun ShelfScreen() {
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             item { Shortcut("Reading stats", Icons.Filled.BarChart) { AsaNav.push(AsaRoute.Stats) } }
             item { Shortcut("Catalogs", Icons.Filled.LibraryBooks) { AsaNav.push(AsaRoute.Catalogs) } }
+            item { Shortcut("Plugins", Icons.Filled.Extension) { AsaNav.push(AsaRoute.PluginsHome) } }
         }
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             listOf("shelf" to "Shelf", "grid" to "Grid").forEachIndexed { i, (k, l) ->
@@ -618,7 +619,13 @@ fun SettingsScreen() {
             Text("Suwayomi server", color = Ink, modifier = Modifier.weight(1f)); Text(Suwayomi.base ?: "Not set", color = Dim, maxLines = 1)
         }
         if (Suwayomi.base != null) TextButton({ AsaNav.push(AsaRoute.SwSources) }) { Text("Browse the server", color = Accent) }
-        Text("Connect a Suwayomi server that you run yourself. Libra has no plugin or extension store and only talks to the address you enter.", color = Dim, fontSize = 12.sp)
+        Text("Connect a Suwayomi server that you run yourself. Libra only talks to the address you enter.", color = Dim, fontSize = 12.sp)
+        HorizontalDivider()
+        Text("Plugins", color = Dim)
+        Row(Modifier.fillMaxWidth().clickable { AsaNav.push(AsaRoute.Plugins) }.padding(vertical = 8.dp)) {
+            Text("Plugins", color = Ink, modifier = Modifier.weight(1f)); Text("${PluginStore.allowedPlugins.size} allowed", color = Dim)
+        }
+        Text("Add LNReader plugins and Paperback extensions, the formats Asabunko uses. Only licensed sources run; every request is checked.", color = Dim, fontSize = 12.sp)
         HorizontalDivider()
         Text("My web libraries", color = Dim)
         LibraryStore.userSites.toList().forEach { s ->

@@ -330,6 +330,12 @@ sealed class AsaRoute {
     data class Reader(val title: String, val subtitle: String?, val pages: PageSet, val start: Int, val onPage: (Int) -> Unit) : AsaRoute()
     object Stats : AsaRoute()
     object About : AsaRoute()
+    // 1.5: plugins (licensed sources only)
+    object Plugins : AsaRoute()
+    object PluginsHome : AsaRoute()
+    data class PluginRepo(val repoId: String) : AsaRoute()
+    data class PluginBrowse(val key: String) : AsaRoute()
+    data class PluginSeries(val key: String, val series: PSeries) : AsaRoute()
 }
 
 object AsaNav {
@@ -357,6 +363,11 @@ fun AsaNavHost() {
             }
             is AsaRoute.Stats -> ReadingStatsScreen()
             is AsaRoute.About -> AboutScreen()
+            is AsaRoute.Plugins -> PluginsScreen()
+            is AsaRoute.PluginsHome -> PluginsHomeScreen()
+            is AsaRoute.PluginRepo -> key(top) { PluginRepoScreen(top.repoId) }
+            is AsaRoute.PluginBrowse -> key(top) { PluginBrowseScreen(top.key) }
+            is AsaRoute.PluginSeries -> key(top) { PluginSeriesScreen(top.key, top.series) }
         }
     }
 }
@@ -412,7 +423,16 @@ fun CatalogsScreen() {
                 }
                 Icon(Icons.Filled.ChevronRight, null, tint = Dim)
             }
-            Text("Suwayomi runs on your own computer. Libra only talks to the server you enter; it has no plugin or extension store.", color = Dim, fontSize = 12.sp)
+            Text("Suwayomi runs on your own computer. Libra only talks to the server you enter.", color = Dim, fontSize = 12.sp)
+            Text("Plugins", color = Dim, fontSize = 13.sp)
+            Row(Modifier.asaCard().clickable { AsaNav.push(AsaRoute.PluginsHome) }, verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Extension, null, tint = Accent); Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("LNReader and Paperback plugins", color = Ink, fontWeight = FontWeight.Medium)
+                    Text("${PluginStore.allowedPlugins.size} allowed · licensed sources only", color = Dim, fontSize = 12.sp)
+                }
+                Icon(Icons.Filled.ChevronRight, null, tint = Dim)
+            }
         }
     }
 }
@@ -555,7 +575,7 @@ fun SuwayomiSettingsScreen() {
             PillButton("Check the connection") { save(); scope.launch { status = try { "Connected: ${Suwayomi.sources().size} sources." } catch (e: Exception) { e.message } } }
             status?.let { Text(it, color = Dim) }
             if (Suwayomi.base != null) TextButton({ save(); AsaNav.pop(); AsaNav.push(AsaRoute.SwSources) }) { Text("Browse the server", color = Accent) }
-            Text("The address of the Suwayomi server that you run yourself. Libra has no plugin or extension store.", color = Dim, fontSize = 12.sp)
+            Text("The address of the Suwayomi server that you run yourself.", color = Dim, fontSize = 12.sp)
         }
     }
 }
@@ -745,12 +765,12 @@ fun AboutScreen() {
             }
             Column(Modifier.asaCard(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Includes code from Asabunko by Stiven Gjekaj, GPL-3.0.", color = Ink, fontWeight = FontWeight.Bold)
-                Text("The comic and manga reader (paged, right to left, webtoon), comic import with ComicInfo.xml, the OPDS browser, the Suwayomi client and the warm dark and paper look come from Asabunko.", color = Dim)
+                Text("The comic and manga reader (paged, right to left, webtoon), comic import with ComicInfo.xml, the OPDS browser, the Suwayomi client, the warm dark and paper look, and the LNReader and Paperback plugin support (1.5, licensed sources only) come from Asabunko.", color = Dim)
                 TextButton({ open("https://github.com/Stiven-Gjekaj/Asabunko") }) { Text("Asabunko on GitHub", color = Accent) }
             }
             Column(Modifier.asaCard(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Third-party licenses", color = Ink, fontWeight = FontWeight.Bold)
-                Text("Karla typeface: Copyright 2019 The Karla Project Authors, SIL Open Font License 1.1. Coil, OkHttp: Apache License 2.0. PdfBox-Android: Apache License 2.0. AndroidX and Jetpack Compose: Apache License 2.0. Full texts are in the licenses folder of the source code.", color = Dim)
+                Text("Karla typeface: Copyright 2019 The Karla Project Authors, SIL Open Font License 1.1. Coil, OkHttp: Apache License 2.0. QuickJS: MIT License; quickjs-wrapper: Apache License 2.0. PdfBox-Android: Apache License 2.0. AndroidX and Jetpack Compose: Apache License 2.0. Full texts are in the licenses folder of the source code.", color = Dim)
             }
             if (notice.isNotEmpty()) Text(notice, color = Dim, fontSize = 11.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
         }

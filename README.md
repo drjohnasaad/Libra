@@ -6,7 +6,7 @@ It finds books in free, legal catalogs, shows them as a bookshelf, opens many DR
 - iOS app: repository root (`Sources/`, `project.yml`)
 - Android app: [`android/`](android)
 - Licence: [GNU GPL v3 or later](LICENSE) (since 1.4) · see [NOTICE](NOTICE) · read the [disclaimer](DISCLAIMER.md): Libra only uses free, legal sources.
-- Libra 1.4 includes code from [Asabunko](https://github.com/Stiven-Gjekaj/Asabunko) by Stiven Gjekaj, GPL-3.0: the warm dark and paper look, the comic and manga reader (paged left to right or right to left, two-page spreads, border crop, webtoon scroll), CBZ / CBR / CB7 / CBT and folder import with ComicInfo.xml, the OPDS catalog browser with Komga/Kavita page streaming, the Suwayomi client for your own server, and the Continue reading widget. Asabunko's LNReader, Aidoku and Paperback plugin loaders are **not** included.
+- Libra 1.4 includes code from [Asabunko](https://github.com/Stiven-Gjekaj/Asabunko) by Stiven Gjekaj, GPL-3.0: the warm dark and paper look, the comic and manga reader (paged left to right or right to left, two-page spreads, border crop, webtoon scroll), CBZ / CBR / CB7 / CBT and folder import with ComicInfo.xml, the OPDS catalog browser with Komga/Kavita page streaming, the Suwayomi client for your own server, and the Continue reading widget. Libra 1.5 adds Asabunko's plugin loaders (LNReader JavaScript plugins, Aidoku sources, Paperback 0.9 extensions) **behind a legal-sources guard**: see Plugins below.
 
 > Version 1.1 (iOS build 2, Android versionCode 2). These builds are **unsigned (iOS) / self-signed (Android) and have not been tested on a device yet.**
 
@@ -18,6 +18,17 @@ It finds books in free, legal catalogs, shows them as a bookshelf, opens many DR
 - **World libraries** as live sources: Library of Congress, World Digital Library (LoC), Gallica (BnF), National Diet Library, Google Books, Wikisource in more languages, HathiTrust (by ISBN). Libraries without a free API (British Library, Europeana, DPLA, Trove, DDB, Polona, Delpher, Qatar Digital Library, Bibliotheca Alexandrina, WorldCat) open as “Search on …” links.
 - **Streaming search** everywhere: results appear as each source answers, with progress, per-source chips and Stop; 12-second limit per source.
 - **ISBN search** (typed; camera scan on iPhone with VisionKit), **format badges** on every cover, **download buttons** where a direct file exists, and a **Coptic History · تاريخ الكنيسة القبطية** shelf (public-domain Internet Archive items).
+
+## Plugins (1.5): licensed sources only
+
+Settings › Plugins accepts the same repository lists as Asabunko (LNReader `plugins.min.json`, Aidoku `index.min.json`, Paperback 0.9 `versioning.json`): paste a URL, then install, update or remove plugins, and browse each plugin (Popular, Latest, Search, series, chapters). Comics open in Libra's comic reader; novel chapters become an HTML book on the shelf and open in Libra's reader.
+
+The guard (`LibraCore/Sources/LibraCore/Plugins/PluginGuard.swift`, `android/.../PluginGuard.kt`, lists in `Shared/plugin_allowlist.json` and `Shared/sources.json`):
+
+- A plugin may run only while every host it contacts is a host of Libra's legal source registry or of the curated allowlist of official sites (each entry carries a source note), or the user's own server on the local network, and is not on the pirate blocklist (the blocklist always wins).
+- It is enforced at the network layer on **every** request of a plugin, every redirect hop and every cover/page image, not only at install. The first refused request stops the plugin, marks it Blocked and deletes its code.
+- A plugin for any other site installs as **Blocked — not a licensed source**, with a short reason, and never runs. Web views are refused to plugins. There is no setting to turn the guard off.
+- iPhone: LNReader, Aidoku and Paperback. Android: LNReader and Paperback (QuickJS); Aidoku (WebAssembly) is iPhone-only for now.
 
 ## Features
 

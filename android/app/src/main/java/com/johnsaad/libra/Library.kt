@@ -296,6 +296,17 @@ object LibraryStore {
         } catch (e: Exception) { lastError = "Download failed: ${e.message}" } finally { downloads.remove(url) }
     }
 
+    /** 1.5: chapters of a novel from a plugin, saved as one HTML book and opened in Libra's reader. */
+    fun addPluginChapters(html: String, title: String, author: String, origin: String) {
+        books.firstOrNull { it.origin == origin }?.let { open(it); return }
+        val id = "plugin-" + UUID.randomUUID()
+        val name = TextTools.safeFileName(title) + "-" + id.takeLast(6) + ".html"
+        File(booksDir, name).writeText(html)
+        val b = LibraryBook(id, title, author, BookSource.WEB, "html", name, language = if (TextTools.looksArabic(title)) "ar" else "", origin = origin)
+        books.add(0, b); save()
+        open(b)
+    }
+
     private fun addFile(tmp: File, format: String, title: String, source: BookSource, origin: String, openAfter: Boolean = true) {
         val id = "local-" + UUID.randomUUID()
         val name = TextTools.safeFileName(title) + "-" + id.takeLast(6) + "." + format

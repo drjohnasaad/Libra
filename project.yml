@@ -2,10 +2,12 @@ name: Libra
 options:
   bundleIdPrefix: com.johnsaad
   deploymentTarget:
-    # 1.4: iOS 17, needed by the comic reader ported from Asabunko (scroll positions, key presses, Observation-era SwiftUI).
-    iOS: "17.0"
+    # 1.4: iOS 17, needed by the comic reader ported from Asabunko. 1.5: iOS 18, needed by WasmKit (Aidoku plugins);
+    # iOS 18 runs on every iPhone that runs iOS 17 (XS / XR and later).
+    iOS: "18.0"
 packages:
   # 1.4: comic archives (libarchive), ComicInfo, OPDS and Suwayomi, ported from Asabunko (GPL-3.0-or-later).
+  # 1.5: Asabunko's LNReader / Aidoku / Paperback plugin loaders (with WasmKit and SwiftSoup), behind Libra's plugin guard.
   LibraCore:
     path: LibraCore
 targets:
@@ -23,8 +25,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.johnsaad.libra
-        MARKETING_VERSION: "1.4"
-        CURRENT_PROJECT_VERSION: "5"
+        MARKETING_VERSION: "1.5"
+        CURRENT_PROJECT_VERSION: "6"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
@@ -45,8 +47,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.johnsaad.libra.widget
-        MARKETING_VERSION: "1.4"
-        CURRENT_PROJECT_VERSION: "5"
+        MARKETING_VERSION: "1.5"
+        CURRENT_PROJECT_VERSION: "6"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
