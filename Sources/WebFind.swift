@@ -350,9 +350,9 @@ struct WebSearchView: View {
                         }
                         Spacer()
                         if model.progress.running {
-                            Button { model.stop() } label: { Label("Stop", systemImage: "stop.fill") }.buttonStyle(.bordered).tint(.white)
+                            Button { model.stop() } label: { Label("Stop", systemImage: "stop.fill") }.buttonStyle(.bordered).tint(Theme.accent)
                         } else {
-                            Button(action: run) { Label("Search", systemImage: "magnifyingglass") }.buttonStyle(.borderedProminent).tint(.white).foregroundColor(.black)
+                            Button(action: run) { Label("Search", systemImage: "magnifyingglass") }.buttonStyle(.borderedProminent).tint(Theme.accent).foregroundColor(Palette.onAccent)
                         }
                     }
                     if model.variants.count > 1 {
@@ -360,7 +360,7 @@ struct WebSearchView: View {
                             HStack(spacing: 6) {
                                 ForEach(model.variants, id: \.1) { v in
                                     Text((v.0.isEmpty ? "" : v.0.uppercased() + " · ") + v.1).font(.caption2).lineLimit(1)
-                                        .padding(.horizontal, 8).padding(.vertical, 4).background(Capsule().stroke(Color.white.opacity(0.3)))
+                                        .padding(.horizontal, 8).padding(.vertical, 4).background(Capsule().stroke(Theme.ink.opacity(0.3)))
                                 }
                             }
                         }
@@ -376,7 +376,7 @@ struct WebSearchView: View {
         .background(Theme.bg)
         .navigationTitle("Search the web")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $browse) { b in BrowserView(start: b.url, siteName: b.name).environmentObject(store).preferredColorScheme(.dark) }
+        .sheet(item: $browse) { b in BrowserView(start: b.url, siteName: b.name).environmentObject(store).asaScheme() }
         .onAppear {
             if !started { started = true; query = [title, author.split(separator: ",").first.map(String.init) ?? ""].filter { !$0.isEmpty }.joined(separator: " "); run() }
         }
@@ -396,7 +396,7 @@ struct WebSearchView: View {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(r.title).font(.subheadline.bold()).lineLimit(2)
-                    if !r.snippet.isEmpty { Text(r.snippet).font(.caption).foregroundColor(.white.opacity(0.75)).lineLimit(3) }
+                    if !r.snippet.isEmpty { Text(r.snippet).font(.caption).foregroundColor(Theme.ink.opacity(0.75)).lineLimit(3) }
                 }
                 Spacer(minLength: 4)
                 if r.check == .direct, let d = r.direct {
@@ -429,6 +429,6 @@ struct WebSearchView: View {
 
     func tag(_ t: String, filled: Bool = false) -> some View {
         Text(t).font(.system(size: 10, weight: .bold)).padding(.horizontal, 6).padding(.vertical, 2)
-            .background(Capsule().fill(filled ? Color.white : Theme.card)).foregroundColor(filled ? .black : .white)
+            .background(Capsule().fill(filled ? Theme.accent : Theme.card)).foregroundColor(filled ? Palette.onAccent : Theme.ink)
     }
 }

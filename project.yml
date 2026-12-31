@@ -2,7 +2,12 @@ name: Libra
 options:
   bundleIdPrefix: com.johnsaad
   deploymentTarget:
-    iOS: "16.1"
+    # 1.4: iOS 17, needed by the comic reader ported from Asabunko (scroll positions, key presses, Observation-era SwiftUI).
+    iOS: "17.0"
+packages:
+  # 1.4: comic archives (libarchive), ComicInfo, OPDS and Suwayomi, ported from Asabunko (GPL-3.0-or-later).
+  LibraCore:
+    path: LibraCore
 targets:
   Libra:
     type: application
@@ -11,15 +16,20 @@ targets:
       - path: Sources
       - path: Shared
         buildPhase: resources
+      - path: Widget/ReadingShelf.swift
+    dependencies:
+      - package: LibraCore
+      - target: LibraWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.johnsaad.libra
-        MARKETING_VERSION: "1.3"
-        CURRENT_PROJECT_VERSION: "4"
+        MARKETING_VERSION: "1.4"
+        CURRENT_PROJECT_VERSION: "5"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: Sources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Sources/Libra.entitlements
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
         CODE_SIGN_IDENTITY: ""
@@ -27,3 +37,23 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # FoundationModels (iOS 26) is weak-linked: older iOS versions run the extractive fallback.
         OTHER_LDFLAGS: "$(inherited) -weak_framework FoundationModels -weak_framework Translation"
+  LibraWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.johnsaad.libra.widget
+        MARKETING_VERSION: "1.4"
+        CURRENT_PROJECT_VERSION: "5"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Widget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Widget/Widget.entitlements
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME: WidgetBackground
+        APPLICATION_EXTENSION_API_ONLY: YES

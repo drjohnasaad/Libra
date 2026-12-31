@@ -67,7 +67,7 @@ object Sections {
 fun ShimmerTile() {
     val t = rememberInfiniteTransition(label = "shimmer")
     val a by t.animateFloat(0.05f, 0.14f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "a")
-    Box(Modifier.width(110.dp).height(165.dp).clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = a)))
+    Box(Modifier.width(110.dp).height(165.dp).clip(RoundedCornerShape(6.dp)).background(Ink.copy(alpha = a)))
 }
 
 @Composable
@@ -86,8 +86,8 @@ fun StreamedRow(title: String, key: String, load: List<suspend () -> List<Catalo
     }
     Column(Modifier.padding(vertical = 8.dp)) {
         Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            if (loading) CircularProgressIndicator(Modifier.size(14.dp), color = Color.White, strokeWidth = 2.dp) else if (books.isNotEmpty()) Text("${books.size}", color = Dim, fontSize = 12.sp)
+            Text(title, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            if (loading) CircularProgressIndicator(Modifier.size(14.dp), color = Ink, strokeWidth = 2.dp) else if (books.isNotEmpty()) Text("${books.size}", color = Dim, fontSize = 12.sp)
         }
         Spacer(Modifier.height(8.dp))
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -108,7 +108,7 @@ fun SectionScreen(s: LibraSection, onClose: () -> Unit) {
             item { LanguageChip {} }
             items(Sections.visibleRows(s), key = { it.titleEn }) { SectionRowView(it) }
             s.links?.takeIf { it.isNotEmpty() }?.let { links ->
-                item { Text("More on the web · المزيد", color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(16.dp)) }
+                item { Text("More on the web · المزيد", color = Ink, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(16.dp)) }
                 items(links) { l -> Box(Modifier.padding(horizontal = 16.dp)) { SourceRow(l.site, try { URI(l.url).host ?: "" } catch (e: Exception) { "" }) { Nav.browse(l.url, l.site) } } }
             }
         }
@@ -119,16 +119,16 @@ fun SectionScreen(s: LibraSection, onClose: () -> Unit) {
 @Composable
 fun CollectionsGrid(open: (String) -> Unit) {
     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Text("Collections · مجموعات", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text("Collections · مجموعات", color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         val cards = Sections.all.filter { it.featured != true }.map { Triple(it.id, it.titleAr, it.titleEn) } +
             listOf(Triple("pope", "كتب البابا شنودة الثالث", "Pope Shenouda III"), Triple("fair", "كتب معرض الكتاب", "Book Fair books"), Triple("comics", "كوميكس وروايات الجيب", "Comics & Pocket novels"))
         cards.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(vertical = 5.dp)) {
                 row.forEach { (id, ar, en) ->
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.04f))))
-                        .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(14.dp)).clickable { open(id) }.padding(14.dp)) {
-                        Text(ar, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(Ink.copy(alpha = 0.10f), Ink.copy(alpha = 0.04f))))
+                        .border(1.dp, Ink.copy(alpha = 0.12f), RoundedCornerShape(14.dp)).clickable { open(id) }.padding(14.dp)) {
+                        Text(ar, color = Ink, fontWeight = FontWeight.Bold, maxLines = 1)
                         Text(en, color = Dim, fontSize = 12.sp, maxLines = 1)
                     }
                 }
@@ -189,10 +189,10 @@ fun MetaBookScreen(m: MetaBook, onClose: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
                         GeneratedCover(m.title, m.author, Modifier.width(90.dp).height(135.dp).clip(RoundedCornerShape(6.dp)))
                         Column(Modifier.padding(horizontal = 14.dp)) {
-                            Text(m.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text(m.title, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             if (m.author.isNotEmpty()) Text(m.author, color = Dim)
                             if (m.subtitle.isNotEmpty()) Text(m.subtitle, color = Dim, fontSize = 12.sp)
-                            if (m.links.isNotEmpty()) Text("موجود في ${m.links.size} ${if (m.links.size == 1) "مصدر" else "مصادر"} · Found in ${m.links.size}", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            if (m.links.isNotEmpty()) Text("موجود في ${m.links.size} ${if (m.links.size == 1) "مصدر" else "مصادر"} · Found in ${m.links.size}", color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -223,12 +223,12 @@ fun PopeShenoudaScreen(onClose: () -> Unit) {
                 for (cat in Catalogs2.popeOrder) {
                     val list = data.books.filter { it.category == cat && (q.isEmpty() || TextTools.normalize(it.title + " " + (it.titleEn ?: "")).contains(n)) }
                     if (list.isEmpty()) continue
-                    item { Text(cat, color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp)) }
+                    item { Text(cat, color = Ink, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp)) }
                     items(list, key = { it.id }) { b ->
                         Row(Modifier.fillMaxWidth().clickable { sel = b }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             GeneratedCover(b.title, "البابا شنودة الثالث", Modifier.width(38.dp).height(56.dp).clip(RoundedCornerShape(4.dp)))
                             Column(Modifier.padding(horizontal = 10.dp)) {
-                                Text(b.title, color = Color.White)
+                                Text(b.title, color = Ink)
                                 b.titleEn?.takeIf { it != b.title }?.let { Text(it, color = Dim, fontSize = 12.sp) }
                                 Text((if (b.sources.isEmpty()) "" else "موجود في ${b.sources.size} ${if (b.sources.size == 1) "مصدر" else "مصادر"}") + (if (b.year.isEmpty()) "" else " · ${b.year}"), color = Dim, fontSize = 11.sp)
                             }
@@ -254,7 +254,7 @@ fun BookFairScreen(onClose: () -> Unit) {
             LazyColumn(Modifier.padding(horizontal = 16.dp)) {
                 item {
                     if (f.fairs.size > 1) LazyRow { items(f.fairs) { x -> FilterChip(fair == x.id, { fair = x.id }, label = { Text(x.name) }) } }
-                    Text(cur?.name ?: "", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(cur?.name ?: "", color = Ink, fontWeight = FontWeight.Bold)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(cur?.years?.map { it.year } ?: emptyList()) { y -> FilterChip(year == y, { year = y }, label = { Text(y) }) } }
                     cur?.upcoming?.let { Text(it, color = Dim, fontSize = 12.sp) }
                     Text("قوائم الأكثر مبيعًا من التغطية الصحفية. الكتب محفوظة الحقوق: روابط المتاجر فقط، بلا تنزيل.", color = Dim, fontSize = 11.sp)
@@ -263,11 +263,11 @@ fun BookFairScreen(onClose: () -> Unit) {
                 val n = TextTools.normalize(q)
                 val books = cur?.years?.firstOrNull { it.year == year }?.books?.filter { q.isEmpty() || TextTools.normalize(it.title + " " + it.author).contains(n) } ?: emptyList()
                 for (cat in books.map { it.category }.distinct().sorted()) {
-                    item { Text(cat, color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)) }
+                    item { Text(cat, color = Ink, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)) }
                     items(books.filter { it.category == cat }) { b ->
                         Row(Modifier.fillMaxWidth().clickable { sel = b }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             GeneratedCover(b.title, b.author, Modifier.width(38.dp).height(56.dp).clip(RoundedCornerShape(4.dp)))
-                            Column(Modifier.padding(horizontal = 10.dp)) { Text(b.title, color = Color.White); Text(listOf(b.author, b.publisher).filter { it.isNotEmpty() }.joinToString(" · "), color = Dim, fontSize = 12.sp) }
+                            Column(Modifier.padding(horizontal = 10.dp)) { Text(b.title, color = Ink); Text(listOf(b.author, b.publisher).filter { it.isNotEmpty() }.joinToString(" · "), color = Dim, fontSize = 12.sp) }
                         }
                     }
                 }
@@ -291,7 +291,7 @@ fun ComicsScreen(onClose: () -> Unit) {
                     Row(Modifier.fillMaxWidth().clickable { series = s }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         GeneratedCover(s.name, s.author, Modifier.width(42.dp).height(62.dp).clip(RoundedCornerShape(4.dp)))
                         Column(Modifier.padding(horizontal = 10.dp)) {
-                            Text(s.name, color = Color.White, fontWeight = FontWeight.Bold)
+                            Text(s.name, color = Ink, fontWeight = FontWeight.Bold)
                             Text(listOf(s.author, s.publisher, s.years).filter { it.isNotEmpty() }.joinToString(" · "), color = Dim, fontSize = 12.sp)
                             if (s.issues.isNotEmpty()) Text("${s.issues.size} عددًا", color = Dim, fontSize = 11.sp)
                         }
@@ -309,7 +309,7 @@ fun ComicsScreen(onClose: () -> Unit) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 LazyColumn(Modifier.padding(horizontal = 16.dp)) {
                     item {
-                        Text(s.name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(s.nameEn, color = Dim, fontSize = 12.sp)
+                        Text(s.name, color = Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold); Text(s.nameEn, color = Dim, fontSize = 12.sp)
                         Text(listOf(s.author, s.publisher, s.years, s.genre).filter { it.isNotEmpty() }.joinToString(" · "), color = Dim)
                         Text("البيانات: " + s.data, color = Dim, fontSize = 11.sp)
                         if (s.wiki.isNotEmpty()) SourceRow("ويكيبيديا", "ar.wikipedia.org") { Nav.browse(s.wiki, "Wikipedia") }
@@ -318,9 +318,9 @@ fun ComicsScreen(onClose: () -> Unit) {
                     }
                     items(c.stores) { st -> SourceRow(st.site, Catalogs2.host(st.url), trailing = Icons.Filled.ShoppingCart) { Nav.browse(Catalogs2.fill(st.url, s.name), st.site) } }
                     for (g in s.issues.map { it.series }.distinct()) {
-                        item { Text(g, color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp)) }
+                        item { Text(g, color = Ink, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp)) }
                         items(s.issues.filter { it.series == g }) { i ->
-                            Row(Modifier.fillMaxWidth().clickable { issue = i }.padding(vertical = 8.dp)) { Text("${i.n}", color = Dim, modifier = Modifier.width(34.dp)); Text(i.title, color = Color.White) }
+                            Row(Modifier.fillMaxWidth().clickable { issue = i }.padding(vertical = 8.dp)) { Text("${i.n}", color = Dim, modifier = Modifier.width(34.dp)); Text(i.title, color = Ink) }
                         }
                     }
                 }

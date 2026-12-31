@@ -196,8 +196,10 @@ object LibraryStore {
                 if (b.source == BookSource.IMPORTED || b.source == BookSource.WEB) y = y.copy(
                     title = doc.title.ifEmpty { meta.title.takeIf { it.length > 2 } ?: y.title },
                     author = doc.author.ifEmpty { meta.author.ifEmpty { y.author } },
-                    language = doc.language.ifEmpty { if (doc.rtl) "ar" else y.language })
+                    language = doc.language.ifEmpty { if (doc.rtl && doc.kind != "comic") "ar" else y.language })
                 if (y.coverUrl == null && meta.cover != null) y = y.copy(coverUrl = "file:" + coverOut.absolutePath)
+                // 1.4: a manga whose ComicInfo.xml says right to left opens from the right.
+                if (doc.kind == "comic" && doc.rtl && y.comicMode.isEmpty()) y = y.copy(comicMode = "rightToLeft")
                 y
             }
             val cur = book(b.id) ?: return@launch
@@ -211,8 +213,11 @@ object LibraryStore {
     }
 
     /** Streams a download with progress; cookies come from the in-app browser for user-initiated site downloads. */
-    suspend fun fetch(url: String, key: String, cookies: String? = null): Pair<File, String>? = withContext(Dispatchers.IO) {
+    suspend fun fetch(url: String, key: String, cookies: String? = null, headers: Map<String, String> = emptyMap()): Pair<File, String>? = withContext(Dispatchers.IO) {
+        // 1.4: the pirate-site blocklist holds for every download, wherever it starts.
+        if (SourceRegistry.blocked(url)) { scope.launch { lastError = Catalog.BLOCKED }; return@withContext null }
         val rb = Request.Builder().url(url).header("User-Agent", Net.UA)
+        headers.forEach { (k, v) -> rb.header(k, v) }
         if (!cookies.isNullOrEmpty()) rb.header("Cookie", cookies)
         Net.client.newCall(rb.build()).execute().use { r ->
             if (!r.isSuccessful) return@withContext null
@@ -252,6 +257,8 @@ object LibraryStore {
         if (n > 68 && String(b, 60, 8, Charsets.ISO_8859_1) == "BOOKMOBI") return if (claimed == "azw3") "azw3" else "mobi"
         if (head.startsWith("at&tform") || name.endsWith(".djvu")) return "djvu"
         if (at(0) == 0x52 && at(1) == 0x61 && at(2) == 0x72) return "cbr"
+        if (at(0) == 0x37 && at(1) == 0x7A && at(2) == 0xBC && at(3) == 0xAF) return "cb7"
+        if (n > 262 && String(b, 257, 5, Charsets.ISO_8859_1) == "ustar") return "cbt"
         if (head.contains("<fictionbook")) return "fb2"
         if (at(0) == 0xD0 && at(1) == 0xCF) return "doc"
         val isHtml = head.contains("<html") || head.contains("<!doctype html")
@@ -275,11 +282,11 @@ object LibraryStore {
         addFile(tmp, fmt, name.substringBeforeLast('.'), BookSource.IMPORTED, "")
     }
 
-    suspend fun addByLink(url: String, title: String? = null, cookies: String? = null, open: Boolean = true) {
+    suspend fun addByLink(url: String, title: String? = null, cookies: String? = null, open: Boolean = true, headers: Map<String, String> = emptyMap()) {
         books.firstOrNull { it.origin == url }?.let { if (open) open(it); return }
         downloads[url] = 0f
         try {
-            val got = fetch(url, url, cookies) ?: run { lastError = "Download failed."; return }
+            val got = fetch(url, url, cookies, headers) ?: run { if (lastError == null) lastError = "Download failed."; return }
             val claimed = Formats.formatForMime(got.second) ?: Formats.formatForExtension(url.substringBefore('?').substringAfterLast('.', ""))
             val fmt = sniff(got.first, claimed, got.second)
             if (fmt == null) { got.first.delete(); lastError = "That link is a web page, not a book file. Open it in the browser and tap the site's own download link."; return }
@@ -299,7 +306,10 @@ object LibraryStore {
         if (openAfter) open(b)
     }
 
-    fun addCatalog(u: String) { if (u !in opdsCatalogs) { opdsCatalogs.add(u); save() } }
+    fun addCatalog(u: String) {
+        if (SourceRegistry.blocked(u)) { lastError = Catalog.BLOCKED; return }
+        if (u !in opdsCatalogs) { opdsCatalogs.add(u); save() }
+    }
     fun removeCatalog(u: String) { opdsCatalogs.remove(u); save() }
     fun addSite(s: WebLibrary) { if (userSites.none { it.url == s.url }) { userSites.add(s); save() } }
     fun removeSite(s: WebLibrary) { userSites.removeAll { it.url == s.url }; save() }

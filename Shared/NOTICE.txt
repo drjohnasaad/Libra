@@ -1,0 +1,28 @@
+Libra
+Copyright (C) 2026 John Saad
+
+This program is free software: you can redistribute it and/or modify it under the terms of
+the GNU General Public License as published by the Free Software Foundation, either
+version 3 of the License, or (at your option) any later version. It is distributed WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License in LICENSE.
+
+Source code: https://github.com/drjohnasaad/Libra
+
+Libra 1.4 includes code from Asabunko by Stiven Gjekaj, GPL-3.0.
+  https://github.com/Stiven-Gjekaj/Asabunko
+  Copyright (C) 2026 Stiven Gjekaj, licensed under GPL-3.0-or-later.
+  Ported parts (each file names its origin in its header):
+  - iOS: LibraCore/ (archive reading through libarchive, comic import and ComicInfo.xml,
+    natural page order, two-page spreads, border crop, OPDS 1.2/2.0 parser with page
+    streaming, Suwayomi GraphQL client), Sources/Asa/ (warm dark and paper palette, Karla
+    type, paged and vertical comic readers, page image loader, OPDS browser, cover views),
+    Widget/ (Continue reading widget).
+  - Android: the same palette, typography and reader behaviour, re-implemented in Kotlin.
+  Not ported, on purpose: the LNReader, Aidoku and Paperback plugin and extension loaders.
+  Asabunko's name, logo and icon are not used.
+
+Third-party material (texts in licenses/):
+  - Karla typeface, Copyright 2019 The Karla Project Authors, SIL Open Font License 1.1
+    (licenses/Karla-OFL.txt).
+  - libarchive, part of iOS, BSD 2-clause license (licenses/libarchive-BSD.txt).

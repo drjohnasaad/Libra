@@ -39,18 +39,18 @@ fun BookMenuSheet(b0: LibraryBook, onDismiss: () -> Unit) {
     val downloaded = LibraryStore.isDownloaded(b)
     val size = remember(b.id, downloaded) { LibraryStore.downloadSize(b) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFF1C1C1E)) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Card) {
         Column(Modifier.padding(bottom = 24.dp)) {
             Row(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Cover(b.title, b.author, coverOf(b), 64.dp)
                 Column(Modifier.padding(start = 14.dp).weight(1f)) {
-                    Text(b.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(b.title, color = Ink, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (b.author.isNotEmpty()) Text(b.author, color = Dim, fontSize = 13.sp, maxLines = 1)
                     Text((if (b.favorite) "♥ " else "") + b.format.uppercase() + (if (b.progress > 0) " · ${(b.progress * 100).toInt()}% read" else "") +
                         if (downloaded) " · Downloaded" else " · Not on this phone", color = Dim, fontSize = 12.sp)
                 }
             }
-            HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
+            HorizontalDivider(color = Ink.copy(alpha = 0.1f))
             item(if (b.favorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (b.favorite) "Remove from Favorites" else "Add to Favorites") {
                 LibraryStore.toggleFavorite(b); onDismiss()
             }
@@ -60,6 +60,13 @@ fun BookMenuSheet(b0: LibraryBook, onDismiss: () -> Unit) {
                 item(Icons.Filled.AttachFile, "    Share file / Open in…") { Share.file(ctx, b); onDismiss() }
                 item(Icons.Filled.Link, "    Share link") { Share.link(ctx, b.title, b.author, b.origin); onDismiss() }
                 if (b.highlights.isNotEmpty()) item(Icons.Filled.Notes, "    Export highlights & notes") { Share.highlights(ctx, b); onDismiss() }
+            }
+            // 1.4: Asabunko's comic reader for a PDF, and the reading mode of a comic.
+            if (b.format == "pdf") item(if (b.pdfAsComic) Icons.Filled.MenuBook else Icons.Filled.Image, if (b.pdfAsComic) "Read as a book (PDF reader)" else "Read as comic or manga") {
+                LibraryStore.update(b.id) { it.copy(pdfAsComic = !it.pdfAsComic) }; onDismiss()
+            }
+            if (b.format in setOf("cbz", "cbr", "cb7", "cbt", "zip") || b.pdfAsComic) ReadingMode.entries.forEach { m ->
+                item(Icons.Filled.SwapHoriz, (if (ReadingMode.of(b.comicMode) == m) "✓ " else "    ") + m.label) { LibraryStore.update(b.id) { it.copy(comicMode = m.key) }; onDismiss() }
             }
             if (downloaded) item(Icons.Filled.CloudOff, "Delete download · ${LibraryStore.sizeText(size)}", danger = true) { confirmDelete = true }
             item(Icons.Filled.Delete, "Remove from Library", danger = true) { confirmRemove = true }
@@ -80,7 +87,7 @@ fun BookMenuSheet(b0: LibraryBook, onDismiss: () -> Unit) {
 @Composable
 private fun item(icon: ImageVector, label: String, danger: Boolean = false, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 22.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = if (danger) Color(0xFFFF8A80) else Color.White)
-        Text(label, color = if (danger) Color(0xFFFF8A80) else Color.White, modifier = Modifier.padding(start = 16.dp))
+        Icon(icon, null, tint = if (danger) Color(0xFFFF8A80) else Ink)
+        Text(label, color = if (danger) Color(0xFFFF8A80) else Ink, modifier = Modifier.padding(start = 16.dp))
     }
 }

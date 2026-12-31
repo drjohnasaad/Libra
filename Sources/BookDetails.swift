@@ -73,7 +73,7 @@ struct BookDetailView: View {
                     sourceFooter
                     Spacer(minLength: 30)
                 }
-                .padding().foregroundColor(.white)
+                .padding().foregroundColor(Theme.ink)
             }
             .background(HeroBackground(loader: coverImg))
             .navigationBarTitleDisplayMode(.inline)
@@ -98,7 +98,7 @@ struct BookDetailView: View {
                 Button("Cancel", role: .cancel) {}
             } message: { Text("Libra looks the book up again with this title and author.") }
             .sheet(isPresented: $editingAbout) { aboutEditor }
-            .sheet(item: $browse) { b in BrowserView(start: b.url, siteName: b.name).environmentObject(store).preferredColorScheme(.dark) }
+            .sheet(item: $browse) { b in BrowserView(start: b.url, siteName: b.name).environmentObject(store).asaScheme() }
             .task {
                 coverImg.load(cover)
                 findMore()
@@ -142,8 +142,8 @@ struct BookDetailView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(chips, id: \.self) { c in
-                        Text(c).font(.caption.weight(.semibold)).foregroundColor(.white.opacity(0.9))
-                            .padding(.horizontal, 10).padding(.vertical, 5).background(Capsule().fill(Color.white.opacity(0.12)))
+                        Text(c).font(.caption.weight(.semibold)).foregroundColor(Theme.ink.opacity(0.9))
+                            .padding(.horizontal, 10).padding(.vertical, 5).background(Capsule().fill(Theme.ink.opacity(0.12)))
                     }
                 }.padding(.horizontal, 2)
             }.fixedSize(horizontal: false, vertical: true)
@@ -173,10 +173,10 @@ struct BookDetailView: View {
 
     @ViewBuilder var primaryButton: some View {
         if let have = owned {
-            Button { store.open(have) } label: { Label("Read", systemImage: "book") }.buttonStyle(.borderedProminent).tint(.white).foregroundColor(.black)
+            Button { store.open(have) } label: { Label("Read", systemImage: "book") }.buttonStyle(.borderedProminent).tint(Theme.accent).foregroundColor(Palette.onAccent)
         } else if main.hasDirect {
-            if let p = store.downloads[main.id] { ProgressView(value: p).tint(.white).frame(width: 90) }
-            else { Button("Download & read") { Task { await store.download(main) } }.buttonStyle(.borderedProminent).tint(.white).foregroundColor(.black) }
+            if let p = store.downloads[main.id] { ProgressView(value: p).tint(Theme.accent).frame(width: 90) }
+            else { Button("Download & read") { Task { await store.download(main) } }.buttonStyle(.borderedProminent).tint(Theme.accent).foregroundColor(Palette.onAccent) }
         } else if let r = main.readOnlineURL ?? main.pageURL {
             Button { browse = BrowseTarget(url: r, name: main.source.label) } label: { Label("Read online", systemImage: "safari") }.buttonStyle(.bordered)
         }
@@ -192,7 +192,7 @@ struct BookDetailView: View {
                     Text("About").font(.headline)
                     Spacer()
                 }
-                Text(text).font(.callout).foregroundColor(.white.opacity(0.88)).lineLimit(expanded ? nil : 4)
+                Text(text).font(.callout).foregroundColor(Theme.ink.opacity(0.88)).lineLimit(expanded ? nil : 4)
                     .environment(\.layoutDirection, TextTools.looksArabic(String(text.prefix(200))) ? .rightToLeft : .leftToRight)
                     .frame(maxWidth: .infinity, alignment: TextTools.looksArabic(String(text.prefix(200))) ? .trailing : .leading)
                 if text.count > 220 { Button(expanded ? "Less" : "More") { withAnimation { expanded.toggle() } }.font(.caption.bold()) }
@@ -272,10 +272,10 @@ struct BookDetailView: View {
                             if !isbns.isEmpty {
                                 Button { UIPasteboard.general.string = isbns[0]; withAnimation { copied = isbns[0] }; DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { withAnimation { copied = nil } } } label: {
                                     Text("ISBN " + isbns.joined(separator: " / ")).font(.system(.caption2, design: .monospaced))
-                                }.buttonStyle(.plain).foregroundColor(.white.opacity(0.8))
+                                }.buttonStyle(.plain).foregroundColor(Theme.ink.opacity(0.8))
                             }
                         }
-                        Divider().background(Color.white.opacity(0.1))
+                        Divider().background(Theme.ink.opacity(0.1))
                     }
                 }.padding(.top, 6)
             } label: {
@@ -285,7 +285,7 @@ struct BookDetailView: View {
                     if !line.isEmpty { Text(line.joined(separator: " · ")).font(.caption).foregroundColor(Theme.dim) }
                     if !i.editionStatement.isEmpty { Text(i.editionStatement).font(.caption2).foregroundColor(Theme.dim) }
                 }
-            }.tint(.white)
+            }.tint(Theme.accent)
         }
     }
 
@@ -303,7 +303,7 @@ struct BookDetailView: View {
                 Text(owned != nil ? "Answers come only from this book's text." : "Answers come only from the descriptions Libra found.").font(.caption2).foregroundColor(Theme.dim)
             }.padding(.top, 6)
         } label: { Label("Ask about this book", systemImage: "questionmark.bubble").font(.subheadline) }
-        .tint(.white)
+        .tint(Theme.accent)
     }
 
     /// Small, honest note on where each part came from.
@@ -349,7 +349,7 @@ struct BookDetailView: View {
                         }
                     }
                 }
-        }.preferredColorScheme(.dark)
+        }.asaScheme()
     }
 
     // MARK: Where to find it (streamed)
@@ -375,7 +375,7 @@ struct BookDetailView: View {
     func filterChip(_ t: String, _ on: Bool, _ tap: @escaping () -> Void) -> some View {
         Button(action: tap) {
             Text(t).font(.caption.bold()).padding(.horizontal, 12).padding(.vertical, 6)
-                .background(Capsule().fill(on ? Color.white : Theme.card)).foregroundColor(on ? .black : .white)
+                .background(Capsule().fill(on ? Theme.accent : Theme.card)).foregroundColor(on ? Palette.onAccent : Theme.ink)
         }.buttonStyle(.plain)
     }
 

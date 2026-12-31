@@ -163,9 +163,9 @@ struct LanguageChip: View {
                     Image(systemName: "line.3.horizontal.decrease.circle")
                     Text(bypass ? "Showing all languages · Filter again" : "Filtered: \(LangFilter.summary) · Show all").lineLimit(1)
                 }
-                .font(.caption.weight(.semibold)).foregroundColor(.white)
+                .font(.caption.weight(.semibold)).foregroundColor(Theme.ink)
                 .padding(.horizontal, 12).padding(.vertical, 6)
-                .background(Capsule().fill(Color.white.opacity(0.12)))
+                .background(Capsule().fill(Theme.ink.opacity(0.12)))
             }.buttonStyle(.plain)
         }
     }
@@ -184,8 +184,8 @@ struct LanguageSettingsView: View {
             Section {
                 Button { selected = [] ; save() } label: {
                     HStack { Text("All languages"); Spacer(); if selected.isEmpty { Image(systemName: "checkmark") } }
-                }.foregroundColor(.white)
-                Toggle("Hide unknown language", isOn: $hideUnknown).tint(.white).onChange(of: hideUnknown) { v in LangFilter.hideUnknown = v }
+                }.foregroundColor(Theme.ink)
+                Toggle("Hide unknown language", isOn: $hideUnknown).tint(Theme.accent).onChange(of: hideUnknown) { v in LangFilter.hideUnknown = v }
             } footer: { Text("Lists show only books in the chosen languages. Books whose language is unknown stay visible unless you hide them. Books on My Shelf are never hidden.") }
             Section("Languages") {
                 ForEach(shown, id: \.self) { c in
@@ -194,7 +194,7 @@ struct LanguageSettingsView: View {
                         save()
                     } label: {
                         HStack { Text(LangFilter.label(c)); Spacer(); if selected.contains(c) { Image(systemName: "checkmark") } }
-                    }.foregroundColor(.white)
+                    }.foregroundColor(Theme.ink)
                 }
             }
         }
@@ -234,7 +234,7 @@ struct SourcesSettingsView: View {
                                     .font(.caption2).foregroundColor(Theme.dim)
                             }
                         }
-                    }.tint(.white)
+                    }.tint(Theme.accent)
                 }
             }
         }
@@ -243,7 +243,7 @@ struct SourcesSettingsView: View {
     }
     func chip(_ k: String, _ t: String) -> some View {
         Button(t) { cat = k }.font(.caption.weight(.semibold)).padding(.horizontal, 12).padding(.vertical, 6)
-            .background(Capsule().fill(cat == k ? Color.white : Color.white.opacity(0.1))).foregroundColor(cat == k ? .black : .white).buttonStyle(.plain)
+            .background(Capsule().fill(cat == k ? Theme.accent : Theme.ink.opacity(0.1))).foregroundColor(cat == k ? Palette.onAccent : Theme.ink).buttonStyle(.plain)
     }
 }
 

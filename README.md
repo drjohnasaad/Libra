@@ -5,7 +5,8 @@ It finds books in free, legal catalogs, shows them as a bookshelf, opens many DR
 
 - iOS app: repository root (`Sources/`, `project.yml`)
 - Android app: [`android/`](android)
-- Licence: [MIT](LICENSE) · read the [disclaimer](DISCLAIMER.md): Libra only uses free, legal sources.
+- Licence: [GNU GPL v3 or later](LICENSE) (since 1.4) · see [NOTICE](NOTICE) · read the [disclaimer](DISCLAIMER.md): Libra only uses free, legal sources.
+- Libra 1.4 includes code from [Asabunko](https://github.com/Stiven-Gjekaj/Asabunko) by Stiven Gjekaj, GPL-3.0: the warm dark and paper look, the comic and manga reader (paged left to right or right to left, two-page spreads, border crop, webtoon scroll), CBZ / CBR / CB7 / CBT and folder import with ComicInfo.xml, the OPDS catalog browser with Komga/Kavita page streaming, the Suwayomi client for your own server, and the Continue reading widget. Asabunko's LNReader, Aidoku and Paperback plugin loaders are **not** included.
 
 > Version 1.1 (iOS build 2, Android versionCode 2). These builds are **unsigned (iOS) / self-signed (Android) and have not been tested on a device yet.**
 
@@ -101,7 +102,7 @@ No API keys are needed. No pirate sources are used.
 ## Install
 
 ### iPhone (sideload, unsigned IPA)
-The IPA is built by GitHub Actions ("Build unsigned IPA", Xcode 26 on `macos-15-intel`) and is **not signed**. Install it with **SideStore** or **AltStore** (they re-sign with your Apple ID): open SideStore/AltStore › My Apps › **+** › pick `Libra-iOS.ipa`. With a free Apple ID the app must be refreshed every 7 days. Requires iOS 16.1 or later; Apple Intelligence features need iOS 26 on a supported iPhone.
+The IPA is built by GitHub Actions ("Build unsigned IPA", Xcode 26 on `macos-15-intel`) and is **not signed**. Install it with **SideStore** or **AltStore** (they re-sign with your Apple ID): open SideStore/AltStore › My Apps › **+** › pick `Libra-iOS.ipa`. With a free Apple ID the app must be refreshed every 7 days. Requires iOS 17 or later (since 1.4); Apple Intelligence features need iOS 26 on a supported iPhone.
 
 ### Android (APK sideload)
 Download `Libra-android.apk`, open it, and allow "Install unknown apps" for your browser or file manager when asked. Requires Android 8.0 (API 26) or later. The APK is signed with Libra's own release key.

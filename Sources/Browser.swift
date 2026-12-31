@@ -87,10 +87,10 @@ struct BrowserView: View {
     var body: some View {
         NavigationView {
             VStack(spacing: 0) {
-                if model.loading { ProgressView().progressViewStyle(.linear).tint(.white) }
+                if model.loading { ProgressView().progressViewStyle(.linear).tint(Theme.accent) }
                 BrowserWebView(model: model)
                 if let f = model.lastFile, let p = store.downloads[f.absoluteString] {
-                    HStack { Text("Saving to Libra…"); ProgressView(value: p).tint(.white) }.padding(10).background(Theme.card)
+                    HStack { Text("Saving to Libra…"); ProgressView(value: p).tint(Theme.accent) }.padding(10).background(Theme.card)
                 }
                 HStack(spacing: 28) {
                     Button { model.web.goBack() } label: { Image(systemName: "chevron.backward") }.disabled(!model.canBack)
@@ -105,13 +105,13 @@ struct BrowserView: View {
                         }
                     } label: { Image(systemName: saved ? "bookmark.fill" : "bookmark") }
                 }
-                .font(.title3).padding(.vertical, 10).frame(maxWidth: .infinity).background(Theme.bg).foregroundColor(.white)
+                .font(.title3).padding(.vertical, 10).frame(maxWidth: .infinity).background(Theme.bg).foregroundColor(Theme.ink)
             }
             .navigationTitle(model.title.isEmpty ? siteName : model.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .navigationBarLeading) { Button("Done") { dismiss() } } }
         }
-        .preferredColorScheme(.dark)
+        .asaScheme()
         .onAppear { if model.url == nil { model.load(start) } }
     }
 }

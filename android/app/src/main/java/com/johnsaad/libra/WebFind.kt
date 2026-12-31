@@ -274,8 +274,8 @@ fun WebSearchScreen(req: WebSearchRequest, onClose: () -> Unit) {
     val direct = results.count { it.check == 1 }
     Column(Modifier.fillMaxSize().background(Bg)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClose) { Icon(Icons.Filled.Close, "Close", tint = Color.White) }
-            Text("Search the web", color = Color.White, fontWeight = FontWeight.Bold)
+            IconButton(onClose) { Icon(Icons.Filled.Close, "Close", tint = Ink) }
+            Text("Search the web", color = Ink, fontWeight = FontWeight.Bold)
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
@@ -296,8 +296,8 @@ fun WebSearchScreen(req: WebSearchRequest, onClose: () -> Unit) {
                     }
                     if (variants.size > 1) LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(variants.toList()) { (l, t) ->
-                            Text((if (l.isEmpty()) "" else l.uppercase() + " · ") + t, color = Color.White, fontSize = 11.sp, maxLines = 1,
-                                modifier = Modifier.border(1.dp, Color.White.copy(alpha = 0.3f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 4.dp))
+                            Text((if (l.isEmpty()) "" else l.uppercase() + " · ") + t, color = Ink, fontSize = 11.sp, maxLines = 1,
+                                modifier = Modifier.border(1.dp, Ink.copy(alpha = 0.3f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 4.dp))
                         }
                     }
                     SearchProgressBar(progress, shown.size, "$direct direct file${if (direct == 1) "" else "s"}")
@@ -309,8 +309,8 @@ fun WebSearchScreen(req: WebSearchRequest, onClose: () -> Unit) {
                 Column(Modifier.fillMaxWidth().animateItemPlacement().clip(RoundedCornerShape(10.dp)).background(Card).padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Row(verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1f)) {
-                            Text(r.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, fontSize = 14.sp)
-                            if (r.snippet.isNotEmpty()) Text(r.snippet, color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, maxLines = 3)
+                            Text(r.title, color = Ink, fontWeight = FontWeight.Bold, maxLines = 2, fontSize = 14.sp)
+                            if (r.snippet.isNotEmpty()) Text(r.snippet, color = Ink.copy(alpha = 0.75f), fontSize = 12.sp, maxLines = 3)
                         }
                         if (r.check == 1 && r.direct != null) DownloadIcon(r.direct, LibraryStore.books.firstOrNull { it.origin == r.direct }, 30.dp) {
                             scope.launch { LibraryStore.addByLink(r.direct, r.title, open = false) }
@@ -337,6 +337,6 @@ fun WebSearchScreen(req: WebSearchRequest, onClose: () -> Unit) {
 
 @Composable
 fun Tag(t: String, filled: Boolean = false) {
-    Text(t, color = if (filled) Color.Black else Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
-        modifier = Modifier.clip(RoundedCornerShape(50)).background(if (filled) Color.White else Bg).padding(horizontal = 6.dp, vertical = 2.dp))
+    Text(t, color = if (filled) OnAccent else Ink, fontSize = 10.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier.clip(RoundedCornerShape(50)).background(if (filled) Accent else Card).padding(horizontal = 6.dp, vertical = 2.dp))
 }

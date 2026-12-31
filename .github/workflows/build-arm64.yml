@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   build:
-    # Main iOS build (macOS arm64). 1.3: also runs on every push to main.
+    # Main iOS build (macOS arm64). 1.3: also runs on every push to main. 1.4: iOS 17, widget, LibraCore package.
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -37,8 +37,17 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/Libra.app Payload/
           P=Payload/Libra.app/Info.plist
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' $P
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' $P)" = "1.3"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' $P)" = "4"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' $P)" = "com.johnsaad.libra"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' $P)" = "1.4"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' $P)" = "5"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' $P)" = "17.0"
+          # 1.4: the Continue reading widget, the Karla font and the GPL notice are in the app.
+          ls Payload/Libra.app/PlugIns/LibraWidget.appex
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' Payload/Libra.app/PlugIns/LibraWidget.appex/Info.plist
+          ls Payload/Libra.app/Karla.ttf Payload/Libra.app/NOTICE.txt
+          # An ad-hoc signature carries the App Group of the widget, so a sideload signer can keep it (as in Asabunko).
+          codesign -f -s - --entitlements Widget/Widget.entitlements Payload/Libra.app/PlugIns/LibraWidget.appex
+          codesign -f -s - --entitlements Sources/Libra.entitlements Payload/Libra.app
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIcons:CFBundlePrimaryIcon' $P
           ls Payload/Libra.app | grep -i -E "AppIcon|Assets.car"
           otool -L Payload/Libra.app/Libra | grep -i foundationmodels || echo "FoundationModels not linked"

@@ -29,11 +29,12 @@ struct HeroBackground: View {
     @ObservedObject var loader: CoverImageLoader
     var body: some View {
         ZStack {
-            Theme.bg
+            // 1.4: Asabunko's splash art: the cover, blurred and a little more saturated, fading into the warm background.
+            Palette.surface
             if let img = loader.image {
-                Image(uiImage: img).resizable().scaledToFill().blur(radius: 40).opacity(0.55).clipped()
+                Image(uiImage: img).resizable().scaledToFill().blur(radius: 30).saturation(1.2).opacity(0.7).clipped()
             }
-            LinearGradient(colors: [Color(loader.tint ?? UIColor(white: 0.1, alpha: 1)).opacity(0.65), Theme.bg.opacity(0.92), Theme.bg], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [Theme.bg.opacity(0.35), Theme.bg.opacity(0.9), Theme.bg], startPoint: .top, endPoint: .bottom)
         }
         .ignoresSafeArea()
     }

@@ -80,8 +80,8 @@ struct ProgressRing: View {
     var size: CGFloat = 26
     var body: some View {
         ZStack {
-            Circle().stroke(Color.white.opacity(0.25), lineWidth: 3)
-            Circle().trim(from: 0, to: max(0.03, value)).stroke(Color.white, style: StrokeStyle(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90))
+            Circle().stroke(Theme.ink.opacity(0.25), lineWidth: 3)
+            Circle().trim(from: 0, to: max(0.03, value)).stroke(Theme.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90))
                 .animation(.easeOut(duration: 0.2), value: value)
         }.frame(width: size, height: size)
     }
@@ -115,7 +115,7 @@ struct DownloadIconButton: View {
                 }
             }
         }
-        .foregroundColor(.white)
+        .foregroundColor(Theme.ink)
         .buttonStyle(.borderless)
         .animation(.spring(response: 0.3), value: store.downloads[key] != nil)
     }
@@ -142,7 +142,7 @@ struct RatingLine: View {
                 Image(systemName: Double(i) + 0.75 <= a ? "star.fill" : (Double(i) + 0.25 <= a ? "star.leadinghalf.filled" : "star"))
                     .font(.system(size: compact ? 8 : 11))
             }
-        }.foregroundColor(.white.opacity(0.9))
+        }.foregroundColor(Theme.ink.opacity(0.9))
     }
 }
 
@@ -150,9 +150,9 @@ struct RatingLine: View {
 struct AITag: View {
     var body: some View {
         HStack(spacing: 2) { Image(systemName: "sparkles"); Text("AI") }
-            .font(.system(size: 9, weight: .bold)).foregroundColor(.white)
+            .font(.system(size: 9, weight: .bold)).foregroundColor(Theme.ink)
             .padding(.horizontal, 5).padding(.vertical, 2)
-            .background(Capsule().stroke(Color.white.opacity(0.6), lineWidth: 0.8))
+            .background(Capsule().stroke(Theme.ink.opacity(0.6), lineWidth: 0.8))
     }
 }
 

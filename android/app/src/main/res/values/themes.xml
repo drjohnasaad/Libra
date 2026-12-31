@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Libra" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#FF0D0D0F</item>
-        <item name="android:statusBarColor">#FF0D0D0F</item>
-        <item name="android:navigationBarColor">#FF0D0D0F</item>
-        <item name="android:colorAccent">#FFFFFFFF</item>
+        <item name="android:windowBackground">#FF17130F</item>
+        <item name="android:statusBarColor">#FF17130F</item>
+        <item name="android:navigationBarColor">#FF17130F</item>
+        <item name="android:colorAccent">#FFEE6271</item>
     </style>
 </resources>

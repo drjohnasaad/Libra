@@ -79,11 +79,11 @@ fun TranslateSheet(text: String, onSaveNote: ((String) -> Unit)? = null, onDismi
     }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color(0xFF1C1C1E)) {
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Translate", color = Color.White, fontSize = 18.sp)
+            Text("Translate", color = Ink, fontSize = 18.sp)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box { OutlinedButton({ pickFrom = true }) { Text(if (from.isEmpty()) "Detecting…" else Translator.name(from), maxLines = 1) }
                     DropdownMenu(pickFrom, { pickFrom = false }) { Translator.languages.forEach { l -> DropdownMenuItem(text = { Text(Translator.name(l)) }, onClick = { from = l; pickFrom = false }) } } }
-                TextButton({ val f = from; from = to; to = f }) { Text("⇄", color = Color.White, fontSize = 18.sp) }
+                TextButton({ val f = from; from = to; to = f }) { Text("⇄", color = Ink, fontSize = 18.sp) }
                 Box { OutlinedButton({ pickTo = true }) { Text(Translator.name(to), maxLines = 1) }
                     DropdownMenu(pickTo, { pickTo = false }) { Translator.languages.forEach { l -> DropdownMenuItem(text = { Text(Translator.name(l)) }, onClick = { to = l; pickTo = false }) } } }
             }
@@ -93,12 +93,12 @@ fun TranslateSheet(text: String, onSaveNote: ((String) -> Unit)? = null, onDismi
                 if (phone != "ar" && phone != "en") AssistChip({ to = phone }, label = { Text("→ ${Translator.name(phone)}") })
             }
             Text(text.take(600), color = Dim, fontSize = 13.sp, style = TextStyle(textDirection = TextDirection.Content))
-            HorizontalDivider(color = Color.White.copy(alpha = 0.15f))
+            HorizontalDivider(color = Ink.copy(alpha = 0.15f))
             when {
-                downloading -> Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp); Text("  Downloading the language model (first time only)…", color = Dim, fontSize = 13.sp) }
-                working -> LinearProgressIndicator(Modifier.fillMaxWidth(), color = Color.White)
+                downloading -> Row(verticalAlignment = Alignment.CenterVertically) { CircularProgressIndicator(Modifier.size(18.dp), color = Ink, strokeWidth = 2.dp); Text("  Downloading the language model (first time only)…", color = Dim, fontSize = 13.sp) }
+                working -> LinearProgressIndicator(Modifier.fillMaxWidth(), color = Ink)
                 error != null -> Text(error!!, color = Color(0xFFFF8A80))
-                result != null -> Text(result!!, color = Color.White, fontSize = 16.sp, style = TextStyle(textDirection = TextDirection.Content),
+                result != null -> Text(result!!, color = Ink, fontSize = 16.sp, style = TextStyle(textDirection = TextDirection.Content),
                     textAlign = if (to == "ar" || to == "fa" || to == "he" || to == "ur") TextAlign.End else TextAlign.Start, modifier = Modifier.fillMaxWidth())
             }
             result?.let { r ->

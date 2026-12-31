@@ -80,10 +80,10 @@ struct SearchProgressView: View {
         if !progress.sources.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
-                    ProgressView(value: progress.fraction).tint(.white).animation(.easeOut(duration: 0.25), value: progress.fraction)
+                    ProgressView(value: progress.fraction).tint(Theme.accent).animation(.easeOut(duration: 0.25), value: progress.fraction)
                     if progress.running {
                         Button { progress.stop() } label: { Label("Stop", systemImage: "stop.circle.fill").labelStyle(.titleAndIcon).font(.caption.bold()) }
-                            .buttonStyle(.bordered).tint(.white)
+                            .buttonStyle(.bordered).tint(Theme.accent)
                     }
                 }
                 Text(summary).font(.caption).foregroundColor(Theme.dim)
@@ -115,7 +115,7 @@ struct SearchProgressView: View {
         .font(.caption2)
         .padding(.horizontal, 8).padding(.vertical, 5)
         .background(Capsule().fill(Theme.card))
-        .foregroundColor(s.state == .failed ? Theme.dim : .white)
+        .foregroundColor(s.state == .failed ? Theme.dim : Theme.ink)
         .transition(.scale.combined(with: .opacity))
     }
 }

@@ -113,14 +113,14 @@ struct UpdateSheet: View {
                     if !release.notes.isEmpty { Text(release.notes).font(.callout) }
                     Button { UIApplication.shared.open(release.ipa ?? release.page); checker.available = nil } label: {
                         Label(release.ipa == nil ? "Open release page" : "Download the new IPA", systemImage: "arrow.down.circle.fill").frame(maxWidth: .infinity).padding(6)
-                    }.buttonStyle(.borderedProminent).tint(.white).foregroundColor(.black)
+                    }.buttonStyle(.borderedProminent).tint(Theme.accent).foregroundColor(Palette.onAccent)
                     Text("Libra is installed outside the App Store, so the update opens in Safari; install it the same way you installed Libra.").font(.caption).foregroundColor(Theme.dim)
                     HStack {
                         Button("Remind me later") { checker.remindLater() }
                         Spacer()
                         Button("Skip this version") { checker.skip() }
-                    }.foregroundColor(.white)
-                }.padding(22).foregroundColor(.white)
+                    }.foregroundColor(Theme.ink)
+                }.padding(22).foregroundColor(Theme.ink)
             }
             .background(Theme.bg)
             .navigationBarTitleDisplayMode(.inline)

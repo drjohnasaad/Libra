@@ -33,6 +33,7 @@ final class LibraryStore: ObservableObject {
     private struct Saved: Codable { var books: [LibraryBook]; var opds: [URL]; var sites: [WebLibrary] }
     func save() {
         if let d = try? JSONEncoder().encode(Saved(books: books, opds: opdsCatalogs, sites: userSites)) { try? d.write(to: stateURL, options: .atomic) }
+        WidgetShelf.update(self)
     }
 
     func book(_ id: String) -> LibraryBook? { books.first { $0.id == id } }
@@ -209,9 +210,11 @@ final class LibraryStore: ObservableObject {
                     if b.title.isEmpty || b.source == .imported || b.source == .web {
                         if !doc.title.isEmpty { x.title = doc.title } else if meta.title.count > 2 { x.title = meta.title }
                         if !doc.author.isEmpty { x.author = doc.author } else if !meta.author.isEmpty { x.author = meta.author }
-                        if !doc.language.isEmpty { x.language = doc.language } else if doc.rtl { x.language = "ar" }
+                        if !doc.language.isEmpty { x.language = doc.language } else if doc.rtl && doc.kind != "comic" { x.language = "ar" }
                     }
                     if x.coverURL == nil, meta.cover != nil { x.coverURL = coverOut }
+                    // 1.4: a manga whose ComicInfo.xml says right to left opens from the right.
+                    if doc.kind == "comic" && doc.rtl && x.comicMode == nil { x.comicMode = "rightToLeft" }
                 }
             }
             guard let cur = await LibraryStore.shared.book(b.id) else { return }
@@ -229,8 +232,11 @@ final class LibraryStore: ObservableObject {
     }
 
     /// Downloads with progress (cookies may be passed from the in-app browser for user-initiated site downloads).
-    func fetch(_ url: URL, key: String, cookies: [HTTPCookie] = []) async throws -> (URL, String) {
+    func fetch(_ url: URL, key: String, cookies: [HTTPCookie] = [], headers: [String: String] = [:]) async throws -> (URL, String) {
+        // 1.4: the pirate-site blocklist holds for every download, wherever it starts.
+        if SourceRegistry.shared.blocked(url) { throw CatalogNet.Blocked() }
         var req = URLRequest(url: url)
+        headers.forEach { req.setValue($0.value, forHTTPHeaderField: $0.key) }
         req.setValue("Libra/1.1 (iOS e-book reader)", forHTTPHeaderField: "User-Agent")
         if !cookies.isEmpty { HTTPCookie.requestHeaderFields(with: cookies).forEach { req.setValue($0.value, forHTTPHeaderField: $0.key) } }
         return try await withCheckedThrowingContinuation { cont in
@@ -270,6 +276,8 @@ final class LibraryStore: ObservableObject {
         if b.count > 68, String(decoding: b[60..<68], as: UTF8.self) == "BOOKMOBI" { return claimed == "azw3" ? "azw3" : "mobi" }
         if head.hasPrefix("at&tform") || name.hasSuffix(".djvu") { return "djvu" }
         if b[0] == 0x52 && b[1] == 0x61 && b[2] == 0x72 { return "cbr" }
+        if b[0] == 0x37 && b[1] == 0x7A && b[2] == 0xBC && b[3] == 0xAF { return "cb7" }
+        if b.count > 262, String(decoding: b[257..<262], as: UTF8.self) == "ustar" { return "cbt" }
         if head.contains("<fictionbook") { return "fb2" }
         if b[0] == 0xD0 && b[1] == 0xCF { return "doc" }
         let isHTML = head.contains("<html") || head.contains("<!doctype html")
@@ -286,6 +294,11 @@ final class LibraryStore: ObservableObject {
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         let tmp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + "-" + url.lastPathComponent)
         do { try FileManager.default.copyItem(at: url, to: tmp) } catch { lastError = error.localizedDescription; return }
+        // 1.4: a folder of images is a comic (Asabunko).
+        if (try? tmp.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
+            addFile(tmp, format: "folder", title: url.lastPathComponent, source: .imported, origin: "")
+            return
+        }
         let ext = Formats.format(forExtension: url.pathExtension)
         let fmt = Self.sniff(tmp, claimed: ext, mime: "") ?? (["txt", "html"].contains(ext) ? ext : nil)
         guard let fmt else { lastError = "Libra can't open this file type."; return }
@@ -293,13 +306,13 @@ final class LibraryStore: ObservableObject {
     }
 
     /// "Add by link" and downloads the user starts in the built-in browser.
-    func addByLink(_ url: URL, title: String? = nil, cookies: [HTTPCookie] = [], open: Bool = true) async {
+    func addByLink(_ url: URL, title: String? = nil, cookies: [HTTPCookie] = [], open: Bool = true, headers: [String: String] = [:]) async {
         let key = url.absoluteString
         if let have = books.first(where: { $0.origin == key }) { if open { self.open(have) }; return }
         downloads[key] = 0
         defer { downloads[key] = nil }
         do {
-            let (tmp, mime) = try await fetch(url, key: key, cookies: cookies)
+            let (tmp, mime) = try await fetch(url, key: key, cookies: cookies, headers: headers)
             let claimed = Formats.format(forMime: mime) ?? Formats.format(forExtension: url.pathExtension)
             guard let fmt = Self.sniff(tmp, claimed: claimed, mime: mime) else {
                 lastError = "That link is a web page, not a book file. Open it in the browser and tap the site's own download link."
@@ -326,7 +339,10 @@ final class LibraryStore: ObservableObject {
 
     // MARK: Settings lists
 
-    func addCatalog(_ u: URL) { if !opdsCatalogs.contains(u) { opdsCatalogs.append(u); save() } }
+    func addCatalog(_ u: URL) {
+        if SourceRegistry.shared.blocked(u) { lastError = CatalogNet.Blocked().errorDescription; return }
+        if !opdsCatalogs.contains(u) { opdsCatalogs.append(u); save() }
+    }
     func removeCatalog(_ u: URL) { opdsCatalogs.removeAll { $0 == u }; save() }
     func addSite(_ s: WebLibrary) { if !userSites.contains(where: { $0.url == s.url }) { userSites.append(s); save() } }
     func removeSite(_ s: WebLibrary) { userSites.removeAll { $0.url == s.url }; save() }

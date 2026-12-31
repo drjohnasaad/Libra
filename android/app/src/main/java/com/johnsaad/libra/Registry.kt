@@ -129,7 +129,7 @@ fun LanguageChip(onChange: () -> Unit) {
     if (LangFilter.selected.isEmpty()) return
     val bypass = LangFilter.bypass
     AssistChip({ LangFilter.bypass = !LangFilter.bypass; onChange() }, label = { Text(if (bypass) "Showing all languages · Filter again" else "Filtered: ${LangFilter.summary} · Show all", maxLines = 1) },
-        leadingIcon = { Icon(Icons.Filled.FilterList, null, tint = Color.White) }, modifier = Modifier.padding(horizontal = 16.dp))
+        leadingIcon = { Icon(Icons.Filled.FilterList, null, tint = Ink) }, modifier = Modifier.padding(horizontal = 16.dp))
 }
 
 /** Site icon fetched at runtime (apple-touch-icon, then favicon.ico; cached by Coil); fallback: initial in a circle. */
@@ -163,7 +163,7 @@ fun SourceRow(name: String, domain: String, detail: String = "", trailing: andro
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(10.dp)).background(Card).clickable(onClick = onClick).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
         SourceIcon(domain, name, 22.dp)
         Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-            Text(name, color = Color.White, maxLines = 1)
+            Text(name, color = Ink, maxLines = 1)
             if (detail.isNotEmpty()) Text(detail, color = Dim, fontSize = 12.sp, maxLines = 2)
         }
         Icon(trailing, null, tint = Dim)
@@ -180,16 +180,16 @@ fun LanguageSettingsScreen(onClose: () -> Unit) {
             item { OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth(), singleLine = true, placeholder = { Text("Search languages") }) }
             item {
                 Row(Modifier.fillMaxWidth().clickable { sel = emptySet(); LangFilter.selected = sel; LangFilter.bypass = false }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("All languages", color = Color.White, modifier = Modifier.weight(1f)); if (sel.isEmpty()) Icon(Icons.Filled.Check, null, tint = Color.White)
+                    Text("All languages", color = Ink, modifier = Modifier.weight(1f)); if (sel.isEmpty()) Icon(Icons.Filled.Check, null, tint = Ink)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Hide unknown language", color = Color.White, modifier = Modifier.weight(1f)); Switch(hide, { hide = it; LangFilter.hideUnknown = it })
+                    Text("Hide unknown language", color = Ink, modifier = Modifier.weight(1f)); Switch(hide, { hide = it; LangFilter.hideUnknown = it })
                 }
                 Text("Lists show only books in the chosen languages. Books whose language is unknown stay visible unless you hide them. My Shelf is never filtered.", color = Dim, fontSize = 12.sp)
             }
             items(LangFilter.all.filter { q.isEmpty() || LangFilter.label(it).contains(q, true) }) { c ->
                 Row(Modifier.fillMaxWidth().clickable { sel = if (c in sel) sel - c else sel + c; LangFilter.selected = sel; LangFilter.bypass = false }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(LangFilter.label(c), color = Color.White, modifier = Modifier.weight(1f)); if (c in sel) Icon(Icons.Filled.Check, null, tint = Color.White)
+                    Text(LangFilter.label(c), color = Ink, modifier = Modifier.weight(1f)); if (c in sel) Icon(Icons.Filled.Check, null, tint = Ink)
                 }
             }
         }
@@ -204,7 +204,7 @@ fun SourcesSettingsScreen(onClose: () -> Unit) {
     Panel("Sources", onClose) {
         LazyColumn(Modifier.padding(horizontal = 16.dp)) {
             item {
-                Text("${SourceRegistry.entries.size} sources · ${SourceRegistry.liveCount} live", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text("${SourceRegistry.entries.size} sources · ${SourceRegistry.liveCount} live", color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 Text("Live sources are searched inside Libra; the others appear as “Search on …” rows in Where to find it. Free, legal sources only.", color = Dim, fontSize = 12.sp)
                 OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().padding(vertical = 8.dp), singleLine = true, placeholder = { Text("Search sources") })
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -216,7 +216,7 @@ fun SourcesSettingsScreen(onClose: () -> Unit) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     SourceIcon(e.domain, e.name, 22.dp)
                     Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                        Text((if (e.flag.isEmpty()) "" else e.flag + " ") + e.name, color = Color.White, maxLines = 1)
+                        Text((if (e.flag.isEmpty()) "" else e.flag + " ") + e.name, color = Ink, maxLines = 1)
                         Text((if (e.isLive) "Live" else "Link") + " · " + (if ("*" in e.languages) "all languages" else e.languages.joinToString(", ")) + (if (e.verified == null) " · unverified" else ""), color = Dim, fontSize = 11.sp)
                     }
                     Switch(SourceRegistry.isOn(e), { SourceRegistry.setOn(e, it) })

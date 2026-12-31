@@ -42,13 +42,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-val Bg = Color(0xFF0D0D0F)
-val Card = Color(0xFF1C1C21)
-val Dim = Color(0x99FFFFFF)
-val Brand = listOf(Color(0xFFFF4099), Color(0xFF8C4DFF), Color(0xFF4080FF), Color(0xFF33D9FF))
+/**
+ * 1.4: the warm dark and paper palette of Asabunko (by Stiven Gjekaj, GPL-3.0), shared with the iOS app.
+ * The colours are read through [AsaTheme], so a change of appearance redraws every screen.
+ */
+object AsaTheme {
+    var paper by mutableStateOf(false)
+    /** "dark" (default), "paper" or "system". */
+    var mode by mutableStateOf("dark")
+}
+val Bg: Color get() = if (AsaTheme.paper) Color(0xFFF6F0E4) else Color(0xFF17130F)
+val Card: Color get() = if (AsaTheme.paper) Color(0xFFFBF7EE) else Color(0xFF211C17)
+val CardHigh: Color get() = if (AsaTheme.paper) Color(0xFFEFE6D6) else Color(0xFF2C251F)
+val Outline: Color get() = if (AsaTheme.paper) Color(0xFFE2D6C2) else Color(0xFF3A3129)
+val Ink: Color get() = if (AsaTheme.paper) Color(0xFF2B231C) else Color(0xFFF3EADF)
+val Dim: Color get() = if (AsaTheme.paper) Color(0xFF6A5C4E) else Color(0xFFA89B8C)
+val Accent: Color get() = if (AsaTheme.paper) Color(0xFFB8303F) else Color(0xFFEE6271)
+val OnAccent: Color get() = if (AsaTheme.paper) Color(0xFFFFF8EE) else Color(0xFF1E0A0E)
+val ReaderBg: Color get() = if (AsaTheme.paper) Color(0xFFEDE5D6) else Color(0xFF0F0C0A)
+val Brand: List<Color> get() = listOf(Accent, Accent.copy(alpha = 0.6f), Outline)
 
 /** Screens above the tabs: book details, the built-in browser, and the reader (on top). */
 object Nav {
@@ -97,9 +113,23 @@ class MainActivity : ComponentActivity() {
             LibraryStore.scope.launch { Updates.check(applicationContext) }
         }
         handle(intent)
+        AsaTheme.mode = LibraryStore.prefStr("appearance", "dark")
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme(primary = Color.White, onPrimary = Color.Black, background = Bg, surface = Card,
-                secondaryContainer = Color(0xFF2A2A31), onSurface = Color.White, onBackground = Color.White)) { App() }
+            val sysDark = androidx.compose.foundation.isSystemInDarkTheme()
+            AsaTheme.paper = when (AsaTheme.mode) { "paper" -> true; "system" -> !sysDark; else -> false }
+            val scheme = if (AsaTheme.paper)
+                androidx.compose.material3.lightColorScheme(primary = Accent, onPrimary = OnAccent, background = Bg, surface = Card, surfaceVariant = CardHigh,
+                    secondaryContainer = CardHigh, onSecondaryContainer = Ink, onSurface = Ink, onBackground = Ink, onSurfaceVariant = Dim, outline = Outline, outlineVariant = Outline)
+            else darkColorScheme(primary = Accent, onPrimary = OnAccent, background = Bg, surface = Card, surfaceVariant = CardHigh,
+                secondaryContainer = CardHigh, onSecondaryContainer = Ink, onSurface = Ink, onBackground = Ink, onSurfaceVariant = Dim, outline = Outline, outlineVariant = Outline)
+            val view = androidx.compose.ui.platform.LocalView.current
+            androidx.compose.runtime.SideEffect {
+                window.statusBarColor = Bg.toArgb(); window.navigationBarColor = Bg.toArgb()
+                androidx.core.view.WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = AsaTheme.paper; isAppearanceLightNavigationBars = AsaTheme.paper
+                }
+            }
+            MaterialTheme(colorScheme = scheme, typography = KarlaTypography) { App() }
         }
     }
 
@@ -133,7 +163,7 @@ fun App() {
                     "Deep mine" to Icons.Filled.ManageSearch, "Settings" to Icons.Filled.Settings)
                 items.forEachIndexed { i, (label, icon) ->
                     NavigationBarItem(selected = Nav.tab == i, onClick = { Nav.tab = i }, icon = { Icon(icon, label) }, label = { Text(label) },
-                        colors = NavigationBarItemDefaults.colors(selectedIconColor = Color.Black, indicatorColor = Color.White, unselectedIconColor = Dim, unselectedTextColor = Dim, selectedTextColor = Color.White))
+                        colors = NavigationBarItemDefaults.colors(selectedIconColor = OnAccent, indicatorColor = Accent, unselectedIconColor = Dim, unselectedTextColor = Dim, selectedTextColor = Accent))
                 }
             }
         }) { pad ->
@@ -159,6 +189,8 @@ fun App() {
             BackHandler(enabled = false) {}
             BrowserScreen(u, n) { Nav.browser = null }
         }
+        // 1.4: catalogs, Suwayomi, stats and About (above the tabs; the book reader stays on top).
+        AsaNavHost()
         if (reading != null) {
             // Back closes the reader (panels and sheets inside it handle Back first).
             BackHandler { LibraryStore.reading = null; Speech.stop() }
@@ -180,15 +212,15 @@ fun UpdateBanner(r: LibraRelease, modifier: Modifier = Modifier) {
     var notes by androidx.compose.runtime.remember { mutableStateOf(false) }
     val progress = Updates.progress
     androidx.compose.foundation.layout.Column(modifier.statusBarsPadding().padding(12.dp).fillMaxWidth()
-        .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(Color(0xF2232329)).padding(14.dp)) {
-        Text("Libra ${r.version} is available", color = Color.White, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+        .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(Card).padding(14.dp)) {
+        Text("Libra ${r.version} is available", color = Ink, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
         if (r.notes.isNotEmpty()) Text(if (notes) r.notes else r.notes.lines().firstOrNull { it.isNotBlank() }?.take(140) ?: "", color = Dim, fontSize = 13.sp,
             modifier = Modifier.padding(top = 4.dp).clickable { notes = !notes })
-        if (progress != null) androidx.compose.material3.LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp), color = Color.White)
+        if (progress != null) androidx.compose.material3.LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp), color = Ink)
         else androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End) {
             TextButton({ Updates.skip() }) { Text("Skip", color = Dim) }
             TextButton({ Updates.remindLater() }) { Text("Later", color = Dim) }
-            TextButton({ LibraryStore.scope.launch { Updates.install(ctx, r) } }) { Text(if (r.apk != null) "Update" else "See release", color = Color.White) }
+            TextButton({ LibraryStore.scope.launch { Updates.install(ctx, r) } }) { Text(if (r.apk != null) "Update" else "See release", color = Ink) }
         }
     }
 }

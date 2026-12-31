@@ -65,7 +65,7 @@ fun SearchProgressBar(p: SearchProgress, results: Int, extra: String = "", modif
     val frac by animateFloatAsState(p.fraction, label = "progress")
     Column(modifier.animateContentSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            LinearProgressIndicator(progress = { frac }, modifier = Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)), color = Color.White, trackColor = Card)
+            LinearProgressIndicator(progress = { frac }, modifier = Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)), color = Ink, trackColor = Card)
             if (p.running) {
                 Spacer(Modifier.width(8.dp))
                 OutlinedButton({ p.stop() }, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp), modifier = Modifier.height(30.dp)) {
@@ -80,12 +80,12 @@ fun SearchProgressBar(p: SearchProgress, results: Int, extra: String = "", modif
             items(p.sources, key = { it.id }) { src ->
                 Row(Modifier.clip(RoundedCornerShape(50)).background(Card).padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     when (src.state) {
-                        SearchProgress.State.RUNNING -> CircularProgressIndicator(Modifier.size(10.dp), color = Color.White, strokeWidth = 1.5.dp)
-                        SearchProgress.State.DONE -> Text("${src.count}", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        SearchProgress.State.RUNNING -> CircularProgressIndicator(Modifier.size(10.dp), color = Ink, strokeWidth = 1.5.dp)
+                        SearchProgress.State.DONE -> Text("${src.count}", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         SearchProgress.State.FAILED -> Icon(Icons.Filled.Close, null, tint = Dim, modifier = Modifier.size(11.dp))
                         SearchProgress.State.STOPPED -> Icon(Icons.Filled.Pause, null, tint = Dim, modifier = Modifier.size(11.dp))
                     }
-                    Text(" " + src.label, color = if (src.state == SearchProgress.State.FAILED) Dim else Color.White, fontSize = 11.sp, maxLines = 1)
+                    Text(" " + src.label, color = if (src.state == SearchProgress.State.FAILED) Dim else Ink, fontSize = 11.sp, maxLines = 1)
                 }
             }
         }

@@ -8,18 +8,27 @@ struct LibraApp: App {
 
     init() {
         UpdateChecker.register()
+        // 1.4: the warm dark / paper look of Asabunko, with Karla in the bars.
         let a = UINavigationBarAppearance()
         a.configureWithOpaqueBackground()
-        a.backgroundColor = UIColor(Theme.bg)
-        a.titleTextAttributes = [.foregroundColor: UIColor.white]
-        a.largeTitleTextAttributes = [.foregroundColor: UIColor.white]
+        a.backgroundColor = Palette.uiBackground
+        a.shadowColor = .clear
+        a.titleTextAttributes = [.foregroundColor: Palette.uiText, .font: Karla.uiFont(17, .bold)]
+        a.largeTitleTextAttributes = [.foregroundColor: Palette.uiText, .font: Karla.uiFont(32, .bold)]
         UINavigationBar.appearance().standardAppearance = a
         UINavigationBar.appearance().scrollEdgeAppearance = a
+        UINavigationBar.appearance().compactAppearance = a
         let t = UITabBarAppearance()
         t.configureWithOpaqueBackground()
-        t.backgroundColor = UIColor(Theme.bg)
+        t.backgroundColor = Palette.uiBackground
+        for item in [t.stackedLayoutAppearance, t.inlineLayoutAppearance, t.compactInlineLayoutAppearance] {
+            item.normal.titleTextAttributes = [.font: Karla.uiFont(10, .medium)]
+            item.selected.titleTextAttributes = [.font: Karla.uiFont(10, .bold), .foregroundColor: Palette.uiAccent]
+            item.selected.iconColor = Palette.uiAccent
+        }
         UITabBar.appearance().standardAppearance = t
         UITabBar.appearance().scrollEdgeAppearance = t
+        UITableView.appearance().backgroundColor = .clear
     }
 
     var body: some Scene {
@@ -27,10 +36,11 @@ struct LibraApp: App {
             RootView()
                 .environmentObject(store)
                 .environmentObject(router)
-                .preferredColorScheme(.dark)
-                .tint(.white)
+                .font(Karla.font(16))
+                .asaScreen()
                 .onOpenURL { url in
-                    if url.isFileURL { store.importFile(url) }
+                    if let id = ReadingShelf.book(in: url) { if let b = store.book(id) { store.open(b) } }
+                    else if url.isFileURL { store.importFile(url) }
                     else if url.scheme == "http" || url.scheme == "https" { Task { await store.addByLink(url) } }
                 }
         }
@@ -80,7 +90,7 @@ struct RootView: View {
                 case .browser(let u, let n): BrowserView(start: u, siteName: n)
                 }
             }
-            .environmentObject(store).environmentObject(router).preferredColorScheme(.dark)
+            .environmentObject(store).environmentObject(router).asaScheme()
         }
         .fullScreenCover(item: $store.reading) { r in ReaderHost(request: r).environmentObject(store) }
         .background(UpdateHost())
@@ -96,7 +106,7 @@ struct UpdateHost: View {
     var body: some View {
         Color.clear
             .sheet(isPresented: Binding(get: { checker.available != nil }, set: { if !$0 { checker.available = nil } })) {
-                if let r = checker.available { UpdateSheet(release: r).preferredColorScheme(.dark) }
+                if let r = checker.available { UpdateSheet(release: r).asaScheme() }
             }
             .task {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)

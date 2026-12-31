@@ -311,11 +311,11 @@ struct BuySection: View {
                     HStack(spacing: 10) {
                         SourceIcon(domain: o.domain, name: o.store, size: 22)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(o.store).foregroundColor(.white)
+                            Text(o.store).foregroundColor(Theme.ink)
                             if !o.note.isEmpty { Text(o.note).font(.caption2).foregroundColor(Theme.dim) }
                         }
                         Spacer()
-                        Text(o.label).font(.subheadline.weight(o.price != nil || o.free ? .bold : .regular)).foregroundColor(o.price != nil || o.free ? .white : Theme.dim)
+                        Text(o.label).font(.subheadline.weight(o.price != nil || o.free ? .bold : .regular)).foregroundColor(o.price != nil || o.free ? Theme.ink : Theme.dim)
                         Image(systemName: "arrow.up.right.square").foregroundColor(Theme.dim)
                     }
                 }.buttonStyle(.plain)

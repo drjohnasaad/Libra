@@ -113,8 +113,8 @@ fun BookRowSimple(title: String, books: List<CatalogBook>, loading: Boolean) {
     if (books.isEmpty() && !loading) return
     Column(Modifier.padding(vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
-            if (loading) CircularProgressIndicator(Modifier.size(14.dp), color = Color.White, strokeWidth = 2.dp)
+            Text(title, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+            if (loading) CircularProgressIndicator(Modifier.size(14.dp), color = Ink, strokeWidth = 2.dp)
         }
         Spacer(Modifier.height(8.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -219,15 +219,15 @@ fun BuySection(title: String, author: String, isbn: String?) {
     var at by remember { mutableStateOf("") }
     LaunchedEffect(title) { opts = Buy.load(title, author, isbn); at = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date()) }
     Column(Modifier.padding(vertical = 8.dp)) {
-        Text("Buy · شراء", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+        Text("Buy · شراء", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
         val o = opts
-        if (o == null) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp), color = Color.White)
+        if (o == null) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp), color = Ink)
         else {
             o.forEach { b ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(10.dp)).background(Card).clickable { Nav.browse(b.url, b.store) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     SourceIcon(b.domain, b.store, 22.dp)
-                    Column(Modifier.weight(1f).padding(horizontal = 10.dp)) { Text(b.store, color = Color.White); if (b.note.isNotEmpty()) Text(b.note, color = Dim, fontSize = 11.sp) }
-                    Text(b.label, color = if (b.price != null || b.free) Color.White else Dim, fontWeight = if (b.price != null || b.free) FontWeight.Bold else FontWeight.Normal)
+                    Column(Modifier.weight(1f).padding(horizontal = 10.dp)) { Text(b.store, color = Ink); if (b.note.isNotEmpty()) Text(b.note, color = Dim, fontSize = 11.sp) }
+                    Text(b.label, color = if (b.price != null || b.free) Ink else Dim, fontWeight = if (b.price != null || b.free) FontWeight.Bold else FontWeight.Normal)
                     Icon(Icons.Filled.OpenInNew, null, tint = Dim, modifier = Modifier.padding(start = 6.dp).size(18.dp))
                 }
             }

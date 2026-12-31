@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
+        android:usesCleartextTraffic="true"
         android:name=".LibraApp"
         android:label="Libra"
         android:icon="@mipmap/ic_launcher"
@@ -34,6 +35,8 @@
                 <data android:mimeType="application/x-mobipocket-ebook" />
                 <data android:mimeType="application/x-fictionbook+xml" />
                 <data android:mimeType="application/vnd.comicbook+zip" />
+                <data android:mimeType="application/x-cbz" />
+                <data android:mimeType="application/x-tar" />
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
                 <data android:mimeType="text/plain" />
                 <data android:mimeType="text/html" />

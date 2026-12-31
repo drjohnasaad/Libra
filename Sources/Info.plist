@@ -82,6 +82,8 @@
 				<string>com.johnsaad.libra.azw3</string>
 				<string>com.johnsaad.libra.cbz</string>
 				<string>com.johnsaad.libra.cbr</string>
+				<string>com.johnsaad.libra.cb7</string>
+				<string>com.johnsaad.libra.cbt</string>
 				<string>com.johnsaad.libra.djvu</string>
 			</array>
 		</dict>
@@ -245,7 +247,63 @@
 				</array>
 			</dict>
 		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Comic book (7z)</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.johnsaad.libra.cb7</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>cb7</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Comic book (tar)</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.johnsaad.libra.cbt</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>cbt</string>
+				</array>
+			</dict>
+		</dict>
 	</array>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Karla.ttf</string>
+	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.johnsaad.libra</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>libra</string>
+			</array>
+		</dict>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Libra connects to the OPDS catalog or the Suwayomi server that you add on your own network.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>com.johnsaad.libra.updatecheck</string>

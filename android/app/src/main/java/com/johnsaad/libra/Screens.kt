@@ -89,9 +89,9 @@ fun Cover(title: String, author: String, url: String?, width: Dp = 110.dp, progr
             contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
             loading = { GeneratedCover(title, author, Modifier.fillMaxSize()) }, error = { GeneratedCover(title, author, Modifier.fillMaxSize()) })
         Box(Modifier.fillMaxHeight().width(maxOf(6.dp, width * 0.08f)).background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.White.copy(alpha = 0.10f), Color.Transparent))))
-        Box(Modifier.fillMaxHeight().width(2.dp).align(Alignment.CenterEnd).background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.12f)))))
+        Box(Modifier.fillMaxHeight().width(2.dp).align(Alignment.CenterEnd).background(Brush.horizontalGradient(listOf(Color.Transparent, Ink.copy(alpha = 0.12f)))))
         if (progress != null && progress > 0.005) Box(Modifier.align(Alignment.BottomCenter).padding(horizontal = 6.dp, vertical = 6.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color.Black.copy(alpha = 0.45f))) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth(progress.toFloat().coerceIn(0f, 1f)).background(Color.White))
+            Box(Modifier.fillMaxHeight().fillMaxWidth(progress.toFloat().coerceIn(0f, 1f)).background(Accent))
         }
     }
 }
@@ -104,16 +104,16 @@ fun ContinueCard(b: LibraryBook) {
     val info = BookInfoStore.info(b.id)
     val left = info?.wordCount?.let { w -> val m = (w * (1 - b.progress) / 230).toInt(); if (m < 60) "${maxOf(1, m)} min left" else "${m / 60} h ${m % 60} min left" }
     Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
-        .background(Brush.linearGradient(listOf(Color(0xFF2A2A30), Color(0xFF141416)))).border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(18.dp))
+        .background(Card).border(0.5.dp, Outline, RoundedCornerShape(18.dp))
         .bookPress(b) { menu = true }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Cover(b.title, b.author, coverOf(b), 84.dp)
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
             Text("Continue reading · تابع القراءة", color = Dim, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-            Text(b.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2)
+            Text(b.title, color = Ink, fontWeight = FontWeight.Bold, maxLines = 2)
             if (b.author.isNotEmpty()) Text(b.author, color = Dim, fontSize = 13.sp, maxLines = 1)
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-                CircularProgressIndicator(progress = { b.progress.toFloat() }, modifier = Modifier.size(20.dp), color = Color.White, trackColor = Color.White.copy(alpha = 0.2f), strokeWidth = 2.5.dp)
-                Text("  ${(b.progress * 100).toInt()}%" + (left?.let { " · $it" } ?: ""), color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
+                CircularProgressIndicator(progress = { b.progress.toFloat() }, modifier = Modifier.size(20.dp), color = Ink, trackColor = Ink.copy(alpha = 0.2f), strokeWidth = 2.5.dp)
+                Text("  ${(b.progress * 100).toInt()}%" + (left?.let { " · $it" } ?: ""), color = Ink.copy(alpha = 0.8f), fontSize = 12.sp)
             }
         }
         Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = Dim)
@@ -133,13 +133,13 @@ fun LibraryTile(b: LibraryBook, width: Dp = 110.dp) {
             if (b.favorite) Icon(Icons.Filled.Favorite, "Favorite", tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(18.dp).clip(CircleShape).background(Color(0x8C000000)).padding(3.dp))
         }
         if (b.progress > 0) Text("${(b.progress * 100).toInt()}%", fontSize = 10.sp, color = Dim)
-        Text(b.title, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = Color.White)
+        Text(b.title, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = Ink)
     }
     if (menu) BookMenuSheet(b) { menu = false }
 }
 
 @Composable
-fun SectionTitle(t: String) = Text(t, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+fun SectionTitle(t: String) = Text(t, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
 
 @Composable
 fun AddByLinkDialog(onDismiss: () -> Unit) {
@@ -184,9 +184,10 @@ fun DiscoverScreen() {
     LazyColumn(Modifier.fillMaxSize().background(Bg), contentPadding = PaddingValues(vertical = 12.dp)) {
         item {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Libra", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
-                IconButton({ ShelfCache.load(true) }) { Icon(Icons.Filled.Refresh, "Refresh", tint = Color.White) }
-                IconButton({ addLink = true }) { Icon(Icons.Filled.AddLink, "Add by link", tint = Color.White) }
+                Text("Libra", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.weight(1f))
+                IconButton({ AsaNav.push(AsaRoute.Catalogs) }) { Icon(Icons.Filled.LibraryBooks, "Catalogs and servers", tint = Ink) }
+                IconButton({ ShelfCache.load(true) }) { Icon(Icons.Filled.Refresh, "Refresh", tint = Ink) }
+                IconButton({ addLink = true }) { Icon(Icons.Filled.AddLink, "Add by link", tint = Ink) }
             }
         }
         item { LanguageChip { ShelfCache.load(true) } }
@@ -200,8 +201,8 @@ fun DiscoverScreen() {
         Sections.all.firstOrNull { it.featured == true }?.let { fs ->
             item {
                 Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${fs.titleAr} · ${fs.titleEn}", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
-                    TextButton({ Collections.open = fs.id }) { Text("See all", color = Color.White) }
+                    Text("${fs.titleAr} · ${fs.titleEn}", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.weight(1f))
+                    TextButton({ Collections.open = fs.id }) { Text("See all", color = Ink) }
                 }
             }
             items(Sections.visibleRows(fs).take(3), key = { "feat-" + it.titleEn }) { SectionRowView(it) }
@@ -232,8 +233,8 @@ fun DiscoverScreen() {
                         Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(Card)
                             .border(BorderStroke(1.dp, Brush.linearGradient(Brand.map { it.copy(alpha = 0.5f) })), RoundedCornerShape(12.dp))
                             .clickable { Nav.browse(site.url, site.name) }.padding(12.dp)) {
-                            Icon(if (site.userAdded) Icons.Filled.Bookmark else Icons.Filled.AccountBalance, null, tint = Color.White)
-                            Text(site.name, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Icon(if (site.userAdded) Icons.Filled.Bookmark else Icons.Filled.AccountBalance, null, tint = Ink)
+                            Text(site.name, color = Ink, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(site.arabicName.ifEmpty { Uri.parse(site.url).host ?: "" }, color = Dim, fontSize = 12.sp, maxLines = 1)
                         }
                     }
@@ -310,7 +311,7 @@ fun SearchScreen() {
                 Row(Modifier.fillMaxWidth().animateItemPlacement().clickable { Nav.detail = w }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Cover(w.title, w.author, w.cover ?: BookInfoStore.info(w.books[0].id)?.cover, 54.dp)
                     Column(Modifier.padding(start = 12.dp).weight(1f)) {
-                        Text(w.title, fontWeight = FontWeight.Bold, maxLines = 2, color = Color.White)
+                        Text(w.title, fontWeight = FontWeight.Bold, maxLines = 2, color = Ink)
                         if (w.author.isNotEmpty()) Text(w.author, color = Dim, fontSize = 13.sp, maxLines = 1)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             w.badge()?.let { FormatBadge(it.first, it.second); Spacer(Modifier.width(6.dp)) }
@@ -355,9 +356,17 @@ fun ShelfScreen() {
     }
     Column(Modifier.fillMaxSize().background(Bg)) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("My Shelf", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
-            IconButton({ picker.launch(arrayOf("*/*")) }) { Icon(Icons.Filled.FolderOpen, "Import", tint = Color.White) }
-            IconButton({ addLink = true }) { Icon(Icons.Filled.AddLink, "Add by link", tint = Color.White) }
+            // 1.4: Asabunko's greeting.
+            Column(Modifier.weight(1f)) {
+                Text(Greeting.text(), color = Dim, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                Text("Your library", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Ink)
+            }
+            IconButton({ picker.launch(arrayOf("*/*")) }) { Icon(Icons.Filled.FolderOpen, "Import", tint = Ink) }
+            IconButton({ addLink = true }) { Icon(Icons.Filled.AddLink, "Add by link", tint = Ink) }
+        }
+        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            item { Shortcut("Reading stats", Icons.Filled.BarChart) { AsaNav.push(AsaRoute.Stats) } }
+            item { Shortcut("Catalogs", Icons.Filled.LibraryBooks) { AsaNav.push(AsaRoute.Catalogs) } }
         }
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             listOf("shelf" to "Shelf", "grid" to "Grid").forEachIndexed { i, (k, l) ->
@@ -374,9 +383,10 @@ fun ShelfScreen() {
         if (all.isNotEmpty() && books.isEmpty()) Text(if (filter == "favorites") "No favorites yet. Long-press a book and tap Add to Favorites." else "No downloaded books on this phone.",
             color = Dim, modifier = Modifier.padding(24.dp))
         if (all.isEmpty()) {
-            Column(Modifier.fillMaxSize().padding(40.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Icon(Icons.Filled.MenuBook, null, tint = Dim, modifier = Modifier.size(48.dp))
-                Text("Your shelf is empty. Download a book from Discover or Search, or import a file.", color = Dim, textAlign = TextAlign.Center)
+            Box(Modifier.padding(16.dp).asaCard()) {
+                EmptyArt("Your shelf is empty", "Download a book from Discover or Search, or import an EPUB, a PDF, a comic (CBZ or CBT), or a TXT, FB2, MOBI or DOCX file.") {
+                    PillButton("Import a book") { picker.launch(arrayOf("*/*")) }
+                }
             }
         } else if (style == "grid") {
             LazyVerticalGrid(GridCells.Adaptive(104.dp), state = ShelfState.grid, contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -402,6 +412,14 @@ fun ShelfScreen() {
     menuFor?.let { b -> BookMenuSheet(b) { menuFor = null } }
 }
 
+@Composable
+fun Shortcut(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    Row(Modifier.clip(AsaCorner).background(Card).border(0.5.dp, Outline, AsaCorner).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(icon, null, tint = Accent, modifier = Modifier.size(18.dp)); Text(title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    }
+}
+
 /** 1.3: shelf scroll positions survive opening a book and switching tabs. */
 object ShelfState {
     val grid = androidx.compose.foundation.lazy.grid.LazyGridState()
@@ -419,7 +437,7 @@ fun MineScreen() {
     val scope = rememberCoroutineScope()
     mineBook?.let { b -> BackHandler { mineBook = null }; BookMineScreen(b) { mineBook = null }; return }
     Column(Modifier.fillMaxSize().background(Bg)) {
-        Text("Deep mine", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        Text("Deep mine", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().padding(horizontal = 12.dp), singleLine = true, placeholder = { Text("Search inside all your books") },
             leadingIcon = { Icon(Icons.Filled.ManageSearch, null) }, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = {
@@ -442,16 +460,16 @@ fun MineScreen() {
             items(hits) { h ->
                 Column(Modifier.fillMaxWidth().clickable { LibraryStore.book(h.bookId)?.let { LibraryStore.open(it, q, h.chapter) } }.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Text("${h.bookTitle} · ${h.chapterTitle}", color = Dim, fontSize = 12.sp, maxLines = 1)
-                    Text(h.snippet, color = Color.White, fontSize = 14.sp, maxLines = 4)
+                    Text(h.snippet, color = Ink, fontSize = 14.sp, maxLines = 4)
                 }
             }
             item {
-                Text("Summarize, extract chapters, ask a book", fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(16.dp, 16.dp, 16.dp, 4.dp))
+                Text("Summarize, extract chapters, ask a book", fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.padding(16.dp, 16.dp, 16.dp, 4.dp))
                 Text(OnDeviceAI.status, color = Dim, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
             }
             items(LibraryStore.books, key = { "m" + it.id }) { b ->
                 Row(Modifier.fillMaxWidth().clickable { mineBook = b }.padding(16.dp, 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    FormatBadge(b.format); Spacer(Modifier.width(8.dp)); Text(b.title, color = Color.White, maxLines = 1, modifier = Modifier.weight(1f))
+                    FormatBadge(b.format); Spacer(Modifier.width(8.dp)); Text(b.title, color = Ink, maxLines = 1, modifier = Modifier.weight(1f))
                     Icon(Icons.Filled.ChevronRight, null, tint = Dim)
                 }
             }
@@ -486,33 +504,33 @@ fun BookMineScreen(book: LibraryBook, onClose: () -> Unit) {
     }
     Column(Modifier.fillMaxSize().background(Bg)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White) }
-            Text(book.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1)
+            IconButton(onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Ink) }
+            Text(book.title, color = Ink, fontWeight = FontWeight.Bold, maxLines = 1)
         }
         LazyColumn(Modifier.padding(horizontal = 12.dp)) {
             item {
                 OutlinedTextField(question, { question = it }, Modifier.fillMaxWidth(), placeholder = { Text("Ask this book a question · اسأل الكتاب") },
                     trailingIcon = { IconButton(::ask) { Icon(Icons.AutoMirrored.Filled.Send, "Ask") } },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send), keyboardActions = KeyboardActions(onSend = { ask() }))
-                if (working) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp), color = Color.White)
+                if (working) LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp), color = Ink)
                 if (output.isNotEmpty()) Column(Modifier.padding(vertical = 10.dp).clip(RoundedCornerShape(10.dp)).background(Card).padding(12.dp)) {
-                    Text(outTitle, color = Dim, fontSize = 12.sp); Text(output, color = Color.White)
+                    Text(outTitle, color = Dim, fontSize = 12.sp); Text(output, color = Ink)
                 }
                 Text(if (OnDeviceAI.available) "Answers are written on this phone by Gemini Nano from the book's text." else "Extractive mode: answers quote the book's closest passages.",
                     color = Dim, fontSize = 12.sp)
-                Text("Chapters", fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
+                Text("Chapters", fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
                 if (units.isEmpty()) Text("Indexing… open the book once if this stays empty.", color = Dim)
             }
             itemsIndexed(units) { i, u ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(u.title, color = Color.White, maxLines = 2, modifier = Modifier.weight(1f).clickable { LibraryStore.open(book, chapter = i) })
+                    Text(u.title, color = Ink, maxLines = 2, modifier = Modifier.weight(1f).clickable { LibraryStore.open(book, chapter = i) })
                     IconButton({ working = true; outTitle = "Summary · ${u.title}"; output = ""; scope.launch { output = OnDeviceAI.summarize(u.text, u.title); working = false } }) {
-                        Icon(Icons.Filled.AutoAwesome, "Summarize", tint = Color.White)
+                        Icon(Icons.Filled.AutoAwesome, "Summarize", tint = Ink)
                     }
                     IconButton({
                         val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_SUBJECT, "${book.title} · ${u.title}"); putExtra(Intent.EXTRA_TEXT, u.title + "\n\n" + u.text.take(400_000)) }
                         ctx.startActivity(Intent.createChooser(send, "Extract chapter"))
-                    }) { Icon(Icons.Filled.Share, "Extract", tint = Color.White) }
+                    }) { Icon(Icons.Filled.Share, "Extract", tint = Ink) }
                 }
             }
         }
@@ -531,26 +549,45 @@ fun SettingsScreen() {
     var newCatalog by remember { mutableStateOf("") }
     var siteName by remember { mutableStateOf("") }
     var siteUrl by remember { mutableStateOf("") }
+    var comicMode by remember { mutableStateOf(LibraryStore.prefStr("comics.defaultMode", "leftToRight")) }
+    var keepAwake by remember { mutableStateOf(LibraryStore.prefStr("reader.keepAwake", "1") == "1") }
     val ctx = LocalContext.current
     Column(Modifier.fillMaxSize().background(Bg).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Settings", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        Text("Settings", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Text("Appearance", color = Dim)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("system" to "Same as the device", "dark" to "Warm dark", "paper" to "Paper").forEach { (k, l) ->
+                FilterChip(AsaTheme.mode == k, { AsaTheme.mode = k; LibraryStore.setPrefStr("appearance", k) }, label = { Text(l) })
+            }
+        }
+        Text("Warm dark or Paper, the look of Asabunko. Readers keep their own themes.", color = Dim, fontSize = 12.sp)
+        HorizontalDivider()
         Text("Content", color = Dim)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Show Islamic content", color = Color.White, modifier = Modifier.weight(1f))
+            Text("Show Islamic content", color = Ink, modifier = Modifier.weight(1f))
             Switch(islamic, { islamic = it; LibraryStore.setShowIslamic(it); ShelfCache.load(true) })
         }
         Text("Off by default: Islamic books are left out of shelves and search results.", color = Dim, fontSize = 12.sp)
         HorizontalDivider()
         Text("Reader", color = Dim)
         OutlinedButton({ showThemes = true }, Modifier.fillMaxWidth()) { Text("Themes & Settings (Aa)") }
+        Text("Comics open", color = Ink)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ReadingMode.entries.forEach { m -> FilterChip(comicMode == m.key, { comicMode = m.key; LibraryStore.setPrefStr("comics.defaultMode", m.key) }, label = { Text(m.label.substringBefore(" (")) }) }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Keep the screen on in comics", color = Ink, modifier = Modifier.weight(1f))
+            Switch(keepAwake, { keepAwake = it; LibraryStore.setPrefStr("reader.keepAwake", if (it) "1" else "0") })
+        }
+        TextButton({ AsaNav.push(AsaRoute.Stats) }) { Text("Reading stats", color = Accent) }
         HorizontalDivider()
         Text("Books", color = Dim)
-        Row(Modifier.fillMaxWidth().clickable { sub = "lang" }.padding(vertical = 8.dp)) { Text("Book languages", color = Color.White, modifier = Modifier.weight(1f)); Text(LangFilter.summary, color = Dim, maxLines = 1) }
-        Row(Modifier.fillMaxWidth().clickable { sub = "sources" }.padding(vertical = 8.dp)) { Text("Sources", color = Color.White, modifier = Modifier.weight(1f)); Text("${SourceRegistry.entries.size} sources · ${SourceRegistry.liveCount} live", color = Dim) }
+        Row(Modifier.fillMaxWidth().clickable { sub = "lang" }.padding(vertical = 8.dp)) { Text("Book languages", color = Ink, modifier = Modifier.weight(1f)); Text(LangFilter.summary, color = Dim, maxLines = 1) }
+        Row(Modifier.fillMaxWidth().clickable { sub = "sources" }.padding(vertical = 8.dp)) { Text("Sources", color = Ink, modifier = Modifier.weight(1f)); Text("${SourceRegistry.entries.size} sources · ${SourceRegistry.liveCount} live", color = Dim) }
         HorizontalDivider()
         Text("Updates", color = Dim)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Check for updates", color = Color.White, modifier = Modifier.weight(1f))
+            Text("Check for updates", color = Ink, modifier = Modifier.weight(1f))
             Switch(checkUpdates, { checkUpdates = it; Updates.enabled = it; if (it) LibraryStore.scope.launch { Updates.check(ctx) } })
         }
         Text("Libra asks GitHub once a day whether a newer version has been published and tells you with a notification.", color = Dim, fontSize = 12.sp)
@@ -558,7 +595,7 @@ fun SettingsScreen() {
         Text("OPDS catalogs", color = Dim)
         LibraryStore.opdsCatalogs.toList().forEach { u ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(u, color = Color.White, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                Text(u, color = Ink, fontSize = 12.sp, modifier = Modifier.weight(1f))
                 IconButton({ LibraryStore.removeCatalog(u) }) { Icon(Icons.Filled.Delete, null, tint = Dim) }
             }
         }
@@ -566,19 +603,27 @@ fun SettingsScreen() {
             OutlinedTextField(newCatalog, { newCatalog = it }, Modifier.weight(1f), singleLine = true, placeholder = { Text("https://example.org/opds") })
             TextButton({ if (newCatalog.startsWith("http")) { LibraryStore.addCatalog(newCatalog.trim()); newCatalog = "" } }) { Text("Add") }
         }
-        Text("Add a free, legal OPDS catalog by URL or from the list. It's included in Search.", color = Dim, fontSize = 12.sp)
+        Text("Add a free, legal OPDS catalog (Calibre-web, Komga, Kavita and others) by URL or from the list. It's included in Search and can be browsed page by page. For a private server use https://user:password@host/opds. Sites on Libra's pirate-site list are refused.", color = Dim, fontSize = 12.sp)
+        if (LibraryStore.opdsCatalogs.isNotEmpty()) TextButton({ AsaNav.push(AsaRoute.Catalogs) }) { Text("Browse my catalogs", color = Accent) }
         listOf("Project Gutenberg" to "https://www.gutenberg.org/ebooks.opds/", "Wolne Lektury (Polish)" to "https://wolnelektury.pl/opds/",
             "Ebooks libres et gratuits (French)" to "https://www.ebooksgratuits.com/opds/", "ManyBooks" to "https://manybooks.net/opds",
             "Feedbooks" to "https://catalog.feedbooks.com/catalog/index.atom").forEach { (n, u) ->
             Row(Modifier.fillMaxWidth().clickable { LibraryStore.addCatalog(u) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(n, color = Color.White, modifier = Modifier.weight(1f)); Icon(if (LibraryStore.opdsCatalogs.contains(u)) Icons.Filled.Check else Icons.Filled.AddCircleOutline, null, tint = Color.White)
+                Text(n, color = Ink, modifier = Modifier.weight(1f)); Icon(if (LibraryStore.opdsCatalogs.contains(u)) Icons.Filled.Check else Icons.Filled.AddCircleOutline, null, tint = Ink)
             }
         }
+        HorizontalDivider()
+        Text("Your own server", color = Dim)
+        Row(Modifier.fillMaxWidth().clickable { AsaNav.push(AsaRoute.SwSettings) }.padding(vertical = 8.dp)) {
+            Text("Suwayomi server", color = Ink, modifier = Modifier.weight(1f)); Text(Suwayomi.base ?: "Not set", color = Dim, maxLines = 1)
+        }
+        if (Suwayomi.base != null) TextButton({ AsaNav.push(AsaRoute.SwSources) }) { Text("Browse the server", color = Accent) }
+        Text("Connect a Suwayomi server that you run yourself. Libra has no plugin or extension store and only talks to the address you enter.", color = Dim, fontSize = 12.sp)
         HorizontalDivider()
         Text("My web libraries", color = Dim)
         LibraryStore.userSites.toList().forEach { s ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) { Text(s.name, color = Color.White); Text(s.url, color = Dim, fontSize = 11.sp) }
+                Column(Modifier.weight(1f)) { Text(s.name, color = Ink); Text(s.url, color = Dim, fontSize = 11.sp) }
                 IconButton({ LibraryStore.removeSite(s) }) { Icon(Icons.Filled.Delete, null, tint = Dim) }
             }
         }
@@ -592,10 +637,11 @@ fun SettingsScreen() {
         Text("Bookmarks shown with the Arabic Christian web libraries on Discover. Libra opens them in its browser; it never copies their content.", color = Dim, fontSize = 12.sp)
         HorizontalDivider()
         Text("About", color = Dim)
-        Text("Libra ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", color = Color.White)
+        Text("Libra ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", color = Ink)
         Text("Libra searches only free, legal sources: Project Gutenberg, Standard Ebooks, Open Library and Internet Archive (open items only), DOAB, OAPEN, Wikisource and OPDS catalogs you add. It never uses LibGen, Anna's Archive, Z-Library or other pirate sites, and opens DRM-free files only. Web libraries are shown in a browser and are not copied.",
             color = Dim, fontSize = 12.sp)
-        TextButton({ ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/drjohnasaad/Libra"))) }) { Text("Source code on GitHub") }
+        TextButton({ AsaNav.push(AsaRoute.About) }) { Text("License and credits (GPL-3.0, includes code from Asabunko by Stiven Gjekaj)") }
+        TextButton({ ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/drjohnasaad/Libra"))) }) { Text("Source code (GPL-3.0) on GitHub") }
     }
     if (showThemes) ThemesSheet(readerStyle, { readerStyle = it }) { showThemes = false }
     when (sub) {
@@ -630,7 +676,7 @@ fun BrowserScreen(start: String, name: String, onClose: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Bg)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClose) { Text("Done") }
-            Text(title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(title, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         }
         AndroidView(factory = { c ->
             WebView(c).apply {
@@ -655,18 +701,18 @@ fun BrowserScreen(start: String, name: String, onClose: () -> Unit) {
             }
         }, modifier = Modifier.weight(1f))
         saving?.let { s -> LibraryStore.downloads[s]?.let { p -> Row(Modifier.background(Card).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Saving to Libra…  ", color = Color.White); LinearProgressIndicator(progress = { p }, Modifier.weight(1f), color = Color.White)
+            Text("Saving to Libra…  ", color = Ink); LinearProgressIndicator(progress = { p }, Modifier.weight(1f), color = Ink)
         } } }
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-            IconButton({ web?.goBack() }, enabled = canBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = if (canBack) Color.White else Dim) }
-            IconButton({ web?.goForward() }, enabled = canFwd) { Icon(Icons.AutoMirrored.Filled.ArrowForward, "Forward", tint = if (canFwd) Color.White else Dim) }
-            IconButton({ web?.reload() }) { Icon(Icons.Filled.Refresh, "Reload", tint = Color.White) }
+            IconButton({ web?.goBack() }, enabled = canBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = if (canBack) Ink else Dim) }
+            IconButton({ web?.goForward() }, enabled = canFwd) { Icon(Icons.AutoMirrored.Filled.ArrowForward, "Forward", tint = if (canFwd) Ink else Dim) }
+            IconButton({ web?.reload() }) { Icon(Icons.Filled.Refresh, "Reload", tint = Ink) }
             IconButton({ ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, current) }, "Share")) }) {
-                Icon(Icons.Filled.Share, "Share", tint = Color.White)
+                Icon(Icons.Filled.Share, "Share", tint = Ink)
             }
-            IconButton({ ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(current))) }) { Icon(Icons.Filled.OpenInBrowser, "Open in browser", tint = Color.White) }
+            IconButton({ ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(current))) }) { Icon(Icons.Filled.OpenInBrowser, "Open in browser", tint = Ink) }
             IconButton({ LibraryStore.addSite(WebLibrary(title.ifEmpty { Uri.parse(current).host ?: "Site" }, "", current, true)); saved = true }) {
-                Icon(if (saved) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, "Bookmark", tint = Color.White)
+                Icon(if (saved) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, "Bookmark", tint = Ink)
             }
         }
     }

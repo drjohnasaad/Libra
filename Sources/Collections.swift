@@ -84,7 +84,7 @@ struct SectionRowView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(row.titleAr == row.titleEn ? row.titleEn : "\(row.titleAr) · \(row.titleEn)").font(.headline).foregroundColor(.white)
+                Text(row.titleAr == row.titleEn ? row.titleEn : "\(row.titleAr) · \(row.titleEn)").font(.headline).foregroundColor(Theme.ink)
                 if loader.loading { ProgressView().scaleEffect(0.6) }
                 Spacer()
                 if !loader.books.isEmpty { Text("\(loader.books.count)").font(.caption).foregroundColor(Theme.dim) }
@@ -136,7 +136,7 @@ struct SourceRow: View {
         HStack(spacing: 10) {
             SourceIcon(domain: domain, name: name, size: 22)
             VStack(alignment: .leading, spacing: 2) {
-                Text(name).foregroundColor(.white).lineLimit(1)
+                Text(name).foregroundColor(Theme.ink).lineLimit(1)
                 if !detail.isEmpty { Text(detail).font(.caption).foregroundColor(Theme.dim).lineLimit(2) }
             }
             Spacer()
@@ -165,7 +165,7 @@ struct ShimmerTile: View {
 struct CollectionsGrid: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Collections · مجموعات").font(.title3).bold().foregroundColor(.white).padding(.horizontal)
+            Text("Collections · مجموعات").font(Karla.font(20, .bold)).foregroundColor(Theme.ink).padding(.horizontal)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                 ForEach(Sections.all.filter { $0.featured != true }) { s in
                     NavigationLink(destination: SectionScreen(section: s)) { card(s.titleAr, s.titleEn, icon(s.id)) }.buttonStyle(.plain)
@@ -181,13 +181,13 @@ struct CollectionsGrid: View {
     }
     func card(_ ar: String, _ en: String, _ icon: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: icon).font(.title3).foregroundColor(.white)
-            Text(ar).font(.subheadline.bold()).foregroundColor(.white).lineLimit(1)
+            Image(systemName: icon).font(.title3).foregroundColor(Theme.ink)
+            Text(ar).font(.subheadline.bold()).foregroundColor(Theme.ink).lineLimit(1)
             Text(en).font(.caption).foregroundColor(Theme.dim).lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(14)
-        .background(RoundedRectangle(cornerRadius: 14).fill(LinearGradient(colors: [Color.white.opacity(0.10), Color.white.opacity(0.04)], startPoint: .topLeading, endPoint: .bottomTrailing)))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.12), lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 14).fill(LinearGradient(colors: [Theme.ink.opacity(0.10), Theme.ink.opacity(0.04)], startPoint: .topLeading, endPoint: .bottomTrailing)))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Theme.ink.opacity(0.12), lineWidth: 1))
     }
 }
 
@@ -197,7 +197,7 @@ struct FeaturedSection: View {
         if let s = Sections.all.first(where: { $0.featured == true }) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Text("\(s.titleAr) · \(s.titleEn)").font(.title3).bold().foregroundColor(.white)
+                    Text("\(s.titleAr) · \(s.titleEn)").font(Karla.font(20, .bold)).foregroundColor(Theme.ink)
                     Spacer()
                     NavigationLink("See all") { SectionScreen(section: s) }.font(.subheadline)
                 }.padding(.horizontal)
@@ -256,7 +256,7 @@ struct PopeShenoudaView: View {
                                 HStack(spacing: 12) {
                                     GeneratedCover(title: b.title, author: "البابا شنودة الثالث").frame(width: 38, height: 56).clipShape(RoundedRectangle(cornerRadius: 4))
                                     VStack(alignment: .trailing, spacing: 3) {
-                                        Text(b.title).foregroundColor(.white).multilineTextAlignment(.trailing)
+                                        Text(b.title).foregroundColor(Theme.ink).multilineTextAlignment(.trailing)
                                         if let en = b.titleEn, en != b.title { Text(en).font(.caption).foregroundColor(Theme.dim) }
                                         Text(b.sources.isEmpty ? (b.year.isEmpty ? "" : b.year) : "موجود في \(b.sources.count) \(b.sources.count == 1 ? "مصدر" : "مصادر")" + (b.year.isEmpty ? "" : " · \(b.year)"))
                                             .font(.caption2).foregroundColor(Theme.dim)
@@ -272,7 +272,7 @@ struct PopeShenoudaView: View {
         .searchable(text: $q, prompt: "ابحث في كتب البابا شنودة")
         .navigationTitle("كتب البابا شنودة الثالث")
         .sheet(item: $selected) { b in MetaBookSheet(title: b.title, subtitle: [b.titleEn ?? "", b.year, b.category].filter { !$0.isEmpty }.joined(separator: " · "),
-                                                     author: "البابا شنودة الثالث", links: b.sources, searchSites: PopeShenouda.file.search, rtl: true).preferredColorScheme(.dark) }
+                                                     author: "البابا شنودة الثالث", links: b.sources, searchSites: PopeShenouda.file.search, rtl: true).asaScheme() }
     }
 }
 
@@ -321,7 +321,7 @@ struct MetaBookSheet: View {
             }
             .environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight)
             .navigationBarTitleDisplayMode(.inline)
-            .sheet(item: $browse) { b in BrowserView(start: b.url, siteName: b.name).environmentObject(LibraryStore.shared).preferredColorScheme(.dark) }
+            .sheet(item: $browse) { b in BrowserView(start: b.url, siteName: b.name).environmentObject(LibraryStore.shared).asaScheme() }
             .task { await buy.load(title: title, author: author, isbn: nil) }
         }
     }
@@ -370,7 +370,7 @@ struct BookFairView: View {
                             HStack(spacing: 12) {
                                 GeneratedCover(title: b.title, author: b.author).frame(width: 38, height: 56).clipShape(RoundedRectangle(cornerRadius: 4))
                                 VStack(alignment: .trailing, spacing: 2) {
-                                    Text(b.title).foregroundColor(.white)
+                                    Text(b.title).foregroundColor(Theme.ink)
                                     Text([b.author, b.publisher].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundColor(Theme.dim)
                                 }.frame(maxWidth: .infinity, alignment: .trailing)
                             }
@@ -385,7 +385,7 @@ struct BookFairView: View {
         .sheet(item: $selected) { b in
             MetaBookSheet(title: b.title, subtitle: [b.publisher, "معرض \(year)"].filter { !$0.isEmpty }.joined(separator: " · "), author: b.author,
                           links: [CatalogSourceLink(site: "Source list (news)", url: b.source, kind: "page", lang: nil, verified: nil)], stores: BookFairs.file.stores, rtl: true)
-                .preferredColorScheme(.dark)
+                .asaScheme()
         }
     }
 }
@@ -423,7 +423,7 @@ struct ComicsView: View {
                         HStack(spacing: 12) {
                             GeneratedCover(title: s.name, author: s.author).frame(width: 42, height: 62).clipShape(RoundedRectangle(cornerRadius: 4))
                             VStack(alignment: .trailing, spacing: 2) {
-                                Text(s.name).foregroundColor(.white).font(.headline)
+                                Text(s.name).foregroundColor(Theme.ink).font(.headline)
                                 Text([s.author, s.publisher, s.years].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundColor(Theme.dim)
                                 if !s.issues.isEmpty { Text("\(s.issues.count) عددًا").font(.caption2).foregroundColor(Theme.dim) }
                             }.frame(maxWidth: .infinity, alignment: .trailing)
@@ -481,7 +481,7 @@ struct SeriesView: View {
                     Section(group) {
                         ForEach(series.issues.filter { $0.series == group }, id: \.self) { i in
                             Button { selected = i } label: {
-                                HStack { Text("\(i.n)").font(.caption.monospacedDigit()).foregroundColor(Theme.dim).frame(width: 30); Text(i.title).foregroundColor(.white); Spacer() }
+                                HStack { Text("\(i.n)").font(.caption.monospacedDigit()).foregroundColor(Theme.dim).frame(width: 30); Text(i.title).foregroundColor(Theme.ink); Spacer() }
                             }
                         }
                     }
@@ -491,9 +491,9 @@ struct SeriesView: View {
         .environment(\.layoutDirection, .rightToLeft)
         .navigationTitle(series.name)
         .task { await buy.load(title: series.name, author: series.author, isbn: nil) }
-        .sheet(item: $browse) { b in BrowserView(start: b.url, siteName: b.name).environmentObject(LibraryStore.shared).preferredColorScheme(.dark) }
+        .sheet(item: $browse) { b in BrowserView(start: b.url, siteName: b.name).environmentObject(LibraryStore.shared).asaScheme() }
         .sheet(item: Binding(get: { selected.map { IssueBox(i: $0) } }, set: { selected = $0?.i })) { box in
-            MetaBookSheet(title: "\(series.name) \(box.i.n): \(box.i.title)", subtitle: series.publisher, author: series.author, stores: Comics.file.stores, rtl: true).preferredColorScheme(.dark)
+            MetaBookSheet(title: "\(series.name) \(box.i.n): \(box.i.title)", subtitle: series.publisher, author: series.author, stores: Comics.file.stores, rtl: true).asaScheme()
         }
     }
     struct IssueBox: Identifiable { var id: String { "\(i.series)-\(i.n)" }; let i: ComicIssue }

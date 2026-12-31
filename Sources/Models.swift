@@ -136,6 +136,9 @@ struct LibraryBook: Codable, Identifiable, Hashable {
     var highlights: [Highlight] = []
     /// 1.3: heart from the long-press menu (optional so older libraries still load).
     var favorite: Bool?
+    /// 1.4: comic reading mode (leftToRight · rightToLeft · vertical) and "Read as comic" for a PDF.
+    var comicMode: String?
+    var pdfAsComic: Bool?
 
     var isFavorite: Bool { favorite ?? false }
     var isRTL: Bool { language.hasPrefix("ar") || TextTools.looksArabic(title) }
@@ -178,12 +181,13 @@ enum WebLibraries {
 // MARK: - Theme
 
 enum Theme {
-    static let bg = Color(red: 0.05, green: 0.05, blue: 0.06)
-    static let card = Color(red: 0.11, green: 0.11, blue: 0.13)
-    static let accent = Color.white
-    static let dim = Color.white.opacity(0.6)
-    static let gradient = LinearGradient(colors: [Color(red: 1, green: 0.25, blue: 0.6), Color(red: 0.55, green: 0.3, blue: 1),
-                                                  Color(red: 0.25, green: 0.5, blue: 1), Color(red: 0.2, green: 0.85, blue: 1)],
+    // Libra 1.4: the warm dark and paper palette of Asabunko (see Asa/AsaTheme.swift).
+    static let bg = Palette.background
+    static let card = Palette.surface
+    static let accent = Palette.accent
+    static let dim = Palette.textSecondary
+    static let ink = Palette.textPrimary
+    static let gradient = LinearGradient(colors: [Palette.accent, Palette.accent.opacity(0.55), Palette.outline],
                                          startPoint: .topLeading, endPoint: .bottomTrailing)
 }
 

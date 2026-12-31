@@ -78,9 +78,9 @@ fun DownloadIcon(key: String, have: LibraryBook?, size: Dp = 26.dp, onDownload: 
     val p = LibraryStore.downloads[key]
     AnimatedContent(targetState = when { have != null -> 2; p != null -> 1; else -> 0 }, label = "dl") { st ->
         when (st) {
-            2 -> Icon(Icons.Filled.CheckCircle, "Read", tint = Color.White, modifier = Modifier.size(size).clip(CircleShape).clickable { have?.let { LibraryStore.open(it) } })
-            1 -> CircularProgressIndicator(progress = { LibraryStore.downloads[key] ?: 0f }, modifier = Modifier.size(size * 0.85f), color = Color.White, strokeWidth = 3.dp, trackColor = Color.White.copy(alpha = 0.25f))
-            else -> Icon(Icons.Filled.Download, "Download", tint = Color.White, modifier = Modifier.size(size).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)).clickable { onDownload() }.padding(3.dp))
+            2 -> Icon(Icons.Filled.CheckCircle, "Read", tint = Ink, modifier = Modifier.size(size).clip(CircleShape).clickable { have?.let { LibraryStore.open(it) } })
+            1 -> CircularProgressIndicator(progress = { LibraryStore.downloads[key] ?: 0f }, modifier = Modifier.size(size * 0.85f), color = Ink, strokeWidth = 3.dp, trackColor = Ink.copy(alpha = 0.25f))
+            else -> Icon(Icons.Filled.Download, "Download", tint = Ink, modifier = Modifier.size(size).clip(CircleShape).background(Ink.copy(alpha = 0.12f)).clickable { onDownload() }.padding(3.dp))
         }
     }
 }
@@ -92,7 +92,7 @@ fun RatingLine(info: BookInfo?, compact: Boolean = false) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             for (i in 0 until 5) {
                 val icon = when { i + 0.75 <= a -> Icons.Filled.Star; i + 0.25 <= a -> Icons.Filled.StarHalf; else -> Icons.Filled.StarBorder }
-                Icon(icon, null, tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(if (compact) 9.dp else 12.dp))
+                Icon(icon, null, tint = Ink.copy(alpha = 0.9f), modifier = Modifier.size(if (compact) 9.dp else 12.dp))
             }
             Text(" " + if (compact) "%.1f".format(a) else info.ratingText, color = Dim, fontSize = if (compact) 10.sp else 12.sp, maxLines = 1)
         }
@@ -122,7 +122,7 @@ fun BookTileV2(b: CatalogBook) {
         }
         Spacer(Modifier.height(4.dp))
         Column(Modifier.clickable { Nav.show(b) }) {
-            Text(b.title, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 2, color = Color.White)
+            Text(b.title, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 2, color = Ink)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 SourceIcon(b.sourceDomain, b.sourceName, 12.dp)
                 Text(" " + (if (b.source.flag.isEmpty()) "" else b.source.flag + " ") + b.sourceName, fontSize = 11.sp, color = Dim, maxLines = 1)

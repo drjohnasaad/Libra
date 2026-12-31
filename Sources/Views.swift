@@ -1,5 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import LibraCore
 
 // MARK: - Covers
 
@@ -47,7 +48,7 @@ struct CoverView: View {
                     GeometryReader { g in
                         ZStack(alignment: .leading) {
                             Capsule().fill(Color.black.opacity(0.45))
-                            Capsule().fill(Color.white).frame(width: g.size.width * min(1, progress))
+                            Capsule().fill(Theme.accent).frame(width: g.size.width * min(1, progress))
                         }
                     }.frame(height: 3).padding(.horizontal, 6).padding(.bottom, 6)
                 }
@@ -64,10 +65,10 @@ struct CoverView: View {
         .frame(width: width, height: width * 1.5)
         // Spine and page-edge depth, like a real book.
         .overlay(alignment: .leading) {
-            LinearGradient(colors: [Color.black.opacity(0.35), Color.white.opacity(0.10), Color.clear], startPoint: .leading, endPoint: .trailing).frame(width: max(6, width * 0.08))
+            LinearGradient(colors: [Color.black.opacity(0.35), Theme.ink.opacity(0.10), Color.clear], startPoint: .leading, endPoint: .trailing).frame(width: max(6, width * 0.08))
         }
         .overlay(alignment: .trailing) {
-            LinearGradient(colors: [Color.clear, Color.white.opacity(0.12)], startPoint: .leading, endPoint: .trailing).frame(width: 2)
+            LinearGradient(colors: [Color.clear, Theme.ink.opacity(0.12)], startPoint: .leading, endPoint: .trailing).frame(width: 2)
         }
         .clipShape(UnevenRoundedCorners(leading: 2, trailing: max(4, width * 0.05)))
         .shadow(color: .black.opacity(0.55), radius: width > 100 ? 8 : 4, x: 2, y: width > 100 ? 6 : 3)
@@ -121,7 +122,7 @@ struct BookTile: View {
             }
             Button { router.show(book) } label: {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(book.title).font(.caption).bold().lineLimit(2).foregroundColor(.white)
+                    Text(book.title).font(.caption).bold().lineLimit(2).foregroundColor(Theme.ink)
                     HStack(spacing: 4) {
                         SourceIcon(domain: book.sourceDomain, name: book.sourceName, size: 12)
                         Text((book.source.flag.isEmpty ? "" : book.source.flag + " ") + book.sourceName).font(.caption2).foregroundColor(Theme.dim).lineLimit(1)
@@ -142,7 +143,7 @@ struct LibraryTile: View {
             VStack(alignment: .leading, spacing: 4) {
                 CoverView(title: book.title, author: book.author, url: store.coverURL(book), width: width, badge: (book.format, 0), progress: book.progress)
                 if book.progress > 0 { Text("\(Int(book.progress * 100))%").font(.caption2).foregroundColor(Theme.dim) }
-                Text(book.title).font(.caption).lineLimit(2).foregroundColor(.white).frame(width: width, alignment: .leading)
+                Text(book.title).font(.caption).lineLimit(2).foregroundColor(Theme.ink).frame(width: width, alignment: .leading)
             }
         }
         .buttonStyle(BookPressStyle())
@@ -219,6 +220,9 @@ struct DiscoverView: View {
             .background(Theme.bg)
             .navigationTitle("Libra")
             .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    NavigationLink { CatalogsHomeView() } label: { Image(systemName: "square.stack.3d.up") }.accessibilityLabel("Catalogs and servers")
+                }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button { addLink = true } label: { Image(systemName: "link.badge.plus") }
                 }
@@ -236,7 +240,7 @@ struct DiscoverView: View {
 
     func section<C: View>(_ title: String, @ViewBuilder content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.title3).bold().foregroundColor(.white).padding(.horizontal)
+            Text(title).font(Karla.font(20, .bold)).foregroundColor(Theme.ink).padding(.horizontal)
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 14) { content() }.padding(.horizontal)
             }
@@ -245,14 +249,14 @@ struct DiscoverView: View {
 
     var webLibraries: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Arabic Christian web libraries · مكتبات مسيحية").font(.title3).bold().foregroundColor(.white).padding(.horizontal)
+            Text("Arabic Christian web libraries · مكتبات مسيحية").font(Karla.font(20, .bold)).foregroundColor(Theme.ink).padding(.horizontal)
             Text("Opened in Libra's browser. Files a site offers for download are saved to My Shelf.").font(.caption).foregroundColor(Theme.dim).padding(.horizontal)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                 ForEach(store.allSites) { site in
                     Button { router.browse(site.url, site.name) } label: {
                         VStack(alignment: .leading, spacing: 4) {
-                            Image(systemName: site.userAdded ? "bookmark.fill" : "building.columns").foregroundColor(.white)
-                            Text(site.name).font(.subheadline).bold().foregroundColor(.white).lineLimit(1)
+                            Image(systemName: site.userAdded ? "bookmark.fill" : "building.columns").foregroundColor(Theme.ink)
+                            Text(site.name).font(.subheadline).bold().foregroundColor(Theme.ink).lineLimit(1)
                             Text(site.arabicName.isEmpty ? (site.url.host ?? "") : site.arabicName).font(.caption).foregroundColor(Theme.dim).lineLimit(1)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading).padding(12)
@@ -266,12 +270,12 @@ struct DiscoverView: View {
 
     var subjects: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("By subject").font(.title3).bold().foregroundColor(.white).padding(.horizontal)
+            Text("By subject").font(Karla.font(20, .bold)).foregroundColor(Theme.ink).padding(.horizontal)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack {
                     ForEach(Shelves.subjects, id: \.self) { s in
                         Button(s) { router.search(s) }.padding(.horizontal, 14).padding(.vertical, 8)
-                            .background(Capsule().fill(Theme.card)).foregroundColor(.white)
+                            .background(Capsule().fill(Theme.card)).foregroundColor(Theme.ink)
                     }
                 }.padding(.horizontal)
             }
@@ -361,7 +365,7 @@ struct SearchView: View {
     func chip(_ t: String, _ on: Bool, _ tap: @escaping () -> Void) -> some View {
         Button(action: tap) {
             Text(t).font(.caption.bold()).padding(.horizontal, 12).padding(.vertical, 6)
-                .background(Capsule().fill(on ? Color.white : Theme.card)).foregroundColor(on ? .black : .white)
+                .background(Capsule().fill(on ? Theme.accent : Theme.card)).foregroundColor(on ? Palette.onAccent : Theme.ink)
         }.buttonStyle(.borderless)
     }
 
@@ -415,6 +419,19 @@ struct MyShelfView: View {
         NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    // 1.4: Asabunko's greeting and shortcuts.
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(Greeting.text()).font(Karla.font(15, .medium)).foregroundStyle(Palette.textSecondary)
+                        Text("Your library").font(Karla.font(32, .bold, relativeTo: .largeTitle))
+                    }
+                    .padding(.horizontal).accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 10) {
+                            NavigationLink { HistoryView() } label: { shortcut("History", "clock.arrow.circlepath") }
+                            NavigationLink { ReadingStatsView() } label: { shortcut("Reading stats", "chart.bar.fill") }
+                            NavigationLink { CatalogsHomeView() } label: { shortcut("Catalogs", "square.stack.3d.up") }
+                        }.padding(.horizontal)
+                    }
                     Picker("View", selection: $style) { Text("Shelf").tag("shelf"); Text("Grid").tag("grid") }.pickerStyle(.segmented).padding(.horizontal)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
@@ -428,10 +445,11 @@ struct MyShelfView: View {
                             .foregroundColor(Theme.dim).frame(maxWidth: .infinity).padding(30)
                     }
                     if store.books.isEmpty {
-                        VStack(spacing: 12) {
-                            Image(systemName: "books.vertical").font(.system(size: 48)).foregroundColor(Theme.dim)
-                            Text("Your shelf is empty. Download a book from Discover or Search, or import a file.").multilineTextAlignment(.center).foregroundColor(Theme.dim)
-                        }.frame(maxWidth: .infinity).padding(40)
+                        EmptyArt(covers: [], title: "Your shelf is empty",
+                                 text: "Download a book from Discover or Search, or import an EPUB, a PDF, a comic (CBZ, CBR, CB7, CBT), a folder of images, or a TXT, FB2, MOBI or DOCX file.") {
+                            Button("Import a book") { importing = true }.buttonStyle(PillButtonStyle())
+                        }
+                        .asaCard().padding(.horizontal)
                     } else if style == "grid" {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 14)], spacing: 18) {
                             ForEach(shown) { LibraryTile(book: $0, width: 104) }
@@ -441,6 +459,7 @@ struct MyShelfView: View {
             }
             .background(Theme.bg)
             .navigationTitle("My Shelf")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
@@ -469,18 +488,26 @@ struct MyShelfView: View {
         }
     }
 
+    func shortcut(_ title: String, _ icon: String) -> some View {
+        Label(title, systemImage: icon).font(Karla.font(14, .bold))
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: asaCorner, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: asaCorner, style: .continuous).stroke(Palette.outline, lineWidth: 0.5))
+            .foregroundStyle(Palette.textPrimary)
+    }
+
     func filterChip(_ key: String, _ title: String, _ icon: String) -> some View {
         Button { withAnimation { filter = key } } label: {
             Label(title, systemImage: icon).font(.subheadline.weight(.semibold))
                 .padding(.horizontal, 12).padding(.vertical, 7)
-                .foregroundColor(filter == key ? .black : .white)
-                .background(Capsule().fill(filter == key ? Color.white : Color.white.opacity(0.1)))
+                .foregroundColor(filter == key ? Palette.onAccent : Theme.ink)
+                .background(Capsule().fill(filter == key ? Theme.accent : Theme.ink.opacity(0.1)))
         }.buttonStyle(.plain)
     }
 
     static var types: [UTType] {
-        var t: [UTType] = [.epub, .pdf, .plainText, .html, .zip, .data]
-        for e in ["fb2", "mobi", "azw3", "azw", "cbz", "cbr", "docx", "djvu"] { if let x = UTType(filenameExtension: e) { t.append(x) } }
+        var t: [UTType] = [.epub, .pdf, .plainText, .html, .zip, .folder, .data]
+        for e in ["fb2", "mobi", "azw3", "azw", "cbz", "cbr", "cb7", "cbt", "docx", "djvu"] { if let x = UTType(filenameExtension: e) { t.append(x) } }
         return t
     }
 
@@ -656,6 +683,9 @@ struct SettingsView: View {
                                                  ("Feedbooks", "https://catalog.feedbooks.com/catalog/index.atom")]
     @EnvironmentObject var store: LibraryStore
     @AppStorage("showIslamicContent") private var showIslamic = false
+    @AppStorage(Appearance.key) private var appearance = Appearance.dark
+    @AppStorage("comics.defaultMode") private var comicMode = ReadingMode.leftToRight.rawValue
+    @AppStorage(ReaderSettings.keepAwakeKey) private var keepAwake = true
     @State private var showThemes = false
     @State private var readerStyle = ReaderStyle.load()
     @State private var checkUpdates = UpdateChecker.shared.enabled
@@ -666,17 +696,25 @@ struct SettingsView: View {
     var body: some View {
         NavigationView {
             Form {
+                Section {
+                    Picker("Look", selection: $appearance) { ForEach(Appearance.allCases) { Text($0.name).tag($0) } }
+                } header: { Text("Appearance") } footer: { Text("Warm dark or Paper, the look of Asabunko. Readers keep their own themes.") }
                 Section { Toggle("Show Islamic content", isOn: $showIslamic) } header: { Text("Content") }
                     footer: { Text("Off by default: Islamic books are left out of shelves and search results. Pull to refresh Discover after changing it.") }
                 Section("Reader") {
-                    Button { showThemes = true } label: { Label("Themes & Settings (Aa)", systemImage: "textformat.size") }.foregroundColor(.white)
+                    Button { showThemes = true } label: { Label("Themes & Settings (Aa)", systemImage: "textformat.size") }.foregroundColor(Theme.ink)
+                    Picker("Comics open", selection: $comicMode) {
+                        ForEach(ReadingMode.allCases, id: \.self) { Label($0.name, systemImage: $0.symbol).tag($0.rawValue) }
+                    }
+                    Toggle("Keep the screen on in comics", isOn: $keepAwake)
+                    NavigationLink { ReadingStatsView() } label: { Label("Reading stats", systemImage: "chart.bar.fill") }
                 }
                 Section {
                     NavigationLink { LanguageSettingsView() } label: { HStack { Text("Book languages"); Spacer(); Text(LangFilter.summary).foregroundColor(Theme.dim).lineLimit(1) } }
                     NavigationLink { SourcesSettingsView() } label: { HStack { Text("Sources"); Spacer(); Text("\(SourceRegistry.shared.entries.count) sources · \(SourceRegistry.shared.liveCount) live").foregroundColor(Theme.dim) } }
                 } header: { Text("Books") }
                 Section {
-                    Toggle("Check for updates", isOn: $checkUpdates).tint(.white)
+                    Toggle("Check for updates", isOn: $checkUpdates).tint(Theme.accent)
                         .onChange(of: checkUpdates) { v in UpdateChecker.shared.enabled = v; if v { Task { await UpdateChecker.shared.check() } } }
                 } header: { Text("Updates") } footer: { Text("Libra asks GitHub once a day whether a newer version has been published and tells you with a notification.") }
                 Section { 
@@ -690,10 +728,19 @@ struct SettingsView: View {
                         ForEach(Self.knownOPDS, id: \.1) { name, url in
                             Button { if let u = URL(string: url) { store.addCatalog(u) } } label: {
                                 HStack { Text(name); Spacer(); Image(systemName: store.opdsCatalogs.contains { $0.absoluteString == url } ? "checkmark" : "plus.circle") }
-                            }.foregroundColor(.white)
+                            }.foregroundColor(Theme.ink)
                         }
                     }
-                } header: { Text("OPDS catalogs") } footer: { Text("Add a free, legal OPDS catalog by URL or from the list. It's included in Search.") }
+                    if !store.opdsCatalogs.isEmpty {
+                        NavigationLink { CatalogsHomeView() } label: { Label("Browse my catalogs", systemImage: "square.stack.3d.up") }
+                    }
+                } header: { Text("OPDS catalogs") } footer: { Text("Add a free, legal OPDS catalog (Calibre-web, Komga, Kavita and others) by URL or from the list. It's included in Search and can be browsed page by page. For a private server use https://user:password@host/opds. Sites on Libra's pirate-site list are refused.") }
+                Section {
+                    NavigationLink { SuwayomiSettingsView() } label: { HStack { Text("Suwayomi server"); Spacer(); Text(SuwayomiSettings.shared.url?.host ?? "Not set").foregroundColor(Theme.dim) } }
+                    if SuwayomiSettings.shared.url != nil {
+                        NavigationLink { SuwayomiSourcesView() } label: { Label("Browse the server", systemImage: "server.rack") }
+                    }
+                } header: { Text("Your own server") } footer: { Text("Connect a Suwayomi server that you run yourself. Libra has no plugin or extension store and only talks to the address you enter.") }
                 Section {
                     ForEach(store.userSites) { s in VStack(alignment: .leading) { Text(s.name); Text(s.url.absoluteString).font(.caption).foregroundColor(Theme.dim) } }
                         .onDelete { idx in idx.map { store.userSites[$0] }.forEach { store.removeSite($0) } }
@@ -710,13 +757,15 @@ struct SettingsView: View {
                 } header: { Text("My web libraries") } footer: { Text("Bookmarks shown with the Arabic Christian web libraries on Discover. Libra opens them in its browser; it never copies their content.") }
                 Section("About") {
                     LabeledContent("Version", value: (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0") + " (" + (Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1") + ")")
+                    NavigationLink { AboutLicensesView() } label: { Label("License and credits", systemImage: "doc.text") }
                     Text("Libra searches only free, legal sources: Project Gutenberg, Standard Ebooks, Open Library and Internet Archive (open items only), DOAB, OAPEN, Wikisource and OPDS catalogs you add. It never uses LibGen, Anna's Archive, Z-Library or other pirate sites, and opens DRM-free files only. Web libraries are shown in a browser and are not copied.")
                         .font(.caption).foregroundColor(Theme.dim)
-                    Link("Source code on GitHub", destination: URL(string: "https://github.com/drjohnasaad/Libra")!)
+                    Link("Source code (GPL-3.0) on GitHub", destination: URL(string: "https://github.com/drjohnasaad/Libra")!)
                 }
             }
             .navigationTitle("Settings")
-            .sheet(isPresented: $showThemes) { ThemesSheet(style: $readerStyle).preferredColorScheme(.dark) }
+            .asaForm()
+            .sheet(isPresented: $showThemes) { ThemesSheet(style: $readerStyle).asaScheme() }
         }
         .navigationViewStyle(.stack)
     }

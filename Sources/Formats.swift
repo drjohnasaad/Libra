@@ -1,4 +1,5 @@
 import Foundation
+import LibraCore
 
 /// A book turned into something the readers can show: reflowable chapters (EPUB, TXT, HTML, FB2, MOBI/AZW3, DOCX, Wikisource),
 /// a PDF, or comic pages (CBZ). Stored as manifest.json next to the generated files.
@@ -20,7 +21,7 @@ struct BookDocument: Codable {
 }
 
 enum Formats {
-    static let supported = ["epub", "pdf", "txt", "html", "htm", "xhtml", "fb2", "mobi", "azw3", "azw", "prc", "cbz", "cbr", "docx", "djvu", "zip"]
+    static let supported = ["epub", "pdf", "txt", "html", "htm", "xhtml", "fb2", "mobi", "azw3", "azw", "prc", "cbz", "cbr", "cb7", "cbt", "docx", "djvu", "zip"]
 
     static func format(forExtension e: String) -> String {
         switch e.lowercased() {
@@ -62,7 +63,7 @@ enum Formats {
             case "fb2": doc = try fb2(file, dir)
             case "mobi", "azw3": doc = try mobi(file, dir)
             case "docx": doc = try docx(file, dir)
-            case "cbz", "cbr", "zip": doc = try comic(file, dir)
+            case "cbz", "cbr", "cb7", "cbt", "zip", "folder": doc = try comic(file, dir)
             case "djvu": doc = BookDocument(kind: "unsupported", message: "DjVu isn't supported in Libra 1.0. For Internet Archive books, download the PDF or plain-text version instead.")
             default: doc = BookDocument(kind: "unsupported", message: "This file type isn't supported.")
             }
@@ -373,22 +374,34 @@ enum Formats {
 
     // MARK: CBZ (CBR only when it is really a zip)
 
+    /// 1.4: CBZ, CBR (RAR and RAR5), CB7 and CBT through the libarchive of iOS, with ComicInfo.xml (code from Asabunko).
     static func comic(_ file: URL, _ dir: URL) throws -> BookDocument {
-        guard ZipArchive.isZip(file), let z = ZipArchive(url: file) else {
-            return BookDocument(kind: "unsupported", message: "This CBR is RAR-compressed, which Libra 1.0 can't open. Convert it to CBZ (zip) and import it again.")
-        }
-        let imgs = z.entries.filter { e in ["jpg", "jpeg", "png", "gif", "webp"].contains((e.name as NSString).pathExtension.lowercased()) && !e.name.contains("__MACOSX") }
-            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-        var doc = BookDocument(kind: "comic")
         let pages = dir.appendingPathComponent("pages")
-        try FileManager.default.createDirectory(at: pages, withIntermediateDirectories: true)
-        for (i, e) in imgs.enumerated() {
-            guard let d = z.data(e) else { continue }
-            let name = String(format: "p%05d.", i) + (e.name as NSString).pathExtension.lowercased()
-            try d.write(to: pages.appendingPathComponent(name))
-            doc.images.append("pages/" + name)
+        try? FileManager.default.removeItem(at: pages)
+        // The importer reads the kind of the archive from its extension.
+        var source = file
+        let ext = file.pathExtension.lowercased()
+        let isFolder = (try? file.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true
+        if !isFolder && !ComicImporter.archiveExtensions.contains(ext) {
+            source = dir.appendingPathComponent("archive.cbz")
+            try? FileManager.default.removeItem(at: source)
+            try FileManager.default.createSymbolicLink(at: source, withDestinationURL: file)
         }
+        defer { if source != file { try? FileManager.default.removeItem(at: source) } }
+        let imported: ImportedComic
+        do { imported = try ComicImporter.importComic(from: source, into: pages) }
+        catch ImportError.noPages { return BookDocument(kind: "unsupported", message: "No pages were found in this comic archive.") }
+        catch { return BookDocument(kind: "unsupported", message: "Libra couldn't open this comic archive (\(error.localizedDescription)).") }
+        var doc = BookDocument(kind: "comic")
+        doc.images = ComicImporter.pages(in: pages).map { "pages/" + $0.lastPathComponent }
         if doc.images.isEmpty { return BookDocument(kind: "unsupported", message: "No pages were found in this comic archive.") }
+        doc.cover = doc.images.first
+        if let info = imported.info {
+            doc.title = info.displayTitle ?? ""
+            doc.author = info.writer ?? ""
+            doc.language = info.languageISO ?? ""
+            doc.rtl = info.readingMode == .rightToLeft
+        }
         return doc
     }
 }

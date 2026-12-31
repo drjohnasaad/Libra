@@ -83,6 +83,9 @@ data class LibraryBook(
     val highlights: List<Highlight> = emptyList(),
     /** 1.3: heart from the long-press menu. */
     val favorite: Boolean = false,
+    /** 1.4: comic reading mode (leftToRight · rightToLeft · vertical; empty = default) and "Read as comic" for a PDF. */
+    val comicMode: String = "",
+    val pdfAsComic: Boolean = false,
 ) {
     val isRtl: Boolean get() = language.startsWith("ar") || TextTools.looksArabic(title)
 }

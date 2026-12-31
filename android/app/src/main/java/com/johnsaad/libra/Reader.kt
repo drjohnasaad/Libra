@@ -58,8 +58,12 @@ fun ReaderScreen(req: ReadRequest, onClose: () -> Unit) {
     LaunchedEffect(req.bookId) {
         val d = withContext(Dispatchers.IO) { Formats.prepare(LibraryStore.file(book), book.format, LibraryStore.preparedDir(book), book.origin) }
         doc = d
-        LibraryStore.update(book.id) { it.copy(lastOpened = System.currentTimeMillis(), language = if (d.rtl && it.language.isEmpty()) "ar" else it.language) }
+        LibraryStore.update(book.id) {
+            if (d.kind == "comic") it.copy(lastOpened = System.currentTimeMillis(), comicMode = if (d.rtl && it.comicMode.isEmpty()) "rightToLeft" else it.comicMode)
+            else it.copy(lastOpened = System.currentTimeMillis(), language = if (d.rtl && it.language.isEmpty()) "ar" else it.language)
+        }
     }
+    DisposableEffect(req.bookId) { ReadingStats.start(); onDispose { ReadingStats.stop() } }
     Box(Modifier.fillMaxSize().background(Bg)) {
         val d = doc
         when {
@@ -67,8 +71,9 @@ fun ReaderScreen(req: ReadRequest, onClose: () -> Unit) {
                 CircularProgressIndicator(color = Color.White); Text("Opening “${book.title}”…", color = Dim)
             }
             d.kind == "flow" -> FlowReader(book, d, req, onClose)
+            d.kind == "pdf" && book.pdfAsComic && req.find == null -> AsaComicReader(book, PageSet.Pdf(LibraryStore.file(book)), onClose)
             d.kind == "pdf" -> PdfReader(book, req, onClose)
-            d.kind == "comic" -> ComicReader(book, d, onClose)
+            d.kind == "comic" -> { val dir = LibraryStore.preparedDir(book); AsaComicReader(book, PageSet.Files(d.images.map { File(dir, it) }), onClose) }
             else -> Unsupported(d.message, onClose)
         }
     }
@@ -171,25 +176,4 @@ fun BookSearch(book: LibraryBook, jump: (DeepMine.Hit, String) -> Unit) {
     }
 }
 
-// MARK: Comics (CBZ)
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun ComicReader(book: LibraryBook, doc: BookDocument, onClose: () -> Unit) {
-    val dir = LibraryStore.preparedDir(book)
-    val pager = rememberPagerState(initialPage = book.page.coerceIn(0, maxOf(0, doc.images.size - 1))) { doc.images.size }
-    LaunchedEffect(pager.currentPage) { val p = pager.currentPage; LibraryStore.update(book.id) { it.copy(page = p, progress = (p + 1.0) / doc.images.size, lastOpened = System.currentTimeMillis()) } }
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
-        CompositionLocalProvider(LocalLayoutDirection provides if (book.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-            HorizontalPager(pager, Modifier.fillMaxSize()) { i ->
-                val bmp = remember(i) { BitmapFactory.decodeFile(File(dir, doc.images[i]).absolutePath) }
-                if (bmp != null) Image(bmp.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClose) { Icon(Icons.Filled.Close, "Close", tint = Color.White) }
-            Spacer(Modifier.weight(1f))
-            Text("${pager.currentPage + 1} / ${doc.images.size}", color = Color.White)
-        }
-    }
-}
+// MARK: Comics: see AsaComicReader.kt (1.4, the reader of Asabunko).

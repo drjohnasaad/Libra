@@ -60,7 +60,7 @@ object Formats {
                 "fb2" -> fb2(file, dir)
                 "mobi", "azw3" -> mobi(file, dir)
                 "docx" -> docx(file, dir)
-                "cbz", "cbr", "zip" -> comic(file, dir)
+                "cbz", "cbr", "cb7", "cbt", "zip", "folder" -> comic(file, dir)
                 "djvu" -> BookDocument("unsupported", message = "DjVu isn't supported in Libra 1.0. For Internet Archive books, download the PDF or plain-text version instead.")
                 else -> BookDocument("unsupported", message = "This file type isn't supported.")
             }
@@ -318,27 +318,71 @@ object Formats {
         return BookDocument("flow", writeChapters(split(body, 30_000), dir, rtl), rtl = rtl)
     }
 
-    // CBZ (CBR only when it is really a zip)
+    /**
+     * 1.4: CBZ and CBT comics with ComicInfo.xml, in the natural order of their paths (from Asabunko's ComicImporter).
+     * CBR (RAR) and CB7 (7z) need decoders whose licenses or size Libra does not take on Android; they get a clear message.
+     */
+    private val pageExts = setOf("jpg", "jpeg", "png", "gif", "webp", "avif", "heic", "heif", "bmp")
+    private fun isHidden(path: String) = path.split('/').any { it.startsWith(".") || it == "__MACOSX" } || path.contains("..")
+    private fun isPage(path: String) = !isHidden(path) && path.substringAfterLast('.').lowercase() in pageExts
+
     fun comic(file: File, dir: File): BookDocument {
-        val head = file.inputStream().use { val b = ByteArray(4); it.read(b); b }
-        if (!(head[0] == 0x50.toByte() && head[1] == 0x4B.toByte()))
-            return BookDocument("unsupported", message = "This CBR is RAR-compressed, which Libra 1.0 can't open. Convert it to CBZ (zip) and import it again.")
-        val pages = File(dir, "pages").apply { mkdirs() }
-        val out = mutableListOf<String>()
-        ZipFile(file).use { z ->
-            val imgs = z.entries().asSequence().filter { !it.isDirectory && !it.name.contains("__MACOSX") && it.name.substringAfterLast('.').lowercase() in setOf("jpg", "jpeg", "png", "gif", "webp") }
-                .sortedWith { a, b -> naturalCompare(a.name, b.name) }.toList()
-            imgs.forEachIndexed { i, e ->
-                val name = "p%05d.".format(i) + e.name.substringAfterLast('.').lowercase()
-                z.getInputStream(e).use { inp -> File(pages, name).outputStream().use { inp.copyTo(it) } }
-                out.add("pages/$name")
+        val pages = File(dir, "pages").apply { deleteRecursively(); mkdirs() }
+        if (file.isDirectory) return comicPages(dir, file.walkTopDown().filter { it.isFile }.map { f -> f.relativeTo(file).path to { f.readBytes() } }.toList(),
+            File(file, "ComicInfo.xml").takeIf { it.exists() }?.readBytes())
+        val head = file.inputStream().use { val b = ByteArray(265); val n = it.read(b); b.copyOf(maxOf(n, 0)) }
+        fun at(i: Int) = if (i < head.size) head[i].toInt() and 0xFF else -1
+        return when {
+            at(0) == 0x50 && at(1) == 0x4B -> {
+                val entries = mutableListOf<Pair<String, () -> ByteArray>>()
+                var info: ByteArray? = null
+                ZipFile(file).use { z ->
+                    z.entries().asSequence().filter { !it.isDirectory }.forEach { e ->
+                        if (e.name.substringAfterLast('/').equals("ComicInfo.xml", true) && !isHidden(e.name)) info = info ?: z.getInputStream(e).use { it.readBytes() }
+                        else if (isPage(e.name)) { val bytes = z.getInputStream(e).use { it.readBytes() }; entries.add(e.name to { bytes }) }
+                    }
+                }
+                comicPages(dir, entries, info)
             }
+            head.size >= 262 && String(head, 257, 5, Charsets.ISO_8859_1) == "ustar" -> {
+                val entries = mutableListOf<Pair<String, () -> ByteArray>>()
+                var info: ByteArray? = null
+                Tar.forEach(file) { name, bytes ->
+                    if (name.substringAfterLast('/').equals("ComicInfo.xml", true)) info = info ?: bytes
+                    else if (isPage(name)) entries.add(name to { bytes })
+                }
+                comicPages(dir, entries, info)
+            }
+            at(0) == 0x52 && at(1) == 0x61 && at(2) == 0x72 -> BookDocument("unsupported", message = "This CBR is RAR-compressed. Libra for Android opens CBZ and CBT comics (Libra for iPhone opens CBR too). Convert it to CBZ and import it again.")
+            at(0) == 0x37 && at(1) == 0x7A -> BookDocument("unsupported", message = "This CB7 is 7-Zip-compressed. Libra for Android opens CBZ and CBT comics. Convert it to CBZ and import it again.")
+            else -> BookDocument("unsupported", message = "This comic archive could not be read.")
         }
-        if (out.isEmpty()) return BookDocument("unsupported", message = "No pages were found in this comic archive.")
-        return BookDocument("comic", images = out)
     }
 
-    private fun naturalCompare(a: String, b: String): Int {
+    private fun comicPages(dir: File, entries: List<Pair<String, () -> ByteArray>>, info: ByteArray?): BookDocument {
+        val pages = File(dir, "pages").apply { mkdirs() }
+        val out = mutableListOf<String>()
+        entries.filter { isPage(it.first) }.sortedWith { a, b -> naturalPathCompare(a.first, b.first) }.forEachIndexed { i, (path, read) ->
+            val name = "%04d.".format(i + 1) + path.substringAfterLast('.').lowercase()
+            File(pages, name).writeBytes(read())
+            out.add("pages/$name")
+        }
+        if (out.isEmpty()) return BookDocument("unsupported", message = "No pages were found in this comic archive.")
+        val ci = info?.let { ComicInfo.parse(it) }
+        return BookDocument("comic", images = out, cover = out.first(), rtl = ci?.rtl == true, title = ci?.displayTitle ?: "",
+            author = ci?.writer ?: "", language = ci?.language ?: "")
+    }
+
+    /** "page 2" before "page 10", one folder at a time; the extension does not change the order (Asabunko NaturalOrder). */
+    fun naturalPathCompare(a: String, b: String): Int {
+        val l = a.substringBeforeLast('.').split('/').filter { it.isNotEmpty() }
+        val r = b.substringBeforeLast('.').split('/').filter { it.isNotEmpty() }
+        for (i in 0 until minOf(l.size, r.size)) { val c = naturalCompare(l[i], r[i]); if (c != 0) return c }
+        if (l.size != r.size) return l.size - r.size
+        return a.compareTo(b)
+    }
+
+    fun naturalCompare(a: String, b: String): Int {
         val ra = Regex("\\d+|\\D+").findAll(a.lowercase()).map { it.value }.toList()
         val rb = Regex("\\d+|\\D+").findAll(b.lowercase()).map { it.value }.toList()
         for (i in 0 until minOf(ra.size, rb.size)) {

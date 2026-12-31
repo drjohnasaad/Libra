@@ -43,6 +43,7 @@ struct ReaderStyle: Codable, Equatable {
         ("seravek", "Seravek", "Seravek"),
         ("times", "Times New Roman", "'Times New Roman'"),
         ("newyork", "New York", "ui-serif, 'New York'"),
+        ("karla", "Karla", "'Karla', -apple-system"),
     ]
     static let arabicFonts: [(key: String, name: String, css: String)] = [
         ("original", "Original", ""),
@@ -62,6 +63,7 @@ struct ReaderStyle: Codable, Equatable {
         case "seravek": return .custom("Seravek", size: size)
         case "times": return .custom("TimesNewRomanPSMT", size: size)
         case "newyork": return .system(size: size, design: .serif)
+        case "karla": return Karla.font(size)
         case "geeza": return .custom("GeezaPro", size: size)
         case "damascus": return .custom("Damascus", size: size)
         case "alnile": return .custom("AlNile", size: size)
@@ -90,11 +92,14 @@ struct ReaderTheme {
         case ("calm", true): return ReaderTheme(key: key, name: "Calm", bg: hex(0x2A241D), fg: hex(0xE6D8C2), dim: hex(0x9B8B74), link: hex(0xF0E3CE), bold: false, fontCSS: nil)
         case ("focus", false): return ReaderTheme(key: key, name: "Focus", bg: hex(0xFBF5E6), fg: hex(0x1F1C16), dim: hex(0x8F8877), link: hex(0x2E2A22), bold: false, fontCSS: "Charter")
         case ("focus", true): return ReaderTheme(key: key, name: "Focus", bg: hex(0x191712), fg: hex(0xEFE6D0), dim: hex(0x8E8676), link: hex(0xF7EEDA), bold: false, fontCSS: "Charter")
+        // 1.4: Asabunko's warm theme: paper by day, warm charcoal at night.
+        case ("warm", false): return ReaderTheme(key: key, name: "Warm", bg: hex(0xF6F0E4), fg: hex(0x2B231C), dim: hex(0x6A5C4E), link: hex(0xB8303F), bold: false, fontCSS: nil)
+        case ("warm", true): return ReaderTheme(key: key, name: "Warm", bg: hex(0x17130F), fg: hex(0xEDE3D6), dim: hex(0xA89B8C), link: hex(0xEE6271), bold: false, fontCSS: nil)
         case (_, true): return ReaderTheme(key: "original", name: "Original", bg: .black, fg: hex(0xE8E8EA), dim: hex(0x8E8E93), link: hex(0xFFFFFF), bold: false, fontCSS: nil)
         default: return ReaderTheme(key: "original", name: "Original", bg: .white, fg: .black, dim: hex(0x8E8E93), link: hex(0x1A1A1A), bold: false, fontCSS: nil)
         }
     }
-    static let all = ["original", "quiet", "paper", "bold", "calm", "focus"]
+    static let all = ["original", "quiet", "paper", "bold", "calm", "focus", "warm"]
 }
 
 extension UIColor {
@@ -110,6 +115,12 @@ enum ReaderCSS {
 
     static func theme(_ s: ReaderStyle) -> ReaderTheme { ReaderTheme.make(s.theme, dark: s.matchSurroundings && systemDark) }
 
+    /// Karla in base64 for the web view, which runs in another process and does not see the fonts of the app (Asabunko TextStyle).
+    static let karlaFace: String = {
+        guard let url = Bundle.main.url(forResource: "Karla", withExtension: "ttf"), let data = try? Data(contentsOf: url) else { return "" }
+        return "@font-face{font-family:'Karla';src:url(data:font/ttf;base64,\(data.base64EncodedString())) format('truetype');font-weight:200 800;}"
+    }()
+
     /// Styles for one paginated page (CSS columns) or the scroll view.
     static func css(_ s: ReaderStyle, rtl: Bool, paged: Bool, columns: Int = 1) -> String {
         let t = theme(s)
@@ -123,7 +134,8 @@ enum ReaderCSS {
         let ls = String(format: "%.3fem", s.charSpacing)
         let ws = String(format: "%.3fem", s.wordSpacing)
         let align = s.justify ? "text-align:justify;-webkit-hyphens:auto;hyphens:auto;" : ""
-        var out = """
+        var out = s.font == "karla" ? karlaFace : ""
+        out += """
         html{-webkit-text-size-adjust:none;text-size-adjust:none;background:\(paged ? "transparent" : t.bg.css) !important;margin:0 !important;padding:0 !important;border:0 !important;}
         body{max-width:none !important;min-width:0 !important;box-sizing:border-box !important;background:transparent !important;color:\(t.fg.css) !important;font-size:\(s.sizePercent)% !important;line-height:\(lh) !important;letter-spacing:\(ls);word-spacing:\(ws);\(fam)\(weight)\(rtl ? "direction:rtl;" : "")margin:0 !important;word-wrap:break-word;overflow-wrap:break-word;}
         p,li,dd,blockquote{\(align)line-height:\(lh) !important;}

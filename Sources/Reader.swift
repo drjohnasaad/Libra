@@ -2,6 +2,7 @@ import SwiftUI
 import WebKit
 import PDFKit
 import AVFoundation
+import LibraCore
 
 // MARK: - Read aloud (system TTS)
 
@@ -41,8 +42,12 @@ struct ReaderHost: View {
                 if let doc {
                     Group { switch doc.kind {
                     case "flow": FlowReader(book: book, doc: doc, dir: store.preparedDir(book), find: request.find, startChapter: request.chapter)
+                    case "pdf" where book.pdfAsComic == true && request.find == nil:
+                        ComicReader(book: book) { PDFDocument(url: store.fileURL(book)).map(PageContent.pdf) }
                     case "pdf": PDFReader(book: book, url: store.fileURL(book), find: request.find, startPage: request.chapter)
-                    case "comic": ComicReader(book: book, doc: doc, dir: store.preparedDir(book))
+                    case "comic":
+                        let dir = store.preparedDir(book), images = doc.images
+                        ComicReader(book: book) { .images(images.map { PageSource.file(dir.appendingPathComponent($0)) }) }
                     default: unsupported(doc.message)
                     } }.transition(.opacity.combined(with: .scale(scale: 1.04)))
                 } else {
@@ -53,7 +58,11 @@ struct ReaderHost: View {
                             let d = await Task.detached { Formats.prepare(file: file, format: fmt, into: dir, origin: origin) }.value
                             try? await Task.sleep(nanoseconds: UIAccessibility.isReduceMotionEnabled ? 0 : 450_000_000)
                             withAnimation(.easeOut(duration: 0.35)) { doc = d }
-                            store.update(book.id) { $0.lastOpened = Date(); if d.rtl && $0.language.isEmpty { $0.language = "ar" } }
+                            store.update(book.id) {
+                                $0.lastOpened = Date()
+                                if d.kind == "comic" { if d.rtl && $0.comicMode == nil { $0.comicMode = "rightToLeft" } }
+                                else if d.rtl && $0.language.isEmpty { $0.language = "ar" }
+                            }
                         }
                 }
             } else { unsupported("This book was removed.") }
@@ -63,8 +72,8 @@ struct ReaderHost: View {
         .scaleEffect(1 - min(readerExit.offset, 300) / 3000)
         .background(Color.black.opacity(0.0001))
         .preferredColorScheme(.dark)
-        .onAppear { readerExit.dismiss = { dismiss() } }
-        .onDisappear { Speech.shared.stop() }
+        .onAppear { readerExit.dismiss = { dismiss() }; ReadingStats.start() }
+        .onDisappear { Speech.shared.stop(); ReadingStats.stop(); WidgetShelf.update(store) }
     }
 
     func unsupported(_ msg: String) -> some View {
@@ -233,39 +242,4 @@ struct BookSearchView: View {
     }
 }
 
-// MARK: - Comics (CBZ)
-
-struct ComicReader: View {
-    let book: LibraryBook
-    let doc: BookDocument
-    let dir: URL
-    @EnvironmentObject var store: LibraryStore
-    @Environment(\.dismiss) var dismiss
-    @State private var page = 0
-
-    var body: some View {
-        ZStack(alignment: .topLeading) {
-            Color.black.ignoresSafeArea()
-            TabView(selection: $page) {
-                ForEach(Array(doc.images.enumerated()), id: \.offset) { i, p in
-                    Group {
-                        if let img = UIImage(contentsOfFile: dir.appendingPathComponent(p).path) { Image(uiImage: img).resizable().scaledToFit() }
-                        else { Color.black }
-                    }.tag(i)
-                }
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .environment(\.layoutDirection, book.isRTL ? .rightToLeft : .leftToRight)
-            HStack {
-                Button { dismiss() } label: { Image(systemName: "xmark").padding(12).background(.ultraThinMaterial).clipShape(Circle()) }
-                Spacer()
-                Text("\(page + 1) / \(doc.images.count)").font(.caption).padding(8).background(.ultraThinMaterial).cornerRadius(8)
-            }.padding().foregroundColor(.white)
-        }
-        .onAppear { page = min(book.page, max(0, doc.images.count - 1)) }
-        .onChange(of: page) { p in
-            let prog = Double(p + 1) / Double(max(doc.images.count, 1))
-            store.update(book.id) { $0.page = p; $0.progress = prog; $0.lastOpened = Date() }
-        }
-    }
-}
+// MARK: - Comics: see Asa/PageReader.swift (1.4, the reader of Asabunko).
