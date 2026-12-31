@@ -58,8 +58,70 @@ final class LibraryStore: ObservableObject {
         save()
     }
 
+    // MARK: 1.3 long-press actions: favourites, delete download (keeps the entry), sizes
+
+    func isDownloaded(_ b: LibraryBook) -> Bool { FileManager.default.fileExists(atPath: fileURL(b).path) }
+    var favorites: [LibraryBook] { books.filter(\.isFavorite) }
+    var recentlyOpened: [LibraryBook] { books.filter { $0.lastOpened != nil }.sorted { ($0.lastOpened ?? .distantPast) > ($1.lastOpened ?? .distantPast) } }
+
+    func toggleFavorite(_ b: LibraryBook) {
+        update(b.id) { $0.favorite = !$0.isFavorite }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
+    nonisolated static func folderSize(_ u: URL) -> Int64 {
+        let fm = FileManager.default
+        var isDir: ObjCBool = false
+        guard fm.fileExists(atPath: u.path, isDirectory: &isDir) else { return 0 }
+        if !isDir.boolValue { return Int64((try? fm.attributesOfItem(atPath: u.path)[.size] as? NSNumber)?.int64Value ?? 0) }
+        var total: Int64 = 0
+        if let e = fm.enumerator(at: u, includingPropertiesForKeys: [.fileSizeKey]) {
+            for case let f as URL in e { total += Int64((try? f.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) }
+        }
+        return total
+    }
+    /// Bytes freed by "Delete download": the book file, its prepared pages and its search index (the cover is kept).
+    func downloadSize(_ b: LibraryBook) -> Int64 {
+        Self.folderSize(fileURL(b)) + Self.folderSize(preparedDir(b)) - Self.folderSize(preparedDir(b).appendingPathComponent("cover.jpg"))
+    }
+    static func sizeText(_ n: Int64) -> String { ByteCountFormatter.string(fromByteCount: n, countStyle: .file) }
+
+    /// Removes the downloaded file from the device but keeps the book on the shelf (title, cover, progress, notes).
+    func deleteDownload(_ b: LibraryBook) {
+        let fm = FileManager.default
+        try? fm.removeItem(at: fileURL(b))
+        let dir = preparedDir(b)
+        if let items = try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) {
+            for i in items where i.lastPathComponent != "cover.jpg" { try? fm.removeItem(at: i) }
+        }
+        DeepMine.removeIndex(b)
+        objectWillChange.send()
+        save()
+    }
+
+    /// Opening a book whose download was deleted: fetch it again from where it came from, or search for it.
+    private func reacquire(_ b: LibraryBook, find: String?, chapter: Int?) {
+        Task {
+            if let u = URL(string: b.origin), u.scheme?.hasPrefix("http") == true, let (tmp, mime) = try? await fetch(u, key: b.id),
+               let fmt = Self.sniff(tmp, claimed: b.format, mime: mime) {
+                downloads[b.id] = nil
+                let dest = fileURL(b)
+                try? FileManager.default.removeItem(at: dest)
+                if (try? FileManager.default.moveItem(at: tmp, to: dest)) != nil {
+                    update(b.id) { $0.format = fmt }
+                    open(b, find: find, chapter: chapter)
+                    return
+                }
+            }
+            downloads[b.id] = nil
+            lastError = "“\(b.title)” was removed from this iPhone. Libra is searching for it again: tap its download icon to get it back (your place and notes are kept)."
+            Router.shared.search(b.title)
+        }
+    }
+
     /// Opens the reader; a sheet that is showing (book details, browser) is closed first so the reader can appear.
     func open(_ b: LibraryBook, find: String? = nil, chapter: Int? = nil) {
+        guard isDownloaded(b) else { reacquire(b, find: find, chapter: chapter); return }
         let r = ReadRequest(bookID: b.id, find: find, chapter: chapter)
         if Router.shared.sheet != nil {
             Router.shared.sheet = nil
@@ -70,7 +132,7 @@ final class LibraryStore: ObservableObject {
     // MARK: Downloads from catalogs
 
     func download(_ c: CatalogBook, file preferred: BookFile? = nil, openWhenDone: Bool = true) async {
-        if let have = has(c) { if openWhenDone { open(have) }; return }
+        if let have = has(c), isDownloaded(have) { if openWhenDone { open(have) }; return }
         downloads[c.id] = 0
         defer { downloads[c.id] = nil }
         var candidates: [BookFile] = preferred.map { [$0] } ?? []
@@ -100,6 +162,16 @@ final class LibraryStore: ObservableObject {
         let dest = booksDir.appendingPathComponent(name)
         try? FileManager.default.removeItem(at: dest)
         do { try FileManager.default.moveItem(at: temp, to: dest) } catch { lastError = error.localizedDescription; return }
+        // 1.3: a book whose download was deleted keeps its shelf entry (progress, notes, favourite); only the file comes back.
+        if let i = books.firstIndex(where: { $0.id == c.id }) {
+            if books[i].fileName != name { try? FileManager.default.removeItem(at: fileURL(books[i])) }
+            books[i].fileName = name; books[i].format = format
+            save()
+            let b = books[i]
+            afterAdd(b)
+            if openWhenDone { open(b) }
+            return
+        }
         let b = LibraryBook(id: c.id, title: c.title, author: c.author, source: c.source, format: format, fileName: name, coverURL: c.coverURL,
                             language: c.language, license: c.license, origin: (c.pageURL ?? c.files.first?.url)?.absoluteString ?? "")
         books.insert(b, at: 0)

@@ -160,8 +160,9 @@ fun App() {
             BrowserScreen(u, n) { Nav.browser = null }
         }
         if (reading != null) {
+            // Back closes the reader (panels and sheets inside it handle Back first).
             BackHandler { LibraryStore.reading = null; Speech.stop() }
-            ReaderScreen(reading) { LibraryStore.reading = null; Speech.stop() }
+            androidx.compose.runtime.key(reading.nonce) { ReaderScreen(reading) { LibraryStore.reading = null; Speech.stop() } }
         }
         Updates.available?.let { r -> if (reading == null) UpdateBanner(r, Modifier.align(Alignment.TopCenter)) }
         LibraryStore.lastError?.let { msg ->
@@ -169,8 +170,7 @@ fun App() {
                 title = { Text("Libra") }, text = { Text(msg) })
         }
     }
-    // A book opened from details or the browser closes those screens underneath the reader.
-    LaunchedEffect(reading) { if (reading != null) { Nav.detail = null; Nav.browser = null; Nav.webSearch = null } }
+    // 1.3: the screen a book was opened from (details, search results, shelf) stays underneath the reader, so closing it returns there.
 }
 
 /** "Libra X.Y is available" card: Update (downloads the APK and opens the installer), Later (3 days), Skip this version. */

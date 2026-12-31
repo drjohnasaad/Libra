@@ -30,6 +30,28 @@ final class CurlPagerController: UIViewController, UIPageViewControllerDataSourc
     private var backgroundForPages: UIColor { turnStyle == "curl" ? UIColor(white: 0.05, alpha: 1) : pageColor }
     private var turning = false
     private let haptics = UIImpactFeedbackGenerator(style: .soft)
+    /// 1.3: soft page-turn sound (off by default, Themes & Settings).
+    var playSound = false
+    /// 1.3: swipe down on the page to close the book (offset while dragging, ended).
+    var onPull: ((CGFloat, Bool) -> Void)?
+    private var pull: UIPanGestureRecognizer?
+
+    /// 1.3 clipped-page fix: page layout uses the largest safe-area insets seen for the current size, never the transient
+    /// zero insets a page gets while UIPageViewController is curling it (which re-laid the page out mid-turn and cut it off).
+    private(set) var stableInsets: UIEdgeInsets = .zero
+    private var insetsSize: CGSize = .zero
+    private func refreshInsets() {
+        let s = view.window?.safeAreaInsets ?? view.safeAreaInsets
+        var n = stableInsets
+        if view.bounds.size != insetsSize { insetsSize = view.bounds.size; n = s }
+        else { n = UIEdgeInsets(top: max(n.top, s.top), left: max(n.left, s.left), bottom: max(n.bottom, s.bottom), right: max(n.right, s.right)) }
+        if n != stableInsets {
+            stableInsets = n
+            visible.forEach { $0.view.setNeedsLayout() }
+        }
+    }
+    override func viewSafeAreaInsetsDidChange() { super.viewSafeAreaInsetsDidChange(); refreshInsets() }
+    override func viewDidLayoutSubviews() { super.viewDidLayoutSubviews(); refreshInsets() }
 
     /// Swap "after/before" when the visual direction is reversed (right-to-left slide / two-page curl).
     private var swapped: Bool { rtl && (turnStyle != "curl" || twoUp) }
@@ -59,6 +81,7 @@ final class CurlPagerController: UIViewController, UIPageViewControllerDataSourc
         // Our own taps (edges turn, centre shows chrome); the curl's own edge taps are switched off so a tap never turns twice.
         for g in p.gestureRecognizers where g is UITapGestureRecognizer { g.isEnabled = false }
         for g in p.gestureRecognizers { g.delegate = self }
+        if let pull { for g in p.gestureRecognizers where g is UIPanGestureRecognizer { g.require(toFail: pull) } }
         if style == "fade" {
             for d in [UISwipeGestureRecognizer.Direction.left, .right] {
                 let s = UISwipeGestureRecognizer(target: self, action: #selector(swiped(_:)))
@@ -75,6 +98,20 @@ final class CurlPagerController: UIViewController, UIPageViewControllerDataSourc
         tap.delegate = self
         tap.cancelsTouchesInView = false
         view.addGestureRecognizer(tap)
+        let pan = UIPanGestureRecognizer(target: self, action: #selector(pulled(_:)))
+        pan.delegate = self
+        view.addGestureRecognizer(pan)
+        pull = pan
+    }
+
+    @objc private func pulled(_ g: UIPanGestureRecognizer) {
+        let y = max(0, g.translation(in: view).y)
+        switch g.state {
+        case .changed: onPull?(y, false)
+        case .ended: onPull?(g.velocity(in: view).y > 900 ? max(y, 200) : y, true)
+        case .cancelled, .failed: onPull?(0, true)
+        default: break
+        }
     }
 
     // Show a page (and its facing page in a spread).
@@ -106,6 +143,7 @@ final class CurlPagerController: UIViewController, UIPageViewControllerDataSourc
         guard var t = target else { return }
         if twoUp && !forward { t = src.page(before: t) ?? t }
         haptics.impactOccurred(intensity: 0.5)
+        if playSound && turnStyle != "fade" { PageSound.shared.play() }
         show(t, animated: true, forward: forward)
     }
 
@@ -129,7 +167,7 @@ final class CurlPagerController: UIViewController, UIPageViewControllerDataSourc
         source?.willTurn(visible + pending)
     }
     func pageViewController(_ p: UIPageViewController, didFinishAnimating finished: Bool, previousViewControllers: [UIViewController], transitionCompleted completed: Bool) {
-        if completed { haptics.impactOccurred(intensity: 0.45) }
+        if completed { haptics.impactOccurred(intensity: 0.45); if playSound && turnStyle == "curl" { PageSound.shared.play() } }
         settle()
     }
 
@@ -138,6 +176,12 @@ final class CurlPagerController: UIViewController, UIPageViewControllerDataSourc
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { g is UITapGestureRecognizer || other is UITapGestureRecognizer }
     func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
         if g is UITapGestureRecognizer { return true }
+        if g === pull {
+            // Only a clearly downward drag closes the book; sideways drags turn pages.
+            guard onPull != nil, !(source?.turningBlocked ?? false), let p = g as? UIPanGestureRecognizer else { return false }
+            let v = p.velocity(in: view)
+            return v.y > 0 && v.y > abs(v.x) * 1.8
+        }
         return !(source?.turningBlocked ?? false)
     }
 
@@ -171,10 +215,14 @@ struct CurlPagerView: UIViewControllerRepresentable {
     let source: CurlSource
     let initial: () -> UIViewController
     let onMake: (CurlPagerController) -> Void
+    var sound = false
+    var onPull: ((CGFloat, Bool) -> Void)? = nil
 
     func makeUIViewController(context: Context) -> CurlPagerController {
         let c = CurlPagerController()
         c.source = source
+        c.playSound = sound
+        c.onPull = onPull
         _ = c.view
         c.pageColor = config.pageColor
         c.configure(style: config.style, twoUp: config.twoUp, rtl: config.rtl, initial: initial())
@@ -184,6 +232,8 @@ struct CurlPagerView: UIViewControllerRepresentable {
     }
     func updateUIViewController(_ c: CurlPagerController, context: Context) {
         c.source = source
+        c.playSound = sound
+        c.onPull = onPull
         guard context.coordinator.last != config else { return }
         context.coordinator.last = config
         c.pageColor = config.pageColor

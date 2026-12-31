@@ -81,6 +81,8 @@ data class LibraryBook(
     val progress: Double = 0.0,
     val bookmarks: List<Bookmark> = emptyList(),
     val highlights: List<Highlight> = emptyList(),
+    /** 1.3: heart from the long-press menu. */
+    val favorite: Boolean = false,
 ) {
     val isRtl: Boolean get() = language.startsWith("ar") || TextTools.looksArabic(title)
 }

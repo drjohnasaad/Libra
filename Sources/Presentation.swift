@@ -97,6 +97,7 @@ struct ContinueCard: View {
             .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.white.opacity(0.1), lineWidth: 1))
         }
         .buttonStyle(BookPressStyle())
+        .libraryBookMenu(book)
         .onAppear { cover.load(store.coverURL(book)) }
     }
 }

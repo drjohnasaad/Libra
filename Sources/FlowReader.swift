@@ -13,6 +13,7 @@ struct FlowReader: View {
     var startChapter: Int?
 
     @EnvironmentObject var store: LibraryStore
+    @EnvironmentObject var readerExit: ReaderExit
     @Environment(\.dismiss) var dismiss
     @ObservedObject private var speech = Speech.shared
     @StateObject private var holder = FlowHolder()
@@ -28,7 +29,9 @@ struct FlowReader: View {
     @State private var scrollChapter = 0
     @State private var scrollFraction = 0.0
     @State private var size: CGSize = .zero
-    @State private var originalBrightness = Double(UIScreen.main.brightness)
+    @State private var leftDrawer = false
+    @State private var rightDrawer = false
+    @State private var lookupText: String?
 
     enum Sheet: String, Identifiable { case toc, marks, style, search, mine; var id: String { rawValue } }
 
@@ -50,6 +53,12 @@ struct FlowReader: View {
                     if chrome { bottomBar.transition(.opacity) }
                 }
                 if let toast { Text(toast).font(.callout.bold()).padding(12).background(.ultraThinMaterial).cornerRadius(12).transition(.opacity) }
+                if !chrome { pullStrip }
+                DrawerOverlay(left: $leftDrawer, right: $rightDrawer, edgesEnabled: !flow.selectionActive) {
+                    ContentsDrawer(title: book.title, toc: tocRows, bookmarks: bookmarkRows, highlights: highlightRows) { leftDrawer = false }
+                } rightContent: {
+                    LibraryDrawer(book: current, onOpen: { b in switchBook(b) }, onCatalog: { c in showCatalog(c) }) { rightDrawer = false }
+                }
             }
             .onAppear { size = geo.size }
             .onChange(of: geo.size) { s in size = s }
@@ -58,9 +67,12 @@ struct FlowReader: View {
         .persistentSystemOverlays(chrome ? .automatic : .hidden)
         .animation(UIAccessibility.isReduceMotionEnabled ? nil : .easeInOut(duration: 0.2), value: chrome)
         .onAppear(perform: setup)
-        .onDisappear { UIScreen.main.brightness = CGFloat(originalBrightness); Speech.shared.stop() }
-        .onChange(of: style) { s in s.save(); flow.restyle(s); if s.turn == "scroll" { restyleScroll() } }
+        .onDisappear { saveNow(); ReaderScreenLock.end(); Speech.shared.stop() }
+        .onChange(of: style) { s in s.save(); flow.restyle(s); ReaderScreenLock.apply(s); if s.turn == "scroll" { restyleScroll() } }
         .sheet(item: $sheet) { s in sheetView(s).preferredColorScheme(.dark) }
+        .sheet(isPresented: Binding(get: { lookupText != nil }, set: { if !$0 { lookupText = nil } })) {
+            WordLookupSheet(text: lookupText ?? "").presentationDetents([.medium, .large]).preferredColorScheme(.dark)
+        }
         .modifier(TranslateModifier(text: $translateText))
         .alert("Note", isPresented: $showNote) {
             TextField("Your note", text: $noteDraft)
@@ -76,7 +88,7 @@ struct FlowReader: View {
             let ch = min(max(0, startChapter ?? book.chapter), doc.chapters.count - 1)
             if let f = find, !f.isEmpty { return flow.makePage(chapter: ch, page: 0, find: f) }
             return flow.makePage(chapter: ch, page: 0, fraction: startChapter == nil ? book.fraction : 0)
-        }, onMake: { c in flow.pager = c })
+        }, onMake: { c in flow.pager = c }, sound: style.pageSound ?? false, onPull: { y, ended in readerExit.pull(y, ended: ended) })
         .ignoresSafeArea()
     }
 
@@ -100,7 +112,7 @@ struct FlowReader: View {
     // MARK: Setup
 
     func setup() {
-        if let b = style.brightness { UIScreen.main.brightness = CGFloat(b) }
+        ReaderScreenLock.begin(style)
         scrollChapter = min(max(0, startChapter ?? book.chapter), doc.chapters.count - 1)
         scrollFraction = startChapter == nil ? book.fraction : 0
         let f = flow
@@ -109,7 +121,8 @@ struct FlowReader: View {
         f.onMoved = { c, frac in save(c, frac) }
         f.onHighlight = { c, t, n in addHighlight(c, t, note: n ?? "", alreadyMarked: true) }
         f.onNoteRequest = { c, t in noteFor = (c, t); noteDraft = ""; showNote = true }
-        f.onTranslate = { t in translateText = t }
+        f.onTranslate = { t in if WordLookup.isWordLike(t) { lookupText = t } else { translateText = t } }
+        f.onDefine = { t in if WordLookup.isWordLike(t) { lookupText = t } else { translateText = t } }
         f.onShareQuote = { t in shareQuote(t) }
     }
 
@@ -123,8 +136,9 @@ struct FlowReader: View {
         switch a {
         case .highlight: addHighlight(chapter, text); web.js("libra.mark(\(WebController.q(text)), 'libra-hl', false)")
         case .note: noteFor = (chapter, text); noteDraft = ""; showNote = true
-        case .translate: translateText = text
+        case .translate: if WordLookup.isWordLike(text) { lookupText = text } else { translateText = text }
         case .share: shareQuote(text)
+        case .define: if WordLookup.isWordLike(text) { lookupText = text } else { translateText = text }
         }
     }
 
@@ -165,16 +179,21 @@ struct FlowReader: View {
     // MARK: Chrome
 
     var topBar: some View {
-        HStack(spacing: 18) {
-            Button { dismiss() } label: { Image(systemName: "xmark").font(.body.weight(.semibold)) }.accessibilityLabel("Close book")
-            Button { sheet = .toc } label: { Image(systemName: "list.bullet") }.accessibilityLabel("Contents")
+        HStack(spacing: 16) {
+            Button { dismiss() } label: {
+                Image(systemName: "chevron.backward").font(.title3.weight(.semibold)).frame(minWidth: 30, minHeight: 30).contentShape(Rectangle())
+            }.accessibilityLabel("Close book")
+            Button { chrome = false; leftDrawer = true } label: { Image(systemName: "list.bullet") }.accessibilityLabel("Contents")
             Spacer()
             Text(book.title).font(.subheadline.weight(.semibold)).lineLimit(1)
             Spacer()
+            Button { chrome = false; rightDrawer = true } label: { Image(systemName: "books.vertical") }.accessibilityLabel("Library drawer")
             Button { sheet = .style } label: { Text("Aa").font(.body.weight(.semibold)) }.accessibilityLabel("Themes and settings")
             Button { sheet = .search } label: { Image(systemName: "magnifyingglass") }
             Button { toggleBookmark() } label: { Image(systemName: bookmarked ? "bookmark.fill" : "bookmark") }
             Menu {
+                Button { exitTo(2) } label: { Label("Go to Library", systemImage: "books.vertical") }
+                Button { exitTo(1) } label: { Label("Go to Search", systemImage: "magnifyingglass") }
                 Button { sheet = .marks } label: { Label("Bookmarks & highlights", systemImage: "bookmark.fill") }
                 ShareMenuItems(book: current, chapterTitles: doc.chapters.map(\.title))
                 Button { translatePage() } label: { Label("Translate page", systemImage: "character.bubble") }.disabled(!Translate.available)
@@ -186,6 +205,58 @@ struct FlowReader: View {
         .padding(.horizontal, 18).padding(.vertical, 12)
         .background(.ultraThinMaterial)
         .environment(\.colorScheme, .dark)
+        .gesture(DragGesture(minimumDistance: 12).onChanged { v in readerExit.pull(v.translation.height, ended: false) }.onEnded { v in readerExit.pull(v.translation.height, ended: true) })
+    }
+
+    /// Swipe down from the top of the page to close the book (works in every page-turn mode).
+    var pullStrip: some View {
+        VStack {
+            Color.clear.frame(height: 44).frame(maxWidth: .infinity).contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 12).onChanged { v in readerExit.pull(v.translation.height, ended: false) }.onEnded { v in readerExit.pull(v.translation.height, ended: true) })
+            Spacer()
+        }
+    }
+
+    func exitTo(_ tab: Int) { saveNow(); Router.shared.tab = tab; dismiss() }
+
+    func saveNow() {
+        if style.turn == "scroll" { save(scrollChapter, scrollFraction) }
+        else if let p = flow.visiblePage, !p.isBlank { save(p.chapter, p.fraction) }
+    }
+
+    /// Another book from the Library drawer: close this one, then open that one.
+    func switchBook(_ b: LibraryBook) {
+        rightDrawer = false
+        saveNow()
+        store.reading = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { store.open(b) }
+    }
+    func showCatalog(_ c: CatalogBook) {
+        rightDrawer = false
+        saveNow()
+        dismiss()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { Router.shared.show(c) }
+    }
+
+    var tocRows: [DrawerRow] {
+        let cur = chapter
+        let currentEntry = doc.toc.lastIndex(where: { $0.chapter <= cur })
+        return doc.toc.enumerated().map { i, t in
+            DrawerRow(id: "t\(i)", title: t.title.isEmpty ? "Section \(t.chapter + 1)" : t.title, level: t.level, current: i == currentEntry) {
+                leftDrawer = false; go(chapter: t.chapter)
+            }
+        }
+    }
+    var bookmarkRows: [DrawerRow] {
+        current.bookmarks.map { m in
+            DrawerRow(id: m.id.uuidString, title: m.label, subtitle: m.date.formatted(date: .abbreviated, time: .omitted)) { leftDrawer = false; go(chapter: m.chapter, fraction: m.fraction) }
+        }
+    }
+    var highlightRows: [DrawerRow] {
+        current.highlights.map { h in
+            DrawerRow(id: h.id.uuidString, title: h.text, subtitle: (h.note.isEmpty ? "" : "✎ \(h.note) · ") + (doc.chapters.indices.contains(h.chapter) ? flow.chapterTitle(h.chapter) : ""),
+                      color: HighlightColors.color(h.color)) { leftDrawer = false; go(chapter: h.chapter, find: h.text) }
+        }
     }
 
     var bottomBar: some View {
@@ -197,10 +268,22 @@ struct FlowReader: View {
                     .environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight)
             }
             Text(statusText).font(.caption).foregroundColor(.white.opacity(0.75)).monospacedDigit()
+            HStack {
+                quick("books.vertical", "Library") { exitTo(2) }
+                quick("magnifyingglass", "Search") { exitTo(1) }
+                quick("list.bullet", "Contents") { chrome = false; leftDrawer = true }
+                quick("textformat.size", "Aa") { sheet = .style }
+            }.padding(.top, 2)
         }
         .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 14)
         .background(.ultraThinMaterial)
         .environment(\.colorScheme, .dark)
+    }
+
+    func quick(_ icon: String, _ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 3) { Image(systemName: icon).font(.body); Text(title).font(.caption2) }.frame(maxWidth: .infinity)
+        }.foregroundColor(.white).accessibilityLabel(title)
     }
 
     var statusText: String {

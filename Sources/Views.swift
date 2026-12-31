@@ -146,11 +146,10 @@ struct LibraryTile: View {
             }
         }
         .buttonStyle(BookPressStyle())
-        .contextMenu {
-            Button { Router.shared.sheet = .detail(Work.from(book)) } label: { Label("Details", systemImage: "info.circle") }
-            ShareMenuItems(book: book)
-            Button(role: .destructive) { store.remove(book) } label: { Label("Remove from Libra", systemImage: "trash") }
+        .overlay(alignment: .topTrailing) {
+            if book.isFavorite { Image(systemName: "heart.fill").font(.caption).foregroundColor(.white).padding(5).background(Circle().fill(Color.black.opacity(0.55))).padding(4) }
         }
+        .libraryBookMenu(book)
     }
 }
 
@@ -407,6 +406,7 @@ struct SearchView: View {
 struct MyShelfView: View {
     @EnvironmentObject var store: LibraryStore
     @AppStorage("shelfStyle") private var style = "shelf"
+    @AppStorage("shelfFilter") private var filter = "all"     // all · favorites · downloaded
     @State private var importing = false
     @State private var addLink = false
     @State private var link = ""
@@ -416,6 +416,17 @@ struct MyShelfView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Picker("View", selection: $style) { Text("Shelf").tag("shelf"); Text("Grid").tag("grid") }.pickerStyle(.segmented).padding(.horizontal)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            filterChip("all", "All · الكل", "books.vertical")
+                            filterChip("favorites", "Favorites · المفضلة", "heart.fill")
+                            filterChip("downloaded", "Downloaded", "arrow.down.circle")
+                        }.padding(.horizontal)
+                    }
+                    if !store.books.isEmpty && shown.isEmpty {
+                        Text(filter == "favorites" ? "No favorites yet. Long-press a book and tap Add to Favorites." : "No downloaded books on this iPhone.")
+                            .foregroundColor(Theme.dim).frame(maxWidth: .infinity).padding(30)
+                    }
                     if store.books.isEmpty {
                         VStack(spacing: 12) {
                             Image(systemName: "books.vertical").font(.system(size: 48)).foregroundColor(Theme.dim)
@@ -423,7 +434,7 @@ struct MyShelfView: View {
                         }.frame(maxWidth: .infinity).padding(40)
                     } else if style == "grid" {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 14)], spacing: 18) {
-                            ForEach(store.books) { LibraryTile(book: $0, width: 104) }
+                            ForEach(shown) { LibraryTile(book: $0, width: 104) }
                         }.padding(.horizontal)
                     } else { woodenShelf }
                 }.padding(.vertical)
@@ -450,6 +461,23 @@ struct MyShelfView: View {
         .navigationViewStyle(.stack)
     }
 
+    var shown: [LibraryBook] {
+        switch filter {
+        case "favorites": return store.favorites
+        case "downloaded": return store.books.filter { store.isDownloaded($0) }
+        default: return store.books
+        }
+    }
+
+    func filterChip(_ key: String, _ title: String, _ icon: String) -> some View {
+        Button { withAnimation { filter = key } } label: {
+            Label(title, systemImage: icon).font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .foregroundColor(filter == key ? .black : .white)
+                .background(Capsule().fill(filter == key ? Color.white : Color.white.opacity(0.1)))
+        }.buttonStyle(.plain)
+    }
+
     static var types: [UTType] {
         var t: [UTType] = [.epub, .pdf, .plainText, .html, .zip, .data]
         for e in ["fb2", "mobi", "azw3", "azw", "cbz", "cbr", "docx", "djvu"] { if let x = UTType(filenameExtension: e) { t.append(x) } }
@@ -457,7 +485,8 @@ struct MyShelfView: View {
     }
 
     var woodenShelf: some View {
-        let rows = stride(from: 0, to: store.books.count, by: 3).map { Array(store.books[$0..<min($0 + 3, store.books.count)]) }
+        let list = shown
+        let rows = stride(from: 0, to: list.count, by: 3).map { Array(list[$0..<min($0 + 3, list.count)]) }
         return VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 VStack(spacing: 0) {
@@ -465,11 +494,10 @@ struct MyShelfView: View {
                         ForEach(row) { b in
                             Button { store.open(b) } label: { CoverView(title: b.title, author: b.author, url: store.coverURL(b), width: 92, badge: (b.format, 0), progress: b.progress) }
                                 .buttonStyle(BookPressStyle())
-                                .contextMenu {
-                                    Button { Router.shared.sheet = .detail(Work.from(b)) } label: { Label("Details", systemImage: "info.circle") }
-                                    ShareMenuItems(book: b)
-                                    Button(role: .destructive) { store.remove(b) } label: { Label("Remove", systemImage: "trash") }
+                                .overlay(alignment: .topTrailing) {
+                                    if b.isFavorite { Image(systemName: "heart.fill").font(.caption2).foregroundColor(.white).padding(4).background(Circle().fill(Color.black.opacity(0.55))).padding(3) }
                                 }
+                                .libraryBookMenu(b)
                         }
                         Spacer(minLength: 0)
                     }.padding(.horizontal, 22).padding(.top, 18)

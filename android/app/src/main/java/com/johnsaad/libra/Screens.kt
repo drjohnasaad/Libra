@@ -39,6 +39,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -98,11 +99,13 @@ fun Cover(title: String, author: String, url: String?, width: Dp = 110.dp, progr
 /** "Continue reading" card: cover, percent and time left. */
 @Composable
 fun ContinueCard(b: LibraryBook) {
+    var menu by remember { mutableStateOf(false) }
+    if (menu) BookMenuSheet(b) { menu = false }
     val info = BookInfoStore.info(b.id)
     val left = info?.wordCount?.let { w -> val m = (w * (1 - b.progress) / 230).toInt(); if (m < 60) "${maxOf(1, m)} min left" else "${m / 60} h ${m % 60} min left" }
     Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
         .background(Brush.linearGradient(listOf(Color(0xFF2A2A30), Color(0xFF141416)))).border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(18.dp))
-        .clickable { LibraryStore.open(b) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        .bookPress(b) { menu = true }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Cover(b.title, b.author, coverOf(b), 84.dp)
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
             Text("Continue reading · تابع القراءة", color = Dim, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -124,19 +127,15 @@ fun BookTile(b: CatalogBook) = BookTileV2(b)
 @Composable
 fun LibraryTile(b: LibraryBook, width: Dp = 110.dp) {
     var menu by remember { mutableStateOf(false) }
-    val ctxOf = LocalContext.current
-    Column(Modifier.width(width).combinedClickable(onClick = { LibraryStore.open(b) }, onLongClick = { menu = true })) {
-        BadgedCover(b.title, b.author, coverOf(b), width, b.format to 0, b.progress)
+    Column(Modifier.width(width).bookPress(b) { menu = true }) {
+        Box {
+            BadgedCover(b.title, b.author, coverOf(b), width, b.format to 0, b.progress)
+            if (b.favorite) Icon(Icons.Filled.Favorite, "Favorite", tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(18.dp).clip(CircleShape).background(Color(0x8C000000)).padding(3.dp))
+        }
         if (b.progress > 0) Text("${(b.progress * 100).toInt()}%", fontSize = 10.sp, color = Dim)
         Text(b.title, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = Color.White)
-        DropdownMenu(menu, { menu = false }) {
-            DropdownMenuItem(text = { Text("Details") }, onClick = { menu = false; Nav.detail = workFrom(b) })
-            DropdownMenuItem(text = { Text("Share file / Open in…") }, onClick = { menu = false; Share.file(ctxOf, b) })
-            DropdownMenuItem(text = { Text("Share link") }, onClick = { menu = false; Share.link(ctxOf, b.title, b.author, b.origin) })
-            if (b.highlights.isNotEmpty()) DropdownMenuItem(text = { Text("Export highlights & notes") }, onClick = { menu = false; Share.highlights(ctxOf, b) })
-            DropdownMenuItem(text = { Text("Remove from Libra") }, onClick = { menu = false; LibraryStore.remove(b) })
-        }
     }
+    if (menu) BookMenuSheet(b) { menu = false }
 }
 
 @Composable
@@ -256,14 +255,15 @@ fun DiscoverScreen() {
 
 @Composable
 fun SearchScreen() {
-    var q by remember { mutableStateOf(Nav.searchQuery) }
-    var works by remember { mutableStateOf<List<Work>>(emptyList()) }
-    val all = remember { mutableListOf<CatalogBook>() }
-    var searched by remember { mutableStateOf(false) }
-    var worldOnly by remember { mutableStateOf(false) }
-    var isbnNote by remember { mutableStateOf("") }
-    val progress = remember { SearchProgress() }
-    val scope = rememberCoroutineScope()
+    // 1.3: the query, results and scroll position live outside the screen, so closing a book (or switching tabs) comes back to them unchanged.
+    var q by SearchState.q
+    var works by SearchState.works
+    val all = SearchState.all
+    var searched by SearchState.searched
+    var worldOnly by SearchState.worldOnly
+    var isbnNote by SearchState.isbnNote
+    val progress = SearchState.progress
+    val scope = LibraryStore.scope
     fun run() {
         val query = q.trim(); if (query.isEmpty()) return
         progress.reset(); searched = true; works = emptyList(); all.clear(); isbnNote = ""
@@ -290,7 +290,7 @@ fun SearchScreen() {
             }
         }
     }
-    LaunchedEffect(Nav.searchTrigger) { if (Nav.searchQuery.isNotEmpty()) { q = Nav.searchQuery; run() } }
+    LaunchedEffect(Nav.searchTrigger) { if (Nav.searchQuery.isNotEmpty() && Nav.searchTrigger != SearchState.handledTrigger) { SearchState.handledTrigger = Nav.searchTrigger; q = Nav.searchQuery; run() } }
     val shown = if (worldOnly) works.filter { w -> w.books.any { it.source.isWorldLibrary } } else works
     Column(Modifier.fillMaxSize().background(Bg)) {
         OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().padding(12.dp), singleLine = true, placeholder = { Text("Title, author, subject or ISBN · عنوان أو مؤلف") },
@@ -305,7 +305,7 @@ fun SearchScreen() {
             if (isbnNote.isNotEmpty()) Text(isbnNote, color = Dim, fontSize = 12.sp)
         }
         if (searched && !progress.running && works.isEmpty()) Text("Nothing found in the free catalogs. Try another spelling, the web search on a book's page, or the web libraries on Discover.", color = Dim, modifier = Modifier.padding(16.dp))
-        LazyColumn {
+        LazyColumn(state = SearchState.list) {
             items(shown, key = { it.id }) { w ->
                 Row(Modifier.fillMaxWidth().animateItemPlacement().clickable { Nav.detail = w }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Cover(w.title, w.author, w.cover ?: BookInfoStore.info(w.books[0].id)?.cover, 54.dp)
@@ -328,6 +328,18 @@ fun SearchScreen() {
     }
 }
 
+object SearchState {
+    val q = mutableStateOf(Nav.searchQuery)
+    val works = mutableStateOf<List<Work>>(emptyList())
+    val all = mutableListOf<CatalogBook>()
+    val searched = mutableStateOf(false)
+    val worldOnly = mutableStateOf(false)
+    val isbnNote = mutableStateOf("")
+    val progress = SearchProgress()
+    val list = androidx.compose.foundation.lazy.LazyListState()
+    var handledTrigger = 0
+}
+
 // MARK: My Shelf
 
 @Composable
@@ -335,6 +347,8 @@ fun ShelfScreen() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var style by remember { mutableStateOf(LibraryStore.prefStr("shelfStyle", "shelf")) }
+    var filter by remember { mutableStateOf(LibraryStore.prefStr("shelfFilter", "all")) }
+    var menuFor by remember { mutableStateOf<LibraryBook?>(null) }
     var addLink by remember { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         uris.forEach { u -> scope.launch { LibraryStore.importUri(ctx, u) } }
@@ -350,22 +364,33 @@ fun ShelfScreen() {
                 SegmentedButton(selected = style == k, onClick = { style = k; LibraryStore.setPrefStr("shelfStyle", k) }, shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(l) }
             }
         }
-        val books = LibraryStore.books
-        if (books.isEmpty()) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("all" to "All · الكل", "favorites" to "♥ Favorites", "downloaded" to "Downloaded").forEach { (k, l) ->
+                FilterChip(filter == k, { filter = k; LibraryStore.setPrefStr("shelfFilter", k) }, label = { Text(l) })
+            }
+        }
+        val all = LibraryStore.books
+        val books = when (filter) { "favorites" -> all.filter { it.favorite }; "downloaded" -> all.filter { LibraryStore.isDownloaded(it) }; else -> all.toList() }
+        if (all.isNotEmpty() && books.isEmpty()) Text(if (filter == "favorites") "No favorites yet. Long-press a book and tap Add to Favorites." else "No downloaded books on this phone.",
+            color = Dim, modifier = Modifier.padding(24.dp))
+        if (all.isEmpty()) {
             Column(Modifier.fillMaxSize().padding(40.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Icon(Icons.Filled.MenuBook, null, tint = Dim, modifier = Modifier.size(48.dp))
                 Text("Your shelf is empty. Download a book from Discover or Search, or import a file.", color = Dim, textAlign = TextAlign.Center)
             }
         } else if (style == "grid") {
-            LazyVerticalGrid(GridCells.Adaptive(104.dp), contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            LazyVerticalGrid(GridCells.Adaptive(104.dp), state = ShelfState.grid, contentPadding = PaddingValues(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 items(books, key = { it.id }) { LibraryTile(it, 104.dp) }
             }
         } else {
-            LazyColumn(Modifier.padding(16.dp).clip(RoundedCornerShape(10.dp))) {
+            LazyColumn(Modifier.padding(16.dp).clip(RoundedCornerShape(10.dp)), state = ShelfState.shelf) {
                 items(books.chunked(3)) { row ->
                     Column(Modifier.background(Brush.verticalGradient(listOf(Color(0xFF402917), Color(0xFF2E1C0F))))) {
                         Row(Modifier.padding(start = 20.dp, top = 18.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.Bottom) {
-                            row.forEach { b -> Box(Modifier.combinedClickable(onClick = { LibraryStore.open(b) }, onLongClick = { Nav.detail = workFrom(b) })) { BadgedCover(b.title, b.author, coverOf(b), 92.dp, b.format to 0, b.progress) } }
+                            row.forEach { b -> Box(Modifier.bookPress(b) { menuFor = b }) {
+                                BadgedCover(b.title, b.author, coverOf(b), 92.dp, b.format to 0, b.progress)
+                                if (b.favorite) Icon(Icons.Filled.Favorite, "Favorite", tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(3.dp).size(16.dp).clip(CircleShape).background(Color(0x8C000000)).padding(3.dp))
+                            } }
                         }
                         Box(Modifier.fillMaxWidth().height(16.dp).shadow(4.dp).background(Brush.verticalGradient(listOf(Color(0xFF8C5C33), Color(0xFF5C381C)))))
                     }
@@ -374,6 +399,13 @@ fun ShelfScreen() {
         }
     }
     if (addLink) AddByLinkDialog { addLink = false }
+    menuFor?.let { b -> BookMenuSheet(b) { menuFor = null } }
+}
+
+/** 1.3: shelf scroll positions survive opening a book and switching tabs. */
+object ShelfState {
+    val grid = androidx.compose.foundation.lazy.grid.LazyGridState()
+    val shelf = androidx.compose.foundation.lazy.LazyListState()
 }
 
 // MARK: Deep mine

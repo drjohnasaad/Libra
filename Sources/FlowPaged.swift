@@ -10,9 +10,11 @@ final class LibraWebView: WKWebView {
     var onNote: (() -> Void)?
     var onTranslate: (() -> Void)?
     var onShareQuote: (() -> Void)?
+    var onDefine: (() -> Void)?
 
     override func buildMenu(with builder: UIMenuBuilder) {
         var items: [UIMenuElement] = []
+        if let d = onDefine { items.append(UIAction(title: "Define & Translate", image: UIImage(systemName: "character.book.closed")) { _ in d() }) }
         if let h = onHighlight { items.append(UIAction(title: "Highlight", image: UIImage(systemName: "highlighter")) { _ in h() }) }
         if let n = onNote { items.append(UIAction(title: "Note", image: UIImage(systemName: "note.text")) { _ in n() }) }
         if let t = onTranslate, Translate.available { items.append(UIAction(title: "Translate", image: UIImage(systemName: "character.bubble")) { _ in t() }) }
@@ -28,6 +30,15 @@ final class LibraWebView: WKWebView {
 
 enum PagedJS {
     static func script(rtl: Bool) -> String { """
+    (function(){
+      // 1.3 clipped-page fix: a book chapter without a viewport tag was laid out 980 px wide and zoomed,
+      // so CSS-column pages did not line up with the screen. Force a 1:1 viewport the size of the page view.
+      var h=document.head||document.documentElement;
+      Array.prototype.slice.call(document.querySelectorAll('meta[name=viewport]')).forEach(function(m){ m.parentNode.removeChild(m); });
+      var v=document.createElement('meta'); v.name='viewport'; v.content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no'; h.appendChild(v);
+      // Selecting text near the edge must never scroll the page sideways (that showed half of the next page).
+      window.addEventListener('scroll', function(){ if(window.scrollX||window.scrollY){ window.scrollTo(0,0); } });
+    })();
     window.libraRTL = \(rtl ? "true" : "false");
     window.libra = {
       style: function(css){ var s=document.getElementById('libra-style'); if(!s){ s=document.createElement('style'); s.id='libra-style'; (document.head||document.documentElement).appendChild(s);} s.textContent=css; },
@@ -61,7 +72,7 @@ enum PagedJS {
 }
 
 /// One page of a reflowable chapter.
-final class FlowPageVC: UIViewController, WKNavigationDelegate, WKScriptMessageHandler {
+final class FlowPageVC: UIViewController, WKNavigationDelegate, WKScriptMessageHandler, UIScrollViewDelegate {
     let chapter: Int
     var page: Int                 // Int.max = last page of the chapter (resolved after load)
     private(set) var count: Int?
@@ -75,6 +86,10 @@ final class FlowPageVC: UIViewController, WKNavigationDelegate, WKScriptMessageH
     private var loadedKey = ""
     var pendingFind: String?
     var pendingFraction: Double?
+    // 1.3 paper feel
+    private let grain = UIView()
+    private let gutter = Paper.gutterLayer()
+    var gutterOnLeft: Bool? { didSet { view.setNeedsLayout() } }
 
     init(book: FlowBook, chapter: Int, page: Int, blank: Bool = false) {
         self.book = book; self.chapter = chapter; self.page = page; self.isBlank = blank
@@ -86,8 +101,13 @@ final class FlowPageVC: UIViewController, WKNavigationDelegate, WKScriptMessageH
         super.viewDidLoad()
         guard let book else { return }
         view.backgroundColor = book.theme.bg
+        grain.isUserInteractionEnabled = false
+        grain.backgroundColor = UIColor(patternImage: Paper.texture)
+        view.addSubview(grain)
+        view.layer.addSublayer(gutter)
+        applyPaper()
         for l in [header, footerCenter, footerSide] {
-            l.font = .systemFont(ofSize: 11, weight: .regular)
+            l.font = UIFont(name: "Georgia-Italic", size: 11) ?? .italicSystemFont(ofSize: 11)
             l.textColor = book.theme.dim
             l.adjustsFontForContentSizeCategory = false
             view.addSubview(l)
@@ -107,12 +127,17 @@ final class FlowPageVC: UIViewController, WKNavigationDelegate, WKScriptMessageH
         w.scrollView.isScrollEnabled = false
         w.scrollView.bounces = false
         w.scrollView.contentInsetAdjustmentBehavior = .never
+        w.scrollView.minimumZoomScale = 1
+        w.scrollView.maximumZoomScale = 1
+        w.scrollView.pinchGestureRecognizer?.isEnabled = false
+        w.scrollView.delegate = self
         w.navigationDelegate = self
         w.alpha = 0
         w.onHighlight = { [weak self] in self?.selectionAction(.highlight) }
         w.onNote = { [weak self] in self?.selectionAction(.note) }
         w.onTranslate = { [weak self] in self?.selectionAction(.translate) }
         w.onShareQuote = { [weak self] in self?.selectionAction(.share) }
+        w.onDefine = { [weak self] in self?.selectionAction(.define) }
         view.addSubview(w)
         web = w
         snapshot.contentMode = .scaleToFill
@@ -120,26 +145,48 @@ final class FlowPageVC: UIViewController, WKNavigationDelegate, WKScriptMessageH
         view.addSubview(snapshot)
     }
 
+    /// Insets that do not change while the page is curling (see CurlPagerController.stableInsets).
+    var insets: UIEdgeInsets {
+        guard let p = book?.pager else { return view.safeAreaInsets }
+        let s = p.stableInsets
+        return s == .zero ? (p.view.window?.safeAreaInsets ?? view.safeAreaInsets) : s
+    }
+
+    /// Text block with margins like a printed page: a little more at the foot than at the head.
     var contentRect: CGRect {
         guard let book else { return view.bounds }
-        let s = view.safeAreaInsets
-        let h = max(18, 26 * book.style.margins) + (view.bounds.width > 600 ? 16 : 0)
-        let top = max(s.top, 20) + 30, bottom = max(s.bottom, 12) + 30
+        let s = insets
+        let h = max(20, 28 * book.style.margins) + (view.bounds.width > 600 ? 18 : 0)
+        let top = max(s.top, 20) + 32, bottom = max(s.bottom, 14) + 36
         return CGRect(x: h + s.left, y: top, width: max(80, view.bounds.width - 2 * h - s.left - s.right), height: max(80, view.bounds.height - top - bottom))
     }
+
+    func applyPaper() {
+        guard let book else { return }
+        grain.alpha = (book.style.paperTexture ?? true) ? Paper.textureAlpha(themeKey: book.theme.key, bg: book.theme.bg) : 0
+        view.setNeedsLayout()
+    }
+
+    // The page never scrolls or zooms on its own: pages move only by turning.
+    func scrollViewDidScroll(_ sv: UIScrollView) { if sv.contentOffset != .zero { sv.contentOffset = .zero } }
+    func viewForZooming(in scrollView: UIScrollView) -> UIView? { nil }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         let r = contentRect
-        let s = view.safeAreaInsets
+        let s = insets
+        grain.frame = view.bounds
+        if let book { Paper.layoutGutter(gutter, in: view.bounds, onLeft: gutterOnLeft ?? !book.rtl, dark: Paper.isDark(book.theme.bg)) }
         header.frame = CGRect(x: r.minX, y: max(s.top, 20) + 4, width: r.width, height: 18)
         footerCenter.frame = CGRect(x: r.minX, y: view.bounds.height - max(s.bottom, 12) - 22, width: r.width, height: 16)
         footerSide.frame = footerCenter.frame
         if let w = web, w.frame != r {
             w.frame = r
             snapshot.frame = r
+            snapshot.image = nil          // a picture taken at another size would be stretched / cut
             loadIfNeeded(force: !loadedKey.isEmpty)
         }
+        if let w = web, w.scrollView.contentOffset != .zero || w.scrollView.zoomScale != 1 { w.scrollView.zoomScale = 1; w.scrollView.contentOffset = .zero }
         updateLabels()
     }
 
@@ -204,14 +251,21 @@ final class FlowPageVC: UIViewController, WKNavigationDelegate, WKScriptMessageH
     func takeSnapshot() {
         guard let w = web, w.alpha > 0 else { return }
         let c = WKSnapshotConfiguration(); c.afterScreenUpdates = true
-        w.takeSnapshot(with: c) { [weak self] img, _ in self?.snapshot.image = img }
+        c.rect = w.bounds
+        let size = w.bounds.size
+        w.takeSnapshot(with: c) { [weak self] img, _ in
+            guard let self, let img, let cur = self.web?.bounds.size, abs(cur.width - size.width) < 1, abs(cur.height - size.height) < 1 else { return }
+            self.snapshot.image = img
+        }
     }
 
     /// While a turn animates the page is shown as a picture, so the curl always has content to draw.
+    /// Only a picture of exactly this page at exactly this size is used; otherwise the live page stays.
     func freeze(_ on: Bool) {
-        guard web != nil else { return }
-        if on && snapshot.image != nil { snapshot.isHidden = false; web?.isHidden = true }
-        else if !on { snapshot.isHidden = true; web?.isHidden = false }
+        guard let w = web else { return }
+        if on, let img = snapshot.image, abs(img.size.width - w.bounds.width) < 1, abs(img.size.height - w.bounds.height) < 1 {
+            snapshot.frame = w.frame; snapshot.isHidden = false; w.isHidden = true
+        } else if !on { snapshot.isHidden = true; w.isHidden = false }
     }
 
     func updateLabels() {
@@ -228,6 +282,7 @@ final class FlowPageVC: UIViewController, WKNavigationDelegate, WKScriptMessageH
         guard let book else { return }
         view.backgroundColor = book.theme.bg
         for l in [header, footerCenter, footerSide] { l.textColor = book.theme.dim }
+        applyPaper()
         view.setNeedsLayout()
         loadIfNeeded(force: true)
     }
@@ -239,7 +294,7 @@ final class FlowPageVC: UIViewController, WKNavigationDelegate, WKScriptMessageH
         if let d = m.body as? [String: Any], let s = d["sel"] as? Bool { book?.selectionActive = s }
     }
 
-    enum SelAction { case highlight, note, translate, share }
+    enum SelAction { case highlight, note, translate, share, define }
     func selectionAction(_ a: SelAction) {
         web?.evaluateJavaScript("libra.selection()") { [weak self] r, _ in
             guard let self, let t = (r as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty else { return }
@@ -248,6 +303,7 @@ final class FlowPageVC: UIViewController, WKNavigationDelegate, WKScriptMessageH
             case .note: self.book?.onNoteRequest?(self.chapter, t)
             case .translate: self.book?.onTranslate?(t)
             case .share: self.book?.onShareQuote?(t)
+            case .define: self.book?.onDefine?(t)
             }
             self.book?.selectionActive = false
         }
@@ -282,6 +338,7 @@ final class FlowBook: NSObject, CurlSource, ObservableObject {
     var onNoteRequest: ((Int, String) -> Void)?
     var onTranslate: ((String) -> Void)?
     var onShareQuote: ((String) -> Void)?
+    var onDefine: ((String) -> Void)?
     var onMoved: ((Int, Double) -> Void)?
 
     init(doc: BookDocument, dir: URL, rtl: Bool, style: ReaderStyle) {
@@ -344,6 +401,10 @@ final class FlowBook: NSObject, CurlSource, ObservableObject {
     func willTurn(_ vcs: [UIViewController]) { vcs.compactMap { $0 as? FlowPageVC }.forEach { $0.freeze(true) } }
     func didSettle(on vcs: [UIViewController]) {
         vcs.compactMap { $0 as? FlowPageVC }.forEach { $0.freeze(false) }
+        // Spine side: the binding edge of a single page, or the inner edges of a two-page spread.
+        let pages = vcs.compactMap { $0 as? FlowPageVC }
+        if pages.count == 2 { pages[0].gutterOnLeft = false; pages[1].gutterOnLeft = true }
+        else { pages.forEach { $0.gutterOnLeft = !rtl } }
         guard let first = (rtl ? vcs.last : vcs.first) as? FlowPageVC, !first.isBlank else { return }
         publish(first)
     }

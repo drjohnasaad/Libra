@@ -33,6 +33,8 @@ data class ReaderStyle(
     val sizeIndex: Int = 4, val theme: String = "original", val matchSurroundings: Boolean = true, val font: String = "original",
     val bold: Boolean = false, val lineSpacing: Float = 1f, val charSpacing: Float = 0f, val wordSpacing: Float = 0f, val margins: Float = 1f,
     val justify: Boolean = true, val multipleColumns: Boolean = true, val turn: String = "curl", val brightness: Float? = null,
+    // 1.3
+    val lockBrightness: Boolean = false, val pageSound: Boolean = false, val paperTexture: Boolean = true,
 ) {
     val sizePercent get() = SIZES[sizeIndex.coerceIn(0, SIZES.size - 1)]
     fun save() = LibraryStore.setPrefStr("readerStyle.v12", Formats.json.encodeToString(this))
@@ -98,8 +100,8 @@ object ReaderCSS {
         val lh = String.format(java.util.Locale.US, "%.2f", 1.45f * s.lineSpacing)
         val align = if (s.justify) "text-align:justify;hyphens:auto;" else ""
         var out = faces +
-            "html{-webkit-text-size-adjust:none;background:${t.css(t.bg)} !important;}" +
-            "body{background:transparent !important;color:${t.css(t.fg)} !important;font-size:${s.sizePercent}% !important;line-height:$lh !important;" +
+            "html{-webkit-text-size-adjust:none;background:${if (paged) "transparent" else t.css(t.bg)} !important;margin:0 !important;padding:0 !important;border:0 !important;}" +
+            "body{max-width:none !important;min-width:0 !important;box-sizing:border-box !important;background:transparent !important;color:${t.css(t.fg)} !important;font-size:${s.sizePercent}% !important;line-height:$lh !important;" +
             "letter-spacing:${s.charSpacing}em;word-spacing:${s.wordSpacing}em;$family$weight${if (rtl) "direction:rtl;" else ""}margin:0 !important;overflow-wrap:break-word;}" +
             "p,li,dd,blockquote{$align line-height:$lh !important;}" +
             "p,div,span,li,td,h1,h2,h3,h4,h5,h6,blockquote,em,i,b,strong,small,dd,dt{color:inherit !important;background-color:transparent !important;$family$weight}" +
@@ -123,12 +125,7 @@ fun ThemesSheet(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, isPdf: Bool
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 28.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(if (customize) "Customize" else "Themes & Settings", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             if (!customize) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.BrightnessLow, null, tint = Color.White.copy(alpha = 0.7f))
-                    Slider(brightness, { v -> brightness = v; activity?.window?.let { w -> w.attributes = w.attributes.apply { screenBrightness = v } }; set(style.copy(brightness = v)) },
-                        Modifier.weight(1f).padding(horizontal = 8.dp), valueRange = 0.05f..1f, colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White))
-                    Icon(Icons.Filled.BrightnessHigh, null, tint = Color.White)
-                }
+                BrightnessControls(style, brightness, { brightness = it }) { set(it) }
                 if (!isPdf) {
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.1f)), verticalAlignment = Alignment.CenterVertically) {
                         TextButton({ if (style.sizeIndex > 0) set(style.copy(sizeIndex = style.sizeIndex - 1)) }, Modifier.weight(1f)) { Text("A", color = Color.White, fontSize = 15.sp) }
@@ -138,6 +135,7 @@ fun ThemesSheet(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, isPdf: Bool
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         ReaderStyle.SIZES.indices.forEach { i -> Box(Modifier.weight(1f).height(3.dp).clip(RoundedCornerShape(2.dp)).background(if (i <= style.sizeIndex) Color.White else Color.White.copy(alpha = 0.2f))) }
                     }
+                    StylePreview(style, rtl)
                 }
                 Text("Themes", color = Dim, fontSize = 13.sp)
                 val dark = style.matchSurroundings && ReaderCSS.systemDark()
@@ -155,6 +153,26 @@ fun ThemesSheet(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, isPdf: Bool
                         }
                     }
                 }
+                if (!isPdf) {
+                    Text("Font", color = Dim, fontSize = 13.sp)
+                    val t = ReaderCSS.theme(style)
+                    val fonts = (if (rtl) ReaderStyle.ARABIC_FONTS + ReaderStyle.FONTS else ReaderStyle.FONTS + ReaderStyle.ARABIC_FONTS).distinctBy { it.first }
+                    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        state = androidx.compose.foundation.lazy.rememberLazyListState(maxOf(0, fonts.indexOfFirst { it.first == style.font }))) {
+                        items(fonts.size) { i ->
+                            val (k, n) = fonts[i]
+                            val sel = style.font == k
+                            val fam = ReaderStyle.composeFont(if (k == "original") (t.font ?: "serif") else k)
+                            Column(Modifier.width(112.dp).height(88.dp).clip(RoundedCornerShape(12.dp)).background(Color(t.bg))
+                                .border(if (sel) 3.dp else 1.dp, if (sel) Color.White else Color.White.copy(alpha = 0.15f), RoundedCornerShape(12.dp))
+                                .clickable { set(style.copy(font = k)) }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                Text("Aa أب", color = Color(t.fg), fontSize = 22.sp, fontFamily = fam)
+                                Text(n, color = Color(t.fg), fontSize = 12.sp, fontFamily = fam, maxLines = 1)
+                                Text("Book · كتاب", color = Color(t.dim), fontSize = 11.sp, fontFamily = fam)
+                            }
+                        }
+                    }
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) { Text("Match surroundings", color = Color.White); Text("Themes turn dark when the phone is in dark mode", color = Dim, fontSize = 12.sp) }
                     Switch(style.matchSurroundings, { set(style.copy(matchSurroundings = it)) }, colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = Color.White))
@@ -165,7 +183,15 @@ fun ThemesSheet(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, isPdf: Bool
                         SegmentedButton(style.turn == k, { set(style.copy(turn = k)) }, SegmentedButtonDefaults.itemShape(i, 4)) { Text(l, fontSize = 12.sp) }
                     }
                 }
-                if (!isPdf) OutlinedButton({ customize = true }, Modifier.fillMaxWidth()) { Icon(Icons.Filled.Tune, null); Text("  Customize") }
+                if (!isPdf) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) { Text("Paper texture", color = Color.White); Text("A faint paper grain and a shadow at the spine", color = Dim, fontSize = 12.sp) }
+                    Switch(style.paperTexture, { set(style.copy(paperTexture = it)) }, colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = Color.White))
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) { Text("Page-turn sound", color = Color.White); Text("A soft paper sound when a page turns", color = Dim, fontSize = 12.sp) }
+                    Switch(style.pageSound, { set(style.copy(pageSound = it)); if (it) PageSound.play() }, colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = Color.White))
+                }
+                if (!isPdf) OutlinedButton({ customize = true }, Modifier.fillMaxWidth()) { Icon(Icons.Filled.Tune, null); Text("  Customize: spacing, margins, bold") }
             } else {
                 Text("Font", color = Dim, fontSize = 13.sp)
                 (if (rtl) ReaderStyle.ARABIC_FONTS else ReaderStyle.FONTS + ReaderStyle.ARABIC_FONTS.drop(1).take(2)).forEach { (k, n) ->
@@ -191,6 +217,49 @@ fun ThemesSheet(style: ReaderStyle, onChange: (ReaderStyle) -> Unit, isPdf: Bool
                 TextButton({ set(ReaderStyle(theme = style.theme, sizeIndex = style.sizeIndex, turn = style.turn)) }) { Text("Reset to publisher defaults", color = Color.White) }
                 TextButton({ customize = false }) { Text("Back", color = Color.White) }
             }
+        }
+    }
+}
+
+/** Brightness slider and "Lock brightness" (screen stays on and keeps this brightness while reading). */
+@Composable
+fun BrightnessControls(style: ReaderStyle, brightness: Float, onBrightness: (Float) -> Unit, set: (ReaderStyle) -> Unit) {
+    val activity = LocalContext.current as? Activity
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.BrightnessLow, null, tint = Color.White.copy(alpha = 0.7f))
+            Slider(brightness, { v -> onBrightness(v); activity?.window?.let { w -> w.attributes = w.attributes.apply { screenBrightness = v } }; set(style.copy(brightness = v)) },
+                Modifier.weight(1f).padding(horizontal = 8.dp), valueRange = 0.03f..1f, colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White))
+            Icon(Icons.Filled.BrightnessHigh, null, tint = Color.White)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(if (style.lockBrightness) Icons.Filled.Lock else Icons.Filled.LockOpen, null, tint = Color.White)
+            Column(Modifier.weight(1f).padding(start = 10.dp)) { Text("Lock brightness", color = Color.White); Text("Screen stays on at this brightness while reading", color = Dim, fontSize = 12.sp) }
+            Switch(style.lockBrightness, { v ->
+                val n = style.copy(lockBrightness = v, brightness = if (v) brightness else style.brightness)
+                set(n); ReaderWindow.apply(activity, n)
+            }, colors = SwitchDefaults.colors(checkedThumbColor = Color.Black, checkedTrackColor = Color.White))
+        }
+    }
+}
+
+/** Live preview: a small page in the chosen theme, font, size and spacing (the book behind the sheet changes too). */
+@Composable
+fun StylePreview(style: ReaderStyle, rtl: Boolean) {
+    val t = ReaderCSS.theme(style)
+    val size = 15f * style.sizePercent / 100f
+    val fam = ReaderStyle.composeFont(if (style.font == "original") (t.font ?: "serif") else style.font)
+    val dir = if (rtl) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr
+    CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides dir) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(t.bg))
+            .border(1.dp, Color.White.copy(alpha = 0.15f), RoundedCornerShape(12.dp)).padding(horizontal = (10 + 8 * style.margins).dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy((6 * style.lineSpacing).dp)) {
+            Text(if (rtl) "الفصل الأول" else "Chapter One", color = Color(t.dim), fontSize = (size * 0.8f).sp, fontFamily = fam)
+            Text(if (rtl) "في البدء كانت الكلمة، وكان الكتاب رفيق الطريق." else "It was the best of times; the book lay open, its pages warm in the lamplight.",
+                color = Color(t.fg), fontSize = size.sp, fontFamily = fam, lineHeight = (size * 1.45f * style.lineSpacing).sp,
+                letterSpacing = (style.charSpacing * size).sp, fontWeight = if (style.bold || t.bold) FontWeight.SemiBold else FontWeight.Normal,
+                textAlign = if (style.justify) androidx.compose.ui.text.style.TextAlign.Justify else androidx.compose.ui.text.style.TextAlign.Start)
+            Text("كتاب · Libra", color = Color(t.dim), fontSize = (size * 0.85f).sp, fontFamily = fam)
         }
     }
 }

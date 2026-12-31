@@ -102,6 +102,8 @@ final class PDFController: NSObject, ObservableObject, PDFDocumentDelegate {
     var zoomedInCurl = false
     weak var curl: CurlPagerController?
     var pageBackground = UIColor(white: 0.07, alpha: 1)
+    var theme = "original"
+    func retheme() { curl?.visible.compactMap { $0 as? PDFPageVC }.forEach { $0.applyTheme() } }
     lazy var curlSource = PDFCurlSource(self)
     var active: LibraPDFView { (curlMode ? activeView : nil) ?? view }
 
@@ -171,6 +173,7 @@ final class PDFController: NSObject, ObservableObject, PDFDocumentDelegate {
     // Layout: horizontal page-by-page (page view controller), vertical scroll, two-page spread in landscape
     func apply(_ prefs: PDFPrefs, wide: Bool) {
         pageBackground = prefs.theme == "night" ? UIColor(white: 0.93, alpha: 1) : UIColor(white: 0.07, alpha: 1)
+        theme = prefs.theme
         curlMode = prefs.mode == "curl" || prefs.mode == "fade"
         if curlMode { return }
         let current = view.currentPage
@@ -370,6 +373,7 @@ struct PDFReader: View {
     var startPage: Int?
 
     @EnvironmentObject var store: LibraryStore
+    @EnvironmentObject var readerExit: ReaderExit
     @Environment(\.dismiss) var dismiss
     @StateObject private var c = PDFController()
     @ObservedObject private var speech = Speech.shared
@@ -380,7 +384,10 @@ struct PDFReader: View {
     @State private var scrub: Double = 0
     @State private var scrubbing = false
     @State private var brightness = Double(UIScreen.main.brightness)
-    @State private var originalBrightness = Double(UIScreen.main.brightness)
+    @State private var rstyle = ReaderStyle.load()
+    @State private var leftDrawer = false
+    @State private var rightDrawer = false
+    @State private var lookupText: String?
     @State private var wide = false
     @State private var noteDraft = ""
     @State private var noteFor: UUID?
@@ -407,9 +414,11 @@ struct PDFReader: View {
                         Button("Close") { dismiss() }.buttonStyle(.borderedProminent).tint(.white).foregroundColor(.black)
                     }.foregroundColor(.white).padding()
                 } else if c.curlMode {
-                    themed(CurlPagerView(config: .init(style: prefs.mode == "fade" ? "fade" : "curl", twoUp: wide && prefs.spread, rtl: rtl, pageColor: c.pageBackground),
-                                         source: c.curlSource, initial: { c.curlSource.make(c.page) ?? c.curlSource.blankPage() },
-                                         onMake: { p in c.curl = p })).ignoresSafeArea()
+                    // Themes are drawn inside each page (see PDFPageVC.applyTheme), not as SwiftUI filters over the curl.
+                    CurlPagerView(config: .init(style: prefs.mode == "fade" ? "fade" : "curl", twoUp: wide && prefs.spread, rtl: rtl, pageColor: c.pageBackground),
+                                  source: c.curlSource, initial: { c.curlSource.make(c.page) ?? c.curlSource.blankPage() },
+                                  onMake: { p in c.curl = p }, sound: rstyle.pageSound ?? false,
+                                  onPull: { y, ended in readerExit.pull(y, ended: ended) }).ignoresSafeArea()
                 } else {
                     themed(PDFKitView(controller: c)).ignoresSafeArea()
                 }
@@ -420,6 +429,12 @@ struct PDFReader: View {
                     if chrome { bottomBar.transition(.move(edge: .bottom).combined(with: .opacity)) }
                 }
                 if let toast { Text(toast).font(.callout.bold()).padding(12).background(.ultraThinMaterial).cornerRadius(12).transition(.opacity) }
+                if !chrome { pullStrip }
+                DrawerOverlay(left: $leftDrawer, right: $rightDrawer, edgesEnabled: c.selectionText.isEmpty) {
+                    ContentsDrawer(title: book.title, toc: tocRows, bookmarks: bookmarkRows, highlights: highlightRows) { leftDrawer = false }
+                } rightContent: {
+                    LibraryDrawer(book: current, onOpen: { b in switchBook(b) }, onCatalog: { cb in showCatalog(cb) }) { rightDrawer = false }
+                }
             }
             .onAppear { setup(geo.size) }
             .onChange(of: geo.size) { s in updateWide(s) }
@@ -429,8 +444,12 @@ struct PDFReader: View {
         .animation(.easeInOut(duration: 0.22), value: chrome)
         .animation(.easeInOut(duration: 0.2), value: c.selectionText.isEmpty)
         .onChange(of: c.page) { p in pageChanged(p) }
-        .onChange(of: prefs) { p in p.save(book.id); c.apply(p, wide: wide) }
-        .onDisappear { UIScreen.main.brightness = CGFloat(originalBrightness); Speech.shared.stop(); c.stopSearch() }
+        .onChange(of: prefs) { p in p.save(book.id); c.apply(p, wide: wide); c.retheme() }
+        .onChange(of: rstyle) { s in s.save(); ReaderScreenLock.apply(s) }
+        .onDisappear { save(); ReaderScreenLock.end(); Speech.shared.stop(); c.stopSearch() }
+        .sheet(isPresented: Binding(get: { lookupText != nil }, set: { if !$0 { lookupText = nil } })) {
+            WordLookupSheet(text: lookupText ?? "").presentationDetents([.medium, .large]).preferredColorScheme(.dark)
+        }
         .onReceive(NotificationCenter.default.publisher(for: .PDFViewAnnotationHit, object: nil)) { n in
             if let a = n.userInfo?["PDFAnnotationHit"] as? PDFAnnotation, let id = a.userName, let h = current.highlights.first(where: { $0.id.uuidString == id }) { editing = h }
         }
@@ -462,17 +481,23 @@ struct PDFReader: View {
     // MARK: Chrome
 
     var topBar: some View {
-        HStack(spacing: 16) {
-            Button { save(); dismiss() } label: { Image(systemName: "xmark").font(.body.weight(.semibold)) }
+        HStack(spacing: 14) {
+            Button { save(); dismiss() } label: {
+                Image(systemName: "chevron.backward").font(.title3.weight(.semibold)).frame(minWidth: 30, minHeight: 30).contentShape(Rectangle())
+            }.accessibilityLabel("Close book")
             VStack(spacing: 1) {
                 Text(book.title).font(.subheadline.weight(.semibold)).lineLimit(1)
                 if let ch = c.chapter(at: c.page) { Text(ch.title).font(.caption2).foregroundColor(Theme.dim).lineLimit(1) }
             }.frame(maxWidth: .infinity)
-            Button { sheet = .contents } label: { Image(systemName: "list.bullet") }
+            Button { chrome = false; leftDrawer = true } label: { Image(systemName: "list.bullet") }.accessibilityLabel("Contents")
+            Button { chrome = false; rightDrawer = true } label: { Image(systemName: "books.vertical") }.accessibilityLabel("Library drawer")
             Button { sheet = .search } label: { Image(systemName: "magnifyingglass") }
             Button { toggleBookmark() } label: { Image(systemName: bookmarked ? "bookmark.fill" : "bookmark") }
             Button { sheet = .view } label: { Text("Aa").font(.body.weight(.semibold)) }
             Menu {
+                Button { exitTo(2) } label: { Label("Go to Library", systemImage: "books.vertical") }
+                Button { exitTo(1) } label: { Label("Go to Search", systemImage: "magnifyingglass") }
+                Button { sheet = .contents } label: { Label("Pages & notes", systemImage: "square.grid.2x2") }
                 Button { readAloud() } label: { Label(speech.speaking ? "Stop reading aloud" : "Read this page aloud", systemImage: speech.speaking ? "stop.fill" : "speaker.wave.2") }
                 Button { if let t = c.document?.page(at: c.page)?.string, !t.isEmpty { translateText = String(t.prefix(3000)) } } label: { Label("Translate page", systemImage: "character.bubble") }.disabled(!Translate.available)
                 Button { sheet = .mine } label: { Label("Summarize / ask this book", systemImage: "sparkles") }
@@ -483,6 +508,48 @@ struct PDFReader: View {
         .padding(.horizontal, 16).padding(.vertical, 10)
         .background(.ultraThinMaterial.opacity(0.98))
         .environment(\.colorScheme, .dark)
+        .gesture(DragGesture(minimumDistance: 12).onChanged { v in readerExit.pull(v.translation.height, ended: false) }.onEnded { v in readerExit.pull(v.translation.height, ended: true) })
+    }
+
+    var pullStrip: some View {
+        VStack {
+            Color.clear.frame(height: 44).frame(maxWidth: .infinity).contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 12).onChanged { v in readerExit.pull(v.translation.height, ended: false) }.onEnded { v in readerExit.pull(v.translation.height, ended: true) })
+            Spacer()
+        }
+    }
+
+    func exitTo(_ tab: Int) { save(); Router.shared.tab = tab; dismiss() }
+    func switchBook(_ b: LibraryBook) {
+        rightDrawer = false; save()
+        store.reading = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { store.open(b) }
+    }
+    func showCatalog(_ cb: CatalogBook) {
+        rightDrawer = false; save(); dismiss()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { Router.shared.show(cb) }
+    }
+    var tocRows: [DrawerRow] {
+        let cur = c.chapter(at: c.page)?.id
+        if c.outline.isEmpty {
+            // No outline: every page, so the drawer still jumps.
+            return (0..<c.count).map { i in DrawerRow(id: "p\(i)", title: "Page \(i + 1)", current: i == c.page) { leftDrawer = false; c.go(i, animated: true) } }
+        }
+        return c.outline.map { o in
+            DrawerRow(id: "o\(o.id)", title: o.title.isEmpty ? "Page \(o.page + 1)" : o.title, subtitle: "Page \(o.page + 1)", level: o.level, current: o.id == cur) {
+                leftDrawer = false; c.go(o.page, animated: true)
+            }
+        }
+    }
+    var bookmarkRows: [DrawerRow] {
+        current.bookmarks.map { m in DrawerRow(id: m.id.uuidString, title: m.label, subtitle: m.date.formatted(date: .abbreviated, time: .omitted)) { leftDrawer = false; c.go(m.chapter, animated: true) } }
+    }
+    var highlightRows: [DrawerRow] {
+        current.highlights.sorted { $0.chapter < $1.chapter }.map { h in
+            DrawerRow(id: h.id.uuidString, title: h.text, subtitle: (h.note.isEmpty ? "" : "✎ \(h.note) · ") + "Page \(h.chapter + 1)", color: HighlightColors.color(h.color)) {
+                leftDrawer = false; c.go(h.chapter, animated: true)
+            }
+        }
     }
 
     var bottomBar: some View {
@@ -511,10 +578,21 @@ struct PDFReader: View {
             .environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight)
             .padding(.horizontal, 16)
             Text(statusText).font(.caption).foregroundColor(Theme.dim).monospacedDigit()
+            HStack {
+                quick("books.vertical", "Library") { exitTo(2) }
+                quick("magnifyingglass", "Search") { exitTo(1) }
+                quick("list.bullet", "Contents") { chrome = false; leftDrawer = true }
+                quick("textformat.size", "Aa") { sheet = .view }
+            }.padding(.horizontal, 16)
         }
         .padding(.top, 8).padding(.bottom, 12)
         .background(.ultraThinMaterial.opacity(0.98))
         .environment(\.colorScheme, .dark)
+    }
+
+    func quick(_ icon: String, _ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) { VStack(spacing: 3) { Image(systemName: icon).font(.body); Text(title).font(.caption2) }.frame(maxWidth: .infinity) }
+            .foregroundColor(.white).accessibilityLabel(title)
     }
 
     var statusText: String {
@@ -533,6 +611,7 @@ struct PDFReader: View {
             Divider().frame(height: 22).background(Color.white.opacity(0.3))
             Button { highlight("yellow", "underline") } label: { Image(systemName: "underline") }
             Button { noteDraft = ""; noteFor = nil; newNote = true } label: { Image(systemName: "note.text.badge.plus") }
+            Button { let t = c.selectionText; if WordLookup.isWordLike(t) { lookupText = t } else { translateText = t } } label: { Image(systemName: "character.book.closed") }.accessibilityLabel("Define and translate")
             if Translate.available { Button { translateText = c.selectionText } label: { Image(systemName: "character.bubble") }.accessibilityLabel("Translate") }
             Button { ShareService.shareQuote(String(c.selectionText.prefix(600)), book: book.title, author: book.author, cover: nil) } label: { Image(systemName: "quote.bubble") }.accessibilityLabel("Share quote")
             Button { UIPasteboard.general.string = c.selectionText; c.active.clearSelection(); flash("Copied") } label: { Image(systemName: "doc.on.doc") }
@@ -558,7 +637,8 @@ struct PDFReader: View {
         c.view.onDoubleTap = { pt in c.zoomToggle(at: pt) }
         c.view.onSwipe = { next in next ? c.view.goToNextPage(nil) : c.view.goToPreviousPage(nil) }
         c.curlSource.onChrome = { chrome.toggle() }
-        LibraPDFView.onTranslateSelection = { t in translateText = t }
+        LibraPDFView.onTranslateSelection = { t in if WordLookup.isWordLike(t) { lookupText = t } else { translateText = t } }
+        ReaderScreenLock.begin(rstyle)
         for h in current.highlights { c.draw(h) }
         let start = startPage ?? book.page
         DispatchQueue.main.async {
@@ -647,7 +727,7 @@ struct PDFReader: View {
         switch s {
         case .contents: contentsSheet
         case .search: searchSheet
-        case .view: viewSheet.presentationDetents([.height(420), .medium])
+        case .view: viewSheet.presentationDetents([.medium, .large])
         case .mine: BookMineView(book: book)
         }
     }
@@ -673,11 +753,10 @@ struct PDFReader: View {
                     }.frame(maxWidth: .infinity)
                 }
                 Section("Brightness") {
-                    HStack {
-                        Image(systemName: "sun.min")
-                        Slider(value: $brightness, in: 0.05...1).tint(.white).onChange(of: brightness) { v in UIScreen.main.brightness = CGFloat(v) }
-                        Image(systemName: "sun.max")
-                    }
+                    BrightnessControls(style: $rstyle, brightness: $brightness)
+                }
+                Section {
+                    Toggle("Page-turn sound", isOn: Binding(get: { rstyle.pageSound ?? false }, set: { rstyle.pageSound = $0; if $0 { PageSound.shared.play() } })).tint(.white)
                 }
             }
             .navigationTitle("View").navigationBarTitleDisplayMode(.inline)

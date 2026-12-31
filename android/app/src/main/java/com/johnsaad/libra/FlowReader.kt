@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -61,6 +62,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
 fun pagedJs(rtl: Boolean) = """
+window.addEventListener('scroll', function(){ if(window.scrollX||window.scrollY){ window.scrollTo(0,0); } });
 window.libraRTL = $rtl;
 window.libra = {
   style: function(css){ var s=document.getElementById('libra-style'); if(!s){ s=document.createElement('style'); s.id='libra-style'; (document.head||document.documentElement).appendChild(s);} s.textContent=css; },
@@ -85,6 +87,17 @@ document.addEventListener('selectionchange', function(){ var s=window.getSelecti
 /** WebView whose text-selection menu gets Highlight · Note · Translate · Share quote next to Copy. */
 class LibraWebView(ctx: Context) : WebView(ctx) {
     var onSelectionAction: ((String, String) -> Unit)? = null   // action, selected text
+    /** 1.3: in page mode the view itself never scrolls (selecting near an edge used to slide half of the next page in). */
+    var lockScroll = false
+    var onResized: (() -> Unit)? = null
+    override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+        super.onScrollChanged(l, t, oldl, oldt)
+        if (lockScroll && (l != 0 || t != 0)) scrollTo(0, 0)
+    }
+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+        super.onSizeChanged(w, h, ow, oh)
+        if (ow > 0 && oh > 0 && (w != ow || h != oh)) post { onResized?.invoke() }
+    }
     override fun startActionMode(callback: ActionMode.Callback, type: Int): ActionMode? = super.startActionMode(Wrap(callback), type)
     override fun startActionMode(callback: ActionMode.Callback): ActionMode? = super.startActionMode(Wrap(callback))
     private inner class Wrap(val base: ActionMode.Callback) : ActionMode.Callback2() {
@@ -92,13 +105,13 @@ class LibraWebView(ctx: Context) : WebView(ctx) {
             val r = base.onCreateActionMode(mode, menu)
             if (onSelectionAction != null) {
                 menu.add(Menu.NONE, 9001, 0, "Highlight"); menu.add(Menu.NONE, 9002, 1, "Note")
-                menu.add(Menu.NONE, 9003, 2, "Translate"); menu.add(Menu.NONE, 9004, 3, "Share quote")
+                menu.add(Menu.NONE, 9005, 0, "Define"); menu.add(Menu.NONE, 9003, 2, "Translate"); menu.add(Menu.NONE, 9004, 3, "Share quote")
             }
             return r
         }
         override fun onPrepareActionMode(mode: ActionMode, menu: Menu) = base.onPrepareActionMode(mode, menu)
         override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
-            val act = when (item.itemId) { 9001 -> "highlight"; 9002 -> "note"; 9003 -> "translate"; 9004 -> "share"; else -> null }
+            val act = when (item.itemId) { 9001 -> "highlight"; 9002 -> "note"; 9003 -> "translate"; 9004 -> "share"; 9005 -> "define"; else -> null }
                 ?: return base.onActionItemClicked(mode, item)
             evaluateJavascript("window.getSelection().toString()") { r ->
                 val t = try { JSONArray("[$r]").getString(0).trim() } catch (e: Exception) { "" }
@@ -119,16 +132,26 @@ class PageFrame(ctx: Context) : FrameLayout(ctx) {
     val header = TextView(ctx)
     val footerCenter = TextView(ctx)
     val footerSide = TextView(ctx)
+    private val gutter = View(ctx)
+    /** 1.3 paper feel: theme colour with a faint grain, and a shadow along the spine. */
+    fun applyPaper(bg: Long, themeKey: String, grain: Boolean, rtl: Boolean) {
+        background = Paper.background(bg, themeKey, grain)
+        gutter.background = Paper.gutter(onLeft = !rtl, dark = Paper.isDark(bg))
+        gutter.visibility = if (grain) View.VISIBLE else View.GONE
+        gutter.layoutParams = LayoutParams((22 * resources.displayMetrics.density).toInt(), ViewGroup.LayoutParams.MATCH_PARENT).apply { gravity = if (rtl) Gravity.END else Gravity.START }
+    }
     init {
+        addView(gutter)
         addView(web)
-        for (t in listOf(header, footerCenter, footerSide)) { t.textSize = 11f; t.maxLines = 1; t.ellipsize = android.text.TextUtils.TruncateAt.END; addView(t) }
+        for (t in listOf(header, footerCenter, footerSide)) { t.textSize = 11f; t.maxLines = 1; t.ellipsize = android.text.TextUtils.TruncateAt.END; t.setTypeface(android.graphics.Typeface.SERIF, android.graphics.Typeface.ITALIC); addView(t) }
         header.gravity = Gravity.CENTER
         footerCenter.gravity = Gravity.CENTER
     }
     fun layoutFor(marginsFactor: Float, rtl: Boolean, insetTop: Int, insetBottom: Int) {
         val d = resources.displayMetrics.density
-        val h = ((if (width > 1400) 40 else 24) * marginsFactor * d).toInt()
-        val top = insetTop + (34 * d).toInt(); val bottom = insetBottom + (34 * d).toInt()
+        val h = ((if (width > 1400) 40 else 26) * marginsFactor * d).toInt()
+        // Margins like a printed page: a little more at the foot than at the head.
+        val top = insetTop + (34 * d).toInt(); val bottom = insetBottom + (38 * d).toInt()
         web.layoutParams = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { setMargins(h, top, h, bottom) }
         header.layoutParams = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (18 * d).toInt()).apply { setMargins(h, insetTop + (8 * d).toInt(), h, 0); gravity = Gravity.TOP }
         footerCenter.layoutParams = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (18 * d).toInt()).apply { setMargins(h, 0, h, insetBottom + (8 * d).toInt()); gravity = Gravity.BOTTOM }
@@ -166,14 +189,18 @@ fun FlowReader(book0: LibraryBook, doc: BookDocument, req: ReadRequest, onClose:
     var noteFor by remember { mutableStateOf<Pair<Int, String>?>(null) }
     var noteDraft by remember { mutableStateOf("") }
     var selection by remember { mutableStateOf(false) }
+    var leftDrawer by remember { mutableStateOf(false) }
+    var rightDrawer by remember { mutableStateOf(false) }
+    var lookupText by remember { mutableStateOf<String?>(null) }
     var freeze by remember { mutableStateOf<Bitmap?>(null) }
     var frame by remember { mutableStateOf<PageFrame?>(null) }
     var origin by remember { mutableStateOf(0 to 0) }
     var target by remember { mutableStateOf(0 to 0) }
     var paginated by remember { mutableStateOf<CompletableDeferred<Int>?>(null) }
     val counts = remember { mutableStateMapOf<Int, Int>() }
-    val insetTop = with(androidx.compose.ui.platform.LocalDensity.current) { WindowInsets.statusBars.getTop(this) }
-    val insetBottom = with(androidx.compose.ui.platform.LocalDensity.current) { WindowInsets.navigationBars.getBottom(this) }
+    // 1.3 clipped-page fix: the reader draws edge to edge, so showing/hiding the bars no longer resizes the page, and the page margins use
+    // the bars' size whether they are showing or not (they used to be measured once, sometimes as 0 with the bars hidden).
+    val (insetTop, insetBottom) = rememberStableBarInsets()
 
     fun css() = ReaderCSS.css(style, rtl, paged = style.turn != "scroll").let {
         if (twoCols && style.turn != "scroll") it + "body{column-width:calc(50vw - 28px) !important;column-gap:28px !important;}" else it
@@ -198,6 +225,22 @@ fun FlowReader(book0: LibraryBook, doc: BookDocument, req: ReadRequest, onClose:
         withTimeoutOrNull(600) { suspendCoroutine<Unit> { c -> w.postVisualStateCallback(System.nanoTime(), object : WebView.VisualStateCallback() { override fun onComplete(id: Long) { c.resume(Unit) } }) } }
         delay(24)
     }
+    /** The page view changed size: count the pages again and stay at the same place, without reloading the chapter. */
+    fun repaginate() {
+        if (style.turn == "scroll" || loadedChapter < 0) return
+        val n0 = count ?: return
+        val frac = page.toDouble() / n0
+        scope.launch {
+            delay(60)
+            js("libra.style(${jsq(css())})")
+            val n = jsAwait("libra.count()").toDoubleOrNull()?.toInt()?.coerceAtLeast(1) ?: return@launch
+            counts.clear(); counts[chapter] = n; count = n
+            page = (n * frac).toInt().coerceIn(0, n - 1)
+            js("libra.go($page)")
+            labels()
+        }
+    }
+    fun define(t: String) { if (WordLookup.isWordLike(t)) lookupText = t else translateText = t }
     fun applyHighlights() { LibraryStore.book(book.id)?.highlights?.filter { it.chapter == chapter }?.forEach { js("libra.mark(${jsq(it.text)}, 'libra-hl')") } }
 
     /** After a chapter loads: style, count pages, place the page. */
@@ -262,18 +305,20 @@ fun FlowReader(book0: LibraryBook, doc: BookDocument, req: ReadRequest, onClose:
         c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if (chrome) c.show(WindowInsetsCompat.Type.systemBars()) else c.hide(WindowInsetsCompat.Type.systemBars())
     }
+    ReaderImmersive()
     DisposableEffect(Unit) {
-        style.brightness?.let { b -> activity?.window?.let { w -> w.attributes = w.attributes.apply { screenBrightness = b } } }
+        ReaderWindow.apply(activity, style)
         onDispose {
-            activity?.window?.let { w ->
-                WindowCompat.getInsetsController(w, rootView).show(WindowInsetsCompat.Type.systemBars())
-                w.attributes = w.attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE }
-            }
+            count?.let { save(chapter, page.toDouble() / it) }
+            ReaderWindow.release(activity)
         }
     }
+    LaunchedEffect(style.lockBrightness, style.brightness) { ReaderWindow.apply(activity, style) }
+    LaunchedEffect(insetTop, insetBottom) { frame?.layoutFor(style.margins, rtl, insetTop, insetBottom) }
     LaunchedEffect(style, twoCols) {
         val f = frame ?: return@LaunchedEffect
-        f.setBackgroundColor(theme.bg.toInt())
+        f.applyPaper(theme.bg, theme.key, style.paperTexture, rtl)
+        f.web.lockScroll = style.turn != "scroll"
         listOf(f.header, f.footerCenter, f.footerSide).forEach { it.setTextColor(theme.dim.toInt()) }
         f.layoutFor(style.margins, rtl, insetTop, insetBottom)
         // Keep the place: reload at the same fraction of the chapter.
@@ -295,14 +340,16 @@ fun FlowReader(book0: LibraryBook, doc: BookDocument, req: ReadRequest, onClose:
                     front to f.drawToBitmap()
                 }
             },
-            commit = { _ -> freeze = null; count?.let { save(chapter, page.toDouble() / it) } },
+            commit = { _ -> freeze = null; if (style.pageSound) PageSound.play(); count?.let { save(chapter, page.toDouble() / it) } },
             cancel = { _ -> scope.launch { goTo(origin.first, origin.second); freeze = null } },
             onCenterTap = { chrome = !chrome },
             modifier = Modifier.fillMaxSize()
         ) {
             AndroidView(factory = { c ->
                 PageFrame(c).apply {
-                    setBackgroundColor(theme.bg.toInt())
+                    applyPaper(theme.bg, theme.key, style.paperTexture, rtl)
+                    web.lockScroll = style.turn != "scroll"
+                    web.onResized = { repaginate() }
                     listOf(header, footerCenter, footerSide).forEach { it.setTextColor(theme.dim.toInt()) }
                     web.settings.javaScriptEnabled = true
                     web.settings.allowFileAccess = true
@@ -320,7 +367,8 @@ fun FlowReader(book0: LibraryBook, doc: BookDocument, req: ReadRequest, onClose:
                         when (act) {
                             "highlight" -> addHighlight(chapter, t)
                             "note" -> { noteFor = chapter to t; noteDraft = "" }
-                            "translate" -> translateText = t
+                            "translate" -> define(t)
+                            "define" -> define(t)
                             "share" -> Share.quote(c, t, book.title, book.author)
                         }
                     }
@@ -345,9 +393,10 @@ fun FlowReader(book0: LibraryBook, doc: BookDocument, req: ReadRequest, onClose:
 
         AnimatedVisibility(chrome, Modifier.align(Alignment.TopCenter), enter = fadeIn(), exit = fadeOut()) {
             Row(Modifier.fillMaxWidth().background(Color(0xF2141416)).statusBarsPadding().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClose) { Icon(Icons.Filled.Close, "Close", tint = Color.White) }
-                IconButton({ panel = "toc" }) { Icon(Icons.AutoMirrored.Filled.List, "Contents", tint = Color.White) }
+                IconButton(onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White) }
+                IconButton({ chrome = false; leftDrawer = true }) { Icon(Icons.AutoMirrored.Filled.List, "Contents", tint = Color.White) }
                 Text(book.title, color = Color.White, maxLines = 1, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                IconButton({ chrome = false; rightDrawer = true }) { Icon(Icons.Filled.CollectionsBookmark, "Library drawer", tint = Color.White) }
                 IconButton({ panel = "style" }) { Text("Aa", color = Color.White, fontWeight = FontWeight.Bold) }
                 IconButton({ panel = "search" }) { Icon(Icons.Filled.Search, "Search", tint = Color.White) }
                 IconButton({
@@ -358,6 +407,8 @@ fun FlowReader(book0: LibraryBook, doc: BookDocument, req: ReadRequest, onClose:
                 Box {
                     IconButton({ menu = true }) { Icon(Icons.Filled.MoreVert, "More", tint = Color.White) }
                     DropdownMenu(menu, { menu = false }) {
+                        DropdownMenuItem(text = { Text("Go to Library") }, onClick = { menu = false; exitReaderTo(2) })
+                        DropdownMenuItem(text = { Text("Go to Search") }, onClick = { menu = false; exitReaderTo(1) })
                         DropdownMenuItem(text = { Text("Bookmarks & highlights") }, onClick = { menu = false; panel = "marks" })
                         DropdownMenuItem(text = { Text("Translate page") }, onClick = { menu = false; js(if (style.turn == "scroll") "document.body.innerText.slice(0,3000)" else "libra.pageText()") { r ->
                             val t = try { JSONArray("[$r]").getString(0) } catch (e: Exception) { "" }; if (t.isNotBlank()) translateText = t.take(3000) } })
@@ -381,8 +432,23 @@ fun FlowReader(book0: LibraryBook, doc: BookDocument, req: ReadRequest, onClose:
                 Text(listOfNotNull(total?.let { t -> var a = 0; for (c in 0 until chapter) a += counts[c] ?: 0; "${a + page + 1} of $t" },
                     left?.let { if (it == 0) "Last page in chapter" else "$it page${if (it == 1) "" else "s"} left in chapter" }).joinToString(" · ").ifEmpty { doc.chapters[chapter].title },
                     color = Dim, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+                ReaderQuickBar(onLibrary = { exitReaderTo(2) }, onSearch = { exitReaderTo(1) }, onContents = { chrome = false; leftDrawer = true },
+                    onDrawer = { chrome = false; rightDrawer = true }, onAppearance = { panel = "style" })
             }
         }
+        ReaderDrawers(leftDrawer, rightDrawer, { leftDrawer = it }, { rightDrawer = it }, edgesEnabled = !selection && panel == null,
+            leftContent = {
+                val currentToc = doc.toc.indexOfLast { it.chapter <= chapter }
+                ContentsDrawer(book.title,
+                    doc.toc.mapIndexed { i, t -> DrawerRow("t$i", t.title.ifEmpty { "Section ${t.chapter + 1}" }, level = t.level, current = i == currentToc) { leftDrawer = false; jump(t.chapter) } },
+                    (LibraryStore.book(book.id)?.bookmarks ?: emptyList()).mapIndexed { i, m -> DrawerRow("b$i", m.label, java.text.DateFormat.getDateInstance().format(java.util.Date(m.date))) { leftDrawer = false; jump(m.chapter, fraction = m.fraction) } },
+                    (LibraryStore.book(book.id)?.highlights ?: emptyList()).map { h -> DrawerRow(h.id, h.text, (if (h.note.isEmpty()) "" else "✎ ${h.note} · ") + (doc.chapters.getOrNull(h.chapter)?.title ?: ""), color = hlColor(h.color)) { leftDrawer = false; jump(h.chapter, find = h.text) } }
+                ) { leftDrawer = false }
+            },
+            rightContent = {
+                LibraryDrawer(LibraryStore.book(book.id) ?: book, onOpen = { b -> rightDrawer = false; count?.let { save(chapter, page.toDouble() / it) }; LibraryStore.reading = null; LibraryStore.open(b) },
+                    onCatalog = { c -> rightDrawer = false; LibraryStore.reading = null; Nav.show(c) }) { rightDrawer = false }
+            })
         toast?.let { Text(it, color = Color.White, modifier = Modifier.align(Alignment.Center).clip(RoundedCornerShape(12.dp)).background(Color(0xE6222226)).padding(12.dp)) }
     }
 
@@ -393,6 +459,7 @@ fun FlowReader(book0: LibraryBook, doc: BookDocument, req: ReadRequest, onClose:
             dismissButton = { TextButton({ noteFor = null }) { Text("Cancel") } })
     }
     translateText?.let { t -> TranslateSheet(t, onSaveNote = { tr -> addHighlight(chapter, t, tr) }) { translateText = null } }
+    lookupText?.let { t -> WordLookupSheet(t, onSaveNote = { tr -> addHighlight(chapter, t, tr) }) { lookupText = null } }
 
     BackHandler(enabled = panel != null) { panel = null }
     when (panel) {

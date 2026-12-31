@@ -33,6 +33,7 @@ struct ReaderHost: View {
     @EnvironmentObject var store: LibraryStore
     @Environment(\.dismiss) var dismiss
     @State private var doc: BookDocument?
+    @StateObject private var readerExit = ReaderExit()
 
     var body: some View {
         Group {
@@ -57,7 +58,12 @@ struct ReaderHost: View {
                 }
             } else { unsupported("This book was removed.") }
         }
+        .environmentObject(readerExit)
+        .offset(y: readerExit.offset)
+        .scaleEffect(1 - min(readerExit.offset, 300) / 3000)
+        .background(Color.black.opacity(0.0001))
         .preferredColorScheme(.dark)
+        .onAppear { readerExit.dismiss = { dismiss() } }
         .onDisappear { Speech.shared.stop() }
     }
 
@@ -128,6 +134,7 @@ struct FlowWebView: UIViewRepresentable {
         if let sel = onSelection {
             func run(_ a: FlowPageVC.SelAction) { w.evaluateJavaScript("window.getSelection().toString()") { r, _ in if let t = r as? String, !t.isEmpty { sel(a, t) } } }
             w.onHighlight = { run(.highlight) }; w.onNote = { run(.note) }; w.onTranslate = { run(.translate) }; w.onShareQuote = { run(.share) }
+            w.onDefine = { run(.define) }
         }
         w.isOpaque = false
         w.backgroundColor = .clear

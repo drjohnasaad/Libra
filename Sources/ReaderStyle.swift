@@ -17,6 +17,10 @@ struct ReaderStyle: Codable, Equatable {
     var multipleColumns = true        // two columns in landscape on iPad
     var turn = "curl"                 // curl · slide · fade · scroll
     var brightness: Double?
+    // 1.3 (optional so saved settings from 1.2 still load)
+    var lockBrightness: Bool?          // keep the screen awake and the chosen brightness fixed while reading
+    var pageSound: Bool?               // soft page-turn sound, off by default
+    var paperTexture: Bool?            // subtle paper grain, on by default
 
     static let sizes = [75, 85, 92, 100, 108, 116, 125, 135, 148, 162, 180, 200]   // 12 steps (percent)
     var sizePercent: Int { Self.sizes[min(max(0, sizeIndex), Self.sizes.count - 1)] }
@@ -110,7 +114,7 @@ enum ReaderCSS {
     static func css(_ s: ReaderStyle, rtl: Bool, paged: Bool, columns: Int = 1) -> String {
         let t = theme(s)
         var family = ""
-        let list = rtl ? ReaderStyle.arabicFonts : ReaderStyle.fonts
+        let list = rtl ? ReaderStyle.arabicFonts + ReaderStyle.fonts : ReaderStyle.fonts + ReaderStyle.arabicFonts
         if let f = list.first(where: { $0.key == s.font }), !f.css.isEmpty { family = f.css + ", 'Geeza Pro', serif" }
         else if let tf = t.fontCSS, s.font == "original" { family = tf + ", 'Geeza Pro', serif" }
         let fam = family.isEmpty ? "" : "font-family:\(family) !important;"
@@ -120,8 +124,8 @@ enum ReaderCSS {
         let ws = String(format: "%.3fem", s.wordSpacing)
         let align = s.justify ? "text-align:justify;-webkit-hyphens:auto;hyphens:auto;" : ""
         var out = """
-        html{-webkit-text-size-adjust:none;text-size-adjust:none;background:\(t.bg.css) !important;}
-        body{background:transparent !important;color:\(t.fg.css) !important;font-size:\(s.sizePercent)% !important;line-height:\(lh) !important;letter-spacing:\(ls);word-spacing:\(ws);\(fam)\(weight)\(rtl ? "direction:rtl;" : "")margin:0 !important;word-wrap:break-word;overflow-wrap:break-word;}
+        html{-webkit-text-size-adjust:none;text-size-adjust:none;background:\(paged ? "transparent" : t.bg.css) !important;margin:0 !important;padding:0 !important;border:0 !important;}
+        body{max-width:none !important;min-width:0 !important;box-sizing:border-box !important;background:transparent !important;color:\(t.fg.css) !important;font-size:\(s.sizePercent)% !important;line-height:\(lh) !important;letter-spacing:\(ls);word-spacing:\(ws);\(fam)\(weight)\(rtl ? "direction:rtl;" : "")margin:0 !important;word-wrap:break-word;overflow-wrap:break-word;}
         p,li,dd,blockquote{\(align)line-height:\(lh) !important;}
         p,div,span,li,td,h1,h2,h3,h4,h5,h6,blockquote,em,i,b,strong,small,sup,sub,dd,dt{color:inherit !important;background-color:transparent !important;\(fam)\(weight)}
         a{color:\(t.link.css) !important;text-decoration:underline;text-decoration-color:\(t.dim.css);}
@@ -150,19 +154,15 @@ struct ThemesSheet: View {
     @Binding var style: ReaderStyle
     var isPDF = false
     var rtl = false
-    @State private var customize = false
     @State private var brightness = Double(UIScreen.main.brightness)
+
+    var theme: ReaderTheme { ReaderCSS.theme(style) }
 
     var body: some View {
         NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    HStack(spacing: 12) {
-                        Image(systemName: "sun.min").foregroundColor(.white.opacity(0.7))
-                        Slider(value: $brightness, in: 0.05...1).tint(.white)
-                            .onChange(of: brightness) { v in UIScreen.main.brightness = CGFloat(v); style.brightness = v }
-                        Image(systemName: "sun.max.fill").foregroundColor(.white.opacity(0.9))
-                    }
+                    BrightnessControls(style: $style, brightness: $brightness)
                     if !isPDF {
                         HStack(spacing: 0) {
                             Button { if style.sizeIndex > 0 { style.sizeIndex -= 1; haptic() } } label: {
@@ -180,10 +180,20 @@ struct ThemesSheet: View {
                                 Capsule().fill(i <= style.sizeIndex ? Color.white : Color.white.opacity(0.2)).frame(height: 3)
                             }
                         }.accessibilityLabel("Text size \(style.sizeIndex + 1) of \(ReaderStyle.sizes.count)")
+                        preview
                     }
                     Text("Themes").font(.subheadline.weight(.semibold)).foregroundColor(.white.opacity(0.7))
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
                         ForEach(ReaderTheme.all, id: \.self) { k in themeTile(k) }
+                    }
+                    if !isPDF {
+                        Text("Font").font(.subheadline.weight(.semibold)).foregroundColor(.white.opacity(0.7))
+                        ScrollViewReader { proxy in
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 10) { ForEach(fontList, id: \.key) { f in fontCard(f.key, f.name).id(f.key) } }.padding(.vertical, 2)
+                            }
+                            .onAppear { proxy.scrollTo(style.font, anchor: .center) }
+                        }
                     }
                     Toggle(isOn: $style.matchSurroundings) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -196,12 +206,20 @@ struct ThemesSheet: View {
                         Text("Curl").tag("curl"); Text("Slide").tag("slide"); Text("Fast fade").tag("fade"); Text("Scroll").tag("scroll")
                     }.pickerStyle(.segmented)
                     if !isPDF {
+                        Toggle(isOn: Binding(get: { style.paperTexture ?? true }, set: { style.paperTexture = $0 })) {
+                            VStack(alignment: .leading, spacing: 2) { Text("Paper texture"); Text("A faint paper grain and a shadow at the spine").font(.caption).foregroundColor(.white.opacity(0.6)) }
+                        }.tint(.white)
+                    }
+                    Toggle(isOn: Binding(get: { style.pageSound ?? false }, set: { style.pageSound = $0; if $0 { PageSound.shared.play() } })) {
+                        VStack(alignment: .leading, spacing: 2) { Text("Page-turn sound"); Text("A soft paper sound when a page turns").font(.caption).foregroundColor(.white.opacity(0.6)) }
+                    }.tint(.white)
+                    if !isPDF {
                         NavigationLink(destination: CustomizeView(style: $style, rtl: rtl)) {
                             HStack {
                                 Image(systemName: "gearshape")
                                 Text("Customize")
                                 Spacer()
-                                Text(fontName).foregroundColor(.white.opacity(0.6))
+                                Text("Spacing, margins, bold").foregroundColor(.white.opacity(0.6))
                                 Image(systemName: "chevron.right").font(.caption).foregroundColor(.white.opacity(0.5))
                             }
                             .padding(14).background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.08)))
@@ -217,9 +235,46 @@ struct ThemesSheet: View {
         .onChange(of: style) { s in s.save() }
     }
 
-    var fontName: String { (rtl ? ReaderStyle.arabicFonts : ReaderStyle.fonts).first { $0.key == style.font }?.name ?? "Original" }
+    /// The fonts for this book first (Arabic faces for an Arabic book), then the rest.
+    var fontList: [(key: String, name: String)] {
+        let first = rtl ? ReaderStyle.arabicFonts : ReaderStyle.fonts
+        let second = rtl ? ReaderStyle.fonts : ReaderStyle.arabicFonts
+        var seen = Set<String>(), out: [(key: String, name: String)] = []
+        for f in first + second where seen.insert(f.key).inserted { out.append((f.key, f.name)) }
+        return out
+    }
 
     func haptic() { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+
+    /// Live preview: a small page in the chosen theme, font, size and spacing (the book itself also changes behind the sheet).
+    var preview: some View {
+        let t = theme
+        let size = 15 * CGFloat(style.sizePercent) / 100
+        let key = style.font == "original" ? (t.fontCSS == nil ? "original" : "charter") : style.font
+        return VStack(alignment: rtl ? .trailing : .leading, spacing: CGFloat(6 * style.lineSpacing)) {
+            Text(rtl ? "الفصل الأول" : "Chapter One").font(ReaderStyle.uiFont(key, size: size * 0.8)).foregroundColor(Color(t.dim))
+            Text(rtl ? "في البدء كانت الكلمة، وكان الكتاب رفيق الطريق." : "It was the best of times; the book lay open, its pages warm in the lamplight.")
+                .font(ReaderStyle.uiFont(key, size: size)).fontWeight((style.bold || t.bold) ? .semibold : .regular)
+                .tracking(CGFloat(style.charSpacing) * size)
+                .lineSpacing(size * 0.45 * CGFloat(style.lineSpacing - 0.6))
+                .multilineTextAlignment(rtl ? .trailing : .leading)
+            Text(rtl ? "Libra · ليبرا" : "كتاب · Libra").font(ReaderStyle.uiFont(key, size: size * 0.85)).foregroundColor(Color(t.dim))
+        }
+        .foregroundColor(Color(t.fg))
+        .frame(maxWidth: .infinity, alignment: rtl ? .trailing : .leading)
+        .padding(.horizontal, CGFloat(10 + 8 * style.margins)).padding(.vertical, 14)
+        .background(
+            ZStack {
+                Color(t.bg)
+                if style.paperTexture ?? true { Image(uiImage: Paper.texture).resizable(resizingMode: .tile).opacity(Double(Paper.textureAlpha(themeKey: t.key, bg: t.bg))) }
+            }
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.white.opacity(0.15), lineWidth: 1))
+        .environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight)
+        .animation(.easeInOut(duration: 0.2), value: style)
+        .accessibilityLabel("Preview")
+    }
 
     func themeTile(_ k: String) -> some View {
         let t = ReaderTheme.make(k, dark: style.matchSurroundings && ReaderCSS.systemDark)
@@ -234,6 +289,81 @@ struct ThemesSheet: View {
             .background(RoundedRectangle(cornerRadius: 12).fill(Color(t.bg)))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? Color.white : Color.white.opacity(0.15), lineWidth: selected ? 3 : 1))
         }.buttonStyle(.plain).accessibilityLabel("\(t.name) theme\(selected ? ", selected" : "")")
+    }
+
+    /// Each font shown in itself, on the current theme's paper, with a Latin and an Arabic sample.
+    func fontCard(_ key: String, _ name: String) -> some View {
+        let t = theme
+        let selected = style.font == key
+        return Button { style.font = key; haptic() } label: {
+            VStack(spacing: 3) {
+                Text("Aa أب").font(ReaderStyle.uiFont(key, size: 24))
+                Text(name).font(ReaderStyle.uiFont(key, size: 12)).lineLimit(1).minimumScaleFactor(0.7)
+                Text("Book · كتاب").font(ReaderStyle.uiFont(key, size: 11)).foregroundColor(Color(t.dim))
+            }
+            .foregroundColor(Color(t.fg))
+            .frame(width: 112, height: 88)
+            .background(RoundedRectangle(cornerRadius: 12).fill(Color(t.bg)))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? Color.white : Color.white.opacity(0.15), lineWidth: selected ? 3 : 1))
+        }.buttonStyle(.plain).accessibilityLabel("\(name) font\(selected ? ", selected" : "")")
+    }
+}
+
+/// Brightness slider and "Lock brightness" (keeps the screen awake and holds the chosen brightness while reading).
+struct BrightnessControls: View {
+    @Binding var style: ReaderStyle
+    @Binding var brightness: Double
+    var body: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 12) {
+                Image(systemName: "sun.min").foregroundColor(.white.opacity(0.7))
+                Slider(value: $brightness, in: 0.03...1).tint(.white)
+                    .onChange(of: brightness) { v in UIScreen.main.brightness = CGFloat(v); style.brightness = v }
+                Image(systemName: "sun.max.fill").foregroundColor(.white.opacity(0.9))
+            }
+            Toggle(isOn: Binding(get: { style.lockBrightness ?? false }, set: { v in
+                style.lockBrightness = v
+                if v { style.brightness = brightness }
+                ReaderScreenLock.apply(style)
+            })) {
+                HStack(spacing: 8) {
+                    Image(systemName: (style.lockBrightness ?? false) ? "lock.fill" : "lock.open")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Lock brightness")
+                        Text("Screen stays on at this brightness while reading").font(.caption).foregroundColor(.white.opacity(0.6))
+                    }
+                }
+            }.tint(.white)
+        }
+        .foregroundColor(.white)
+    }
+}
+
+/// Keeps the screen awake and the reader's brightness fixed while a book is open; restores both when it closes.
+enum ReaderScreenLock {
+    private static var saved: CGFloat?
+    private static var observer: NSObjectProtocol?
+
+    static func begin(_ s: ReaderStyle) {
+        if saved == nil { saved = UIScreen.main.brightness }
+        apply(s)
+        if observer == nil {
+            // The system can reset brightness when the app comes back; put the locked value back.
+            observer = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+                apply(ReaderStyle.load())
+            }
+        }
+    }
+    static func apply(_ s: ReaderStyle) {
+        let lock = s.lockBrightness ?? false
+        UIApplication.shared.isIdleTimerDisabled = lock
+        if let b = s.brightness, lock || saved != nil { UIScreen.main.brightness = CGFloat(b) }
+    }
+    static func end() {
+        UIApplication.shared.isIdleTimerDisabled = false
+        if let o = observer { NotificationCenter.default.removeObserver(o); observer = nil }
+        if let b = saved { UIScreen.main.brightness = b }
+        saved = nil
     }
 }
 

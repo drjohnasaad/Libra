@@ -134,7 +134,10 @@ struct LibraryBook: Codable, Identifiable, Hashable {
     var progress: Double = 0         // 0...1 whole book
     var bookmarks: [Bookmark] = []
     var highlights: [Highlight] = []
+    /// 1.3: heart from the long-press menu (optional so older libraries still load).
+    var favorite: Bool?
 
+    var isFavorite: Bool { favorite ?? false }
     var isRTL: Bool { language.hasPrefix("ar") || TextTools.looksArabic(title) }
 }
 

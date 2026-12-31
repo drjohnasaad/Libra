@@ -36,6 +36,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import kotlinx.coroutines.flow.first
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -256,7 +258,7 @@ fun themeFilter(theme: String): ColorFilter? = when (theme) {
 @Composable
 fun PdfPageView(engine: PdfEngine, index: Int, widthPx: Int, theme: String, highlights: List<Highlight>, searchTerm: String,
                 selection: PdfSelection?, fitHeight: Boolean, onSelect: (PdfSelection?) -> Unit, onSelectEnd: () -> Unit,
-                onTap: (Offset, IntSize, Highlight?) -> Unit, modifier: Modifier = Modifier) {
+                onTap: (Offset, IntSize, Highlight?) -> Unit, modifier: Modifier = Modifier, gutter: Int = 0, onRendered: (Int) -> Unit = {}) {
     val scope = rememberCoroutineScope()
     var bmp by remember(index, widthPx) { mutableStateOf<Bitmap?>(null) }
     var text by remember(index) { mutableStateOf<PageText?>(null) }
@@ -267,7 +269,7 @@ fun PdfPageView(engine: PdfEngine, index: Int, widthPx: Int, theme: String, high
     val curOnSelect by rememberUpdatedState(onSelect)
     val curOnSelectEnd by rememberUpdatedState(onSelectEnd)
     val curOnTap by rememberUpdatedState(onTap)
-    LaunchedEffect(index, widthPx) { bmp = withContext(Dispatchers.IO) { engine.render(index, widthPx) } }
+    LaunchedEffect(index, widthPx) { bmp = withContext(Dispatchers.IO) { engine.render(index, widthPx) }; if (bmp != null) onRendered(index) }
     LaunchedEffect(index) { text = engine.text(index) }
     val ratio = remember(index) { engine.ratio(index) }
     val hits = remember(text, searchTerm) { text?.find(searchTerm)?.flatMap { text!!.rects(it) } ?: emptyList() }
@@ -339,6 +341,14 @@ fun PdfPageView(engine: PdfEngine, index: Int, widthPx: Int, theme: String, high
                 }
                 for (r in hits) drawRect(Color(0xFFFFB833).copy(alpha = 0.45f), Offset(r[0] * w, r[1] * h), Size((r[2] - r[0]) * w, (r[3] - r[1]) * h))
                 for (r in selRects) drawRect(Color(0xFF6AA8FF).copy(alpha = 0.35f), Offset(r[0] * w, r[1] * h), Size((r[2] - r[0]) * w, (r[3] - r[1]) * h))
+                // 1.3 paper feel: shadow along the spine side of the page.
+                if (gutter != 0) {
+                    val gw = w * 0.06f
+                    val dark = if (theme == "night") 0.35f else 0.14f
+                    val cols = listOf(Color.Black.copy(alpha = dark), Color.Black.copy(alpha = dark * 0.35f), Color.Transparent)
+                    if (gutter == 1) drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient(cols, 0f, gw), Offset.Zero, Size(gw, h))
+                    else drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient(cols.reversed(), w - gw, w), Offset(w - gw, 0f), Size(gw, h))
+                }
             }
         }
     }
@@ -382,6 +392,13 @@ fun PdfReader(book: LibraryBook, req: ReadRequest, onClose: () -> Unit) {
     var scrub by remember { mutableFloatStateOf(start.toFloat()) }
     var scrubbing by remember { mutableStateOf(false) }
     var brightness by remember { mutableFloatStateOf(activity?.window?.attributes?.screenBrightness?.takeIf { it >= 0 } ?: 0.6f) }
+    var rstyle by remember { mutableStateOf(ReaderStyle.load()) }
+    var leftDrawer by remember { mutableStateOf(false) }
+    var rightDrawer by remember { mutableStateOf(false) }
+    var lookupText by remember { mutableStateOf<String?>(null) }
+    var pageBox by remember { mutableStateOf(IntSize.Zero) }
+    val rendered = remember { mutableStateMapOf<Int, Boolean>() }
+    val (insetTop, insetBottom) = rememberStableBarInsets()
     val current = LibraryStore.book(book.id) ?: book
     val page = if (prefs.mode == "scroll") list.firstVisibleItemIndex else if (spread) pager.currentPage * 2 else pager.currentPage
     val widthPx = with(density) { cfg.screenWidthDp.dp.roundToPx() }.let { (it * 1.5f).toInt() }.coerceAtMost(2200) / if (spread) 2 else 1
@@ -399,14 +416,12 @@ fun PdfReader(book: LibraryBook, req: ReadRequest, onClose: () -> Unit) {
         c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if (chrome) c.show(WindowInsetsCompat.Type.systemBars()) else c.hide(WindowInsetsCompat.Type.systemBars())
     }
+    ReaderImmersive()
     DisposableEffect(Unit) {
-        onDispose {
-            activity?.window?.let { w ->
-                WindowCompat.getInsetsController(w, view).show(WindowInsetsCompat.Type.systemBars())
-                w.attributes = w.attributes.apply { screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE }
-            }
-        }
+        ReaderWindow.apply(activity, rstyle)
+        onDispose { ReaderWindow.release(activity) }
     }
+    LaunchedEffect(rstyle) { rstyle.save(); ReaderWindow.apply(activity, rstyle) }
 
     fun goTo(p: Int) {
         val t = p.coerceIn(0, count - 1)
@@ -447,13 +462,18 @@ fun PdfReader(book: LibraryBook, req: ReadRequest, onClose: () -> Unit) {
     @Composable
     fun pageView(i: Int, fitHeight: Boolean, m: Modifier) {
         PdfPageView(engine, i, widthPx, prefs.theme, current.highlights.filter { it.chapter == i && it.rects.isNotEmpty() }, searchTerm, selection, fitHeight,
-            onSelect = { selection = it; selecting = true }, onSelectEnd = { selecting = false }, onTap = onTap, modifier = m)
+            onSelect = { selection = it; selecting = true }, onSelectEnd = { selecting = false }, onTap = onTap, modifier = m,
+            gutter = if (prefs.mode == "scroll") 0 else if (spread) (if ((i % 2 == 0) != rtl) 2 else 1) else (if (rtl) 2 else 1),
+            onRendered = { rendered[it] = true })
     }
 
     BackHandler(enabled = panel != null || selection != null) { if (selection != null) selection = null else panel = null }
 
     Box(Modifier.fillMaxSize().background(if (prefs.theme == "night") Color.Black else Color(0xFF121214))) {
-        val portraitRatio = cfg.screenWidthDp.toFloat() / max(1, cfg.screenHeightDp)
+        // 1.3 clipped-page fix: fit pages to the real page area (below the status bar, above the navigation bar), not the whole screen.
+        val portraitRatio = if (pageBox.height > 0) pageBox.width.toFloat() / pageBox.height else cfg.screenWidthDp.toFloat() / max(1, cfg.screenHeightDp)
+        val padTop = with(density) { insetTop.toDp() }; val padBottom = with(density) { insetBottom.toDp() }
+        Box(Modifier.fillMaxSize().padding(top = padTop, bottom = padBottom).onSizeChanged { pageBox = it }) {
         CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
             if (prefs.mode == "scroll") {
                 LazyColumn(state = list, modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
@@ -491,8 +511,11 @@ fun PdfReader(book: LibraryBook, req: ReadRequest, onClose: () -> Unit) {
                             commit = { forward ->
                                 val tgt = (origin + if (forward) 1 else -1).coerceIn(0, count - 1)
                                 freeze = pendingBack   // set in the same frame the curl overlay goes, so the old page never flashes
+                                if (rstyle.pageSound) PageSound.play()
                                 scope.launch {
                                     pager.scrollToPage(tgt)
+                                    // Keep the turned page's picture until the live page has actually rendered (no grey/half page after the curl).
+                                    kotlinx.coroutines.withTimeoutOrNull(700) { androidx.compose.runtime.snapshotFlow { rendered[tgt] == true }.first { it } }
                                     androidx.compose.runtime.withFrameNanos { }; androidx.compose.runtime.withFrameNanos { }
                                     freeze = null
                                 }
@@ -509,15 +532,17 @@ fun PdfReader(book: LibraryBook, req: ReadRequest, onClose: () -> Unit) {
             }
         }
 
+        }
         // Top bar
         AnimatedVisibility(chrome, Modifier.align(Alignment.TopCenter), enter = slideInVertically { -it } + fadeIn(), exit = slideOutVertically { -it } + fadeOut()) {
             Row(Modifier.fillMaxWidth().background(Color(0xF2141416)).statusBarsPadding().padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClose) { Icon(Icons.Filled.Close, "Close", tint = Color.White) }
+                IconButton(onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = Color.White) }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(book.title, color = Color.White, maxLines = 1, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     chapterAt(page)?.let { Text(it.title, color = Dim, maxLines = 1, fontSize = 11.sp) }
                 }
-                IconButton({ panel = "contents" }) { Icon(Icons.AutoMirrored.Filled.List, "Contents", tint = Color.White) }
+                IconButton({ chrome = false; leftDrawer = true }) { Icon(Icons.AutoMirrored.Filled.List, "Contents", tint = Color.White) }
+                IconButton({ chrome = false; rightDrawer = true }) { Icon(Icons.Filled.CollectionsBookmark, "Library drawer", tint = Color.White) }
                 IconButton({ panel = "search" }) { Icon(Icons.Filled.Search, "Search", tint = Color.White) }
                 val marked = current.bookmarks.any { it.chapter == page }
                 IconButton({
@@ -537,6 +562,9 @@ fun PdfReader(book: LibraryBook, req: ReadRequest, onClose: () -> Unit) {
                             }
                         })
                         DropdownMenuItem(text = { Text("Summarize / ask this book") }, onClick = { menu = false; panel = "mine" })
+                        DropdownMenuItem(text = { Text("Pages & notes") }, onClick = { menu = false; panel = "contents" })
+                        DropdownMenuItem(text = { Text("Go to Library") }, onClick = { menu = false; exitReaderTo(2) })
+                        DropdownMenuItem(text = { Text("Go to Search") }, onClick = { menu = false; exitReaderTo(1) })
                     }
                 }
             }
@@ -559,6 +587,8 @@ fun PdfReader(book: LibraryBook, req: ReadRequest, onClose: () -> Unit) {
                 val left = leftInChapter(p)
                 Text("Page ${p + 1} of $count · " + if (left == null) "${max(0, count - p - 1)} left" else if (left == 0) "last page in chapter" else "$left page${if (left == 1) "" else "s"} left in chapter",
                     color = Dim, fontSize = 12.sp)
+                ReaderQuickBar(onLibrary = { exitReaderTo(2) }, onSearch = { exitReaderTo(1) }, onContents = { chrome = false; leftDrawer = true },
+                    onDrawer = { chrome = false; rightDrawer = true }, onAppearance = { panel = "view" })
             }
         }
 
@@ -572,6 +602,12 @@ fun PdfReader(book: LibraryBook, req: ReadRequest, onClose: () -> Unit) {
                 IconButton({
                     val s = selection; if (s != null) scope.launch {
                         val t = engine.text(s.page) ?: return@launch
+                        lookupText = t.chars.substring(s.range.first, min(t.chars.length, s.range.last + 1)).replace(Regex("\\s+"), " ").trim()
+                    }
+                }, Modifier.size(32.dp)) { Icon(Icons.Filled.Translate, "Define and translate", tint = Color.White) }
+                IconButton({
+                    val s = selection; if (s != null) scope.launch {
+                        val t = engine.text(s.page) ?: return@launch
                         (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("text", t.chars.substring(s.range.first, min(t.chars.length, s.range.last + 1))))
                         selection = null; flash("Copied")
                     }
@@ -580,7 +616,22 @@ fun PdfReader(book: LibraryBook, req: ReadRequest, onClose: () -> Unit) {
             }
         }
         toast?.let { Text(it, color = Color.White, modifier = Modifier.align(Alignment.Center).clip(RoundedCornerShape(12.dp)).background(Color(0xE6222226)).padding(12.dp)) }
+        ReaderDrawers(leftDrawer, rightDrawer, { leftDrawer = it }, { rightDrawer = it }, edgesEnabled = selection == null && panel == null,
+            leftContent = {
+                val cur = chapterAt(page)
+                val toc = if (outline.isEmpty()) (0 until count).map { i -> DrawerRow("p$i", "Page ${i + 1}", current = i == page) { leftDrawer = false; goTo(i) } }
+                    else outline.mapIndexed { i, o -> DrawerRow("o$i", o.title.ifEmpty { "Page ${o.page + 1}" }, "Page ${o.page + 1}", o.level, o == cur) { leftDrawer = false; goTo(o.page) } }
+                ContentsDrawer(book.title, toc,
+                    current.bookmarks.mapIndexed { i, m -> DrawerRow("b$i", m.label, java.text.DateFormat.getDateInstance().format(java.util.Date(m.date))) { leftDrawer = false; goTo(m.chapter) } },
+                    current.highlights.sortedBy { it.chapter }.map { h -> DrawerRow(h.id, h.text, (if (h.note.isEmpty()) "" else "✎ ${h.note} · ") + "Page ${h.chapter + 1}", color = hlColor(h.color)) { leftDrawer = false; goTo(h.chapter) } }
+                ) { leftDrawer = false }
+            },
+            rightContent = {
+                LibraryDrawer(current, onOpen = { b -> rightDrawer = false; LibraryStore.reading = null; LibraryStore.open(b) },
+                    onCatalog = { c -> rightDrawer = false; LibraryStore.reading = null; Nav.show(c) }) { rightDrawer = false }
+            })
     }
+    lookupText?.let { t -> WordLookupSheet(t) { lookupText = null } }
 
     // Panels
     when (panel) {
@@ -610,11 +661,10 @@ fun PdfReader(book: LibraryBook, req: ReadRequest, onClose: () -> Unit) {
                     }
                 }
                 Text("Brightness", color = Dim, fontSize = 12.sp)
+                BrightnessControls(rstyle, brightness, { brightness = it }) { rstyle = it }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.BrightnessLow, null, tint = Color.White)
-                    Slider(brightness, { v -> brightness = v; activity?.window?.let { w -> w.attributes = w.attributes.apply { screenBrightness = v } } }, Modifier.weight(1f).padding(horizontal = 8.dp),
-                        valueRange = 0.05f..1f, colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Color.White))
-                    Icon(Icons.Filled.BrightnessHigh, null, tint = Color.White)
+                    Text("Page-turn sound", color = Color.White, modifier = Modifier.weight(1f))
+                    Switch(rstyle.pageSound, { rstyle = rstyle.copy(pageSound = it); if (it) PageSound.play() })
                 }
             }
         }

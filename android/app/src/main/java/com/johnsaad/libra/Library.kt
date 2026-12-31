@@ -85,11 +85,51 @@ object LibraryStore {
         books.removeAll { it.id == b.id }; save()
     }
 
-    fun open(b: LibraryBook, find: String? = null, chapter: Int? = null) { reading = ReadRequest(b.id, find, chapter) }
+    fun open(b: LibraryBook, find: String? = null, chapter: Int? = null) {
+        if (!isDownloaded(b)) { reacquire(b, find, chapter); return }
+        reading = ReadRequest(b.id, find, chapter)
+    }
+
+    // 1.3 long-press actions: favourites, delete download (keeps the shelf entry), sizes
+    fun isDownloaded(b: LibraryBook) = file(b).exists()
+    val favorites get() = books.filter { it.favorite }
+    val recentlyOpened get() = books.filter { it.lastOpened != null }.sortedByDescending { it.lastOpened }
+    fun toggleFavorite(b: LibraryBook) = update(b.id) { it.copy(favorite = !it.favorite) }
+    private fun sizeOf(f: File): Long = if (!f.exists()) 0 else if (f.isFile) f.length() else (f.listFiles()?.sumOf { sizeOf(it) } ?: 0)
+    /** Bytes freed by "Delete download": the book file, its prepared pages and its search index (the cover is kept). */
+    fun downloadSize(b: LibraryBook): Long = sizeOf(file(b)) + sizeOf(preparedDir(b)) - sizeOf(File(preparedDir(b), "cover.jpg"))
+    fun sizeText(n: Long): String = android.text.format.Formatter.formatShortFileSize(LibraApp.ctx, n)
+    fun deleteDownload(b: LibraryBook) {
+        file(b).delete()
+        preparedDir(b).listFiles()?.forEach { if (it.name != "cover.jpg") it.deleteRecursively() }
+        DeepMine.removeIndex(b.id)
+        val i = books.indexOfFirst { it.id == b.id }
+        if (i >= 0) books[i] = books[i].copy()   // refresh views
+        save()
+    }
+    /** Opening a book whose download was deleted: fetch it again from where it came from, or search for it. */
+    private fun reacquire(b: LibraryBook, find: String?, chapter: Int?) {
+        scope.launch {
+            if (b.origin.startsWith("http")) {
+                val got = try { fetch(b.origin, b.id) } catch (e: Exception) { null }
+                downloads.remove(b.id)
+                val fmt = got?.let { sniff(it.first, b.format, it.second) }
+                if (got != null && fmt != null) {
+                    withContext(Dispatchers.IO) { got.first.copyTo(file(b), overwrite = true); got.first.delete() }
+                    update(b.id) { it.copy(format = fmt) }
+                    reading = ReadRequest(b.id, find, chapter)
+                    return@launch
+                }
+                got?.first?.delete()
+            }
+            lastError = "“${b.title}” was removed from this phone. Libra is searching for it again: tap its download icon to get it back (your place and notes are kept)."
+            Nav.search(b.title)
+        }
+    }
 
     // Downloads from catalogs
     suspend fun download(c: CatalogBook, preferred: BookFile? = null, openWhenDone: Boolean = true) {
-        has(c)?.let { if (openWhenDone) open(it); return }
+        has(c)?.let { if (isDownloaded(it)) { if (openWhenDone) open(it); return } }
         downloads[c.id] = 0f
         try {
             c.wikisourceTitle?.let { t ->
@@ -119,6 +159,15 @@ object LibraryStore {
         val name = TextTools.safeFileName(c.title) + "-" + (c.id.hashCode().toLong() and 0xFFFFF) + "." + ext
         val dest = File(booksDir, name)
         dest.delete(); tmp.copyTo(dest, overwrite = true); tmp.delete()
+        // 1.3: a book whose download was deleted keeps its entry (progress, notes, favourite); only the file comes back.
+        val i = books.indexOfFirst { it.id == c.id }
+        if (i >= 0) {
+            val old = books[i]
+            if (old.fileName != name) file(old).delete()
+            books[i] = old.copy(fileName = name, format = format); save(); afterAdd(books[i])
+            if (openWhenDone) open(books[i])
+            return
+        }
         val b = LibraryBook(c.id, c.title, c.author, c.source, format, name, c.coverUrl, c.language, c.license, c.pageUrl ?: c.files.firstOrNull()?.url ?: "")
         books.add(0, b); save(); afterAdd(b)
         if (openWhenDone) open(b)
